@@ -21,7 +21,7 @@ Gazebo host it.
 
 WHY THIS FILE PATCHES controllers.yaml
 --------------------------------------
-This launch writes a temp copy of `controllers.yaml` with three real-hardware overrides
+This launch writes a temp copy of `controllers.yaml` with four real-hardware overrides
 and hands the controller_manager that. `controllers.yaml` itself is untouched.
 
 1. `use_sim_time: false`. `controllers.yaml` carries `use_sim_time: true` for the Gazebo
@@ -42,7 +42,12 @@ and hands the controller_manager that. `controllers.yaml` itself is untouched.
 
 3. The wheel-odometry covariance (`WHEEL_ODOM_COVARIANCE`). diff_drive_controller defaults
    both covariance diagonals to zeros, which the EKF would read as an exact measurement,
-   even for the yaw rate, which the skidding wheels get most wrong.
+   even for the yaw rate, which the skidding wheels get most wrong. This replaces the
+   sim-tuned diagonals in `controllers.yaml`.
+
+4. `wheel_separation_multiplier: 1.0`. `controllers.yaml` carries a Gazebo-calibrated skid-steer
+   multiplier (1.85). It changes both the odometry and the commanded wheel speeds, so it is
+   reset to the nominal geometry until it is measured on real terrain.
 """
 
 import os
@@ -141,7 +146,10 @@ def _write_real_controllers(context):
     cm["use_sim_time"] = False
 
     ddc = cfg.setdefault("diff_drive_controller", {}).setdefault("ros__parameters", {})
+    # Replaces the sim-tuned covariance diagonals in controllers.yaml.
     ddc.update(WHEEL_ODOM_COVARIANCE)
+    # Override 4: the skid-steer multiplier in controllers.yaml is calibrated in Gazebo only.
+    ddc["wheel_separation_multiplier"] = 1.0
 
     if LaunchConfiguration("odom_tf").perform(context).lower() in ("true", "1"):
         ddc["enable_odom_tf"] = True

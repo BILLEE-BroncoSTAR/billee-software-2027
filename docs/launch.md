@@ -6,7 +6,7 @@ and `sim_gz.launch.py` are in [running.md → Launch options](running.md#launch-
 
 | Launch | Starts |
 |---|---|
-| `sim_gz.launch.py` | Gazebo + rover + `diff_drive_controller`, gamepad teleop (`joy_control`). Also `navigation` (default `true`: synthetic VIO + EKF, the `odom → base_footprint` TF source, and the Nav2 controller/planner servers). Optional: `gui` (Gazebo window, default `true`), `foxglove`, `rviz`, `odesc_shadow` (always on `vcan0`) |
+| `sim_gz.launch.py` | Gazebo + rover + `diff_drive_controller`, gamepad teleop (`joy_control`). Also `navigation` (default `true`: synthetic VIO, the local EKF (`odom → base_footprint`), the global EKF + navsat (`map → odom`, from the Gazebo GPS), and the Nav2 controller/planner servers). World: `world_file` (default `worlds/gps_world.sdf`). Optional: `gui` (Gazebo window, default `true`), `foxglove`, `rviz`, `odesc_shadow` (always on `vcan0`) |
 | `real.launch.py` | Standalone `controller_manager` + `odesc/OdescSystemHardware` (`can_interface`: `can2` / `vcan0`), `gear_ratio`, `foxglove`, `rviz`. `odom_tf` (default `true`): `diff_drive_controller` publishes `odom → base_footprint` from wheel odometry; `rover.launch.py vio:=true` hands it to the EKF instead |
 | `rover.launch.py` | `mode:=sim` → `sim_gz` (`gui` default `false`), `mode:=real` → `real`, always with the Foxglove bridge. `camera:=cloud\|openpose\|both` adds the ZED point cloud, OpenPose, or both through `people/launch/people_rover.launch.py standalone:=false`; skipped with a log line if `zed_openpose_node` isn't built (not the Jetson container). `joy_control` defaults to `false` (the ground station runs teleop) |
 | `ground_station.launch.py` | RViz + Foxglove bridge + gamepad teleop. `view:=drivetrain\|cloud\|openpose\|both` picks the RViz layout. Optional: F' GDS browser tab (`fprime_gds:=true`) |
@@ -27,7 +27,7 @@ and `sim_gz.launch.py` are in [running.md → Launch options](running.md#launch-
 ```text
 rover.launch.py
 ├─ mode:=sim  → sim_gz.launch.py   (foxglove:=true, gui, joy_control, rviz)
-│    ├─ Gazebo (empty.sdf), ros_gz_bridge (/clock, /depth_cam/*, /gz/odom), spawn, robot_state_publisher
+│    ├─ Gazebo (world_file, default worlds/gps_world.sdf), ros_gz_bridge (/clock, /gps, /depth_cam/*, /gz/odom), spawn, robot_state_publisher
 │    ├─ joint_state_broadcaster + diff_drive_controller spawners
 │    ├─ navigation/pose_estim.launch.py     (navigation:=true)   → navigation.md
 │    ├─ odesc_shadow.launch.py               (odesc_shadow:=true)
@@ -60,13 +60,14 @@ ignored in `mode:=sim`, whose EKF already fuses the synthetic VIO.
 | | `rviz_config` / `fixed_frame` | `rviz/drivetrain.rviz` / config's own | `fixed_frame` overrides the config (`rviz2 -f`) |
 | `odesc_shadow.launch.py` | `can_interface` | `vcan0` | the shadow driver's bus |
 | `ground_station.launch.py` | `fprime_gds_url` | `http://192.168.4.73:5000` | opened in a browser with `fprime_gds:=true` |
-| `sim_gz.launch.py` | `x` / `y` / `z` / `yaw` | `0` / `0` / `0.2` / `0` | spawn pose |
+| `sim_gz.launch.py` | `x` / `y` / `z` / `yaw` | `0` / `0` / `0.2` / `0` | spawn pose. Keep `yaw` 0 (facing east) for the GPS: navsat assumes the rover starts facing east |
+| | `world_file` | `worlds/gps_world.sdf` | world, relative to the `robot_description` share. It needs the NavSat system and `<spherical_coordinates>` for `/gps` |
 
 `ros2 launch chassis_bringup <file> --show-args` prints every argument with its description.
 
 ## Notes
 
-- `sim_gz` ignores `world_file` and always loads `empty.sdf`.
+- `sim_gz` loads `world_file` (default `worlds/gps_world.sdf`, installed by `robot_description`). With `gui:=false` it runs the Gazebo server only (`-s`).
 - `real.launch.py` writes a temporary copy of `controllers.yaml` with the real-hardware
   overrides (`use_sim_time: false`, the wheel-odometry TF, its covariance); see
   [architecture.md → Odometry and TF](architecture.md#odometry-and-tf).

@@ -213,7 +213,7 @@ would match the wheel odometry anyway.
 |---|---|---|---|
 | `mode:=real` (default `vio:=false`) | no | no | `diff_drive_controller`, from wheel odometry alone (`odom_tf:=true`) |
 | `mode:=real vio:=true` | yes | yes (`navigation/config/ekf_real.yaml`) | the EKF; `odom_tf` is forced to `false` |
-| `mode:=sim` | synthetic | always (the sim's own) | the sim EKF; `vio:=` is ignored |
+| `mode:=sim` | synthetic | always (the sim's own: local + global EKF, `ekf_sim.yaml`) | the sim's local EKF; the global EKF adds `map → odom`. `vio:=` is ignored |
 
 - **The ZED node isn't built** (any machine except the Jetson container): `vio:=true` is dropped
   with a log message. No EKF starts, and the wheel-odometry TF stays on.
