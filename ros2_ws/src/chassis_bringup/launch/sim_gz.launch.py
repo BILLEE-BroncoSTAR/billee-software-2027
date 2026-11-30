@@ -31,12 +31,25 @@ _gui_plugin_dirs = sorted(
 )
 _gui_plugin_path = _gui_plugin_dirs[-1] if _gui_plugin_dirs else ""
 
+world_pkg = LaunchConfiguration("world_pkg")
+world_models_path = PathJoinSubstitution([
+    FindPackageShare(world_pkg), "gazebo", "models"
+])
+
 # environment variables required for GZ to render models properly
 set_env = [
-    SetEnvironmentVariable("IGN_GAZEBO_MODEL_PATH", share_root),
-    SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", share_root),
-    SetEnvironmentVariable("GZ_SIM_MODEL_PATH", share_root),
-    SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", share_root),
+    SetEnvironmentVariable(
+        "IGN_GAZEBO_MODEL_PATH", [share_root, os.pathsep, world_models_path]
+    ),
+    SetEnvironmentVariable(
+        "IGN_GAZEBO_RESOURCE_PATH", [share_root, os.pathsep, world_models_path]
+    ),
+    SetEnvironmentVariable(
+        "GZ_SIM_MODEL_PATH", [share_root, os.pathsep, world_models_path]
+    ),
+    SetEnvironmentVariable(
+        "GZ_SIM_RESOURCE_PATH", [share_root, os.pathsep, world_models_path]
+    ),
     # Ignition Gazebo loads model system plugins from this path.  The control
     # plugin is supplied by the Pixi / ROS environment, not this workspace.
     SetEnvironmentVariable(
@@ -68,7 +81,15 @@ declare_args = [
         DeclareLaunchArgument(
             "world_file",
             default_value="worlds/gps_world.sdf",
-            description="Path to the robot world file (relative to the description package share).",
+            description="Path to the Gazebo world file (relative to the world package share).",
+        ),
+        DeclareLaunchArgument(
+            "world_pkg",
+            default_value="robot_description",
+            description=(
+                "Package that contains world_file and optional gazebo/models assets. "
+                "Use chassis_bringup for the Mars worlds."
+            ),
         ),
         DeclareLaunchArgument(
             "gui",
@@ -140,6 +161,7 @@ declare_args = [
 def _launch_description(ctx):
     description_pkg = LaunchConfiguration("description_pkg")
     xacro_file = LaunchConfiguration("xacro_file")
+    world_pkg = LaunchConfiguration("world_pkg")
     world_file = LaunchConfiguration("world_file")
     # gui:=false -> server only, no Gazebo window. The server still renders the camera
     # sensor through GLX, so it still needs an X display (real or xvfb-run): the pixi
@@ -160,7 +182,7 @@ def _launch_description(ctx):
     ])
 
     world_path = PathJoinSubstitution([
-        FindPackageShare(description_pkg),
+        FindPackageShare(world_pkg),
         world_file,
     ])
     robot_description = ParameterValue(
@@ -197,7 +219,11 @@ def _launch_description(ctx):
     # This appends your description package share directory to the resource path.
     set_resource_path = SetEnvironmentVariable(
         name="GZ_SIM_RESOURCE_PATH",
-        value=PathJoinSubstitution([FindPackageShare(description_pkg)]),
+        value=[
+            PathJoinSubstitution([FindPackageShare(description_pkg)]),
+            os.pathsep,
+            PathJoinSubstitution([FindPackageShare(world_pkg), "gazebo", "models"]),
+        ],
     )
 
     # publish robot_description

@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="mars_rock_angular_S_1">
+    <static>true</static>
+    <link name="link">
+      <inertial>
+        <pose>-0.00392 0.00056 0.01742 0 0 0</pose>
+        <mass>0.2626</mass>
+        <inertia>
+          <ixx>5.9425e-05</ixx><ixy>-3.3225e-06</ixy><ixz>-3.26442e-06</ixz>
+          <iyy>0.000116142</iyy><iyz>3.93309e-06</iyz><izz>0.000123206</izz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry>
+          <mesh><uri>meshes/rock_collision.obj</uri></mesh>
+        </geometry>
+        <surface>
+          <friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <mesh><uri>meshes/rock.obj</uri></mesh>
+        </geometry>
+        <material>
+          <ambient>0.170 0.150 0.140 1</ambient>
+          <diffuse>0.170 0.150 0.140 1</diffuse>
+          <pbr>
+            <metal>
+              <albedo_map>materials/textures/rock_albedo.png</albedo_map>
+              <normal_map>materials/textures/rock_normal.png</normal_map>
+              <roughness_map>materials/textures/rock_roughness.png</roughness_map>
+              <metalness>0.0</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

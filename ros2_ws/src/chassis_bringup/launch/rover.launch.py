@@ -130,8 +130,13 @@ declare_args = [
     DeclareLaunchArgument(
         "world_file",
         default_value="worlds/gps_world.sdf",
-        description="mode:=sim only. Gazebo world, relative to the robot_description share "
+        description="mode:=sim only. Gazebo world, relative to world_pkg "
         "(worlds/nav_test.sdf = obstacle courses for Nav2 testing).",
+    ),
+    DeclareLaunchArgument(
+        "world_pkg",
+        default_value="robot_description",
+        description="mode:=sim only. Package that contains world_file and gazebo/models assets.",
     ),
     DeclareLaunchArgument(
         "cloud_topic",
@@ -176,6 +181,7 @@ def _setup(context):
             "gui": LaunchConfiguration("gui"),
             "joy_control": LaunchConfiguration("joy_control"),
             "nav_mode": nav_mode,
+            "world_pkg": LaunchConfiguration("world_pkg"),
             "world_file": LaunchConfiguration("world_file"),
         }
     elif mode == "real":

@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="mars_ramp_20deg">
+    <static>true</static>
+    <link name="link">
+      <inertial>
+        <pose>0.18317 0.00000 0.13333 0 0 0</pose>
+        <mass>879.1928</mass>
+        <inertia>
+          <ixx>300.879</ixx><ixy>-1.85037e-15</ixy><ixz>-10.7358</ixz>
+          <iyy>66.808</iyy><iyz>-0</iyz><izz>352.057</izz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry>
+          <mesh><uri>meshes/ramp.obj</uri></mesh>
+        </geometry>
+        <surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <mesh><uri>meshes/ramp.obj</uri></mesh>
+        </geometry>
+        <material>
+          <ambient>0.460 0.290 0.200 1</ambient>
+          <diffuse>0.460 0.290 0.200 1</diffuse>
+          <pbr>
+            <metal>
+              <albedo_map>model://mars_ramp_10deg/materials/textures/asset_albedo.png</albedo_map>
+              <normal_map>model://mars_ramp_10deg/materials/textures/asset_normal.png</normal_map>
+              <roughness_map>model://mars_ramp_10deg/materials/textures/asset_roughness.png</roughness_map>
+              <metalness>0.0</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
