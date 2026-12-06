@@ -134,6 +134,7 @@ Everything the rover runs is documented in [`docs/`](docs):
 | [containers.md](docs/containers.md) | Dev containers, Docker images, pixi environments, ZED calibration (`configs/zed/`) |
 | [tooling.md](docs/tooling.md) | `tooling/`: `can-up`, `can2.service`, `argus-watchdog` (restarts a wedged camera daemon), `can-clear-faults`, `sim-up`, `desktop-ros2` / `rover-ros2` |
 | [cheatsheet.md](docs/cheatsheet.md) | pixi and ROS 2 CLI commands |
+| [URC_Rules_2027.pdf](docs/URC_Rules_2027.pdf) | The University Rover Challenge 2027 rules |
 | [BILLEE-dashboard-tool/README.md](BILLEE-dashboard-tool/README.md) | The BILLEE dashboard: modes, CAN panel, output, setup (`make setup-dash`, `make start`) |
 
 ## Repository layout
