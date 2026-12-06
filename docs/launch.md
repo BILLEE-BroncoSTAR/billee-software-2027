@@ -44,7 +44,7 @@ rover.launch.py
 ├─ robot_localization ekf_node, navigation/config/ekf_real.yaml   (mode:=real vio:=true) → navigation.md
 ├─ camera_stream/csi_cameras.launch.py   (always, every camera in cameras.yaml) → cameras.md
 ├─ arm_description/arm_description.launch.py   (arm_tf:=auto: the arm's TF, joint_states arm|zero) → arm-camera.md
-├─ arm_vision/arm_camera.launch.py standalone:=false arm_tf:=false   (arm_camera:=auto if a RealSense is on USB, or true) → arm-camera.md
+├─ arm_vision/arm_camera.launch.py standalone:=false arm_tf:=false   (arm_camera:=auto if a RealSense is on USB, or true; arm_aruco / arm_keyboard) → arm-camera.md
 └─ status_light node   (status_light:=idle|teleop|autonomous|arrived|off; default none) → ros2_ws/src/status_light/README.md
 ```
 
@@ -52,7 +52,9 @@ rover.launch.py
 but the Jetson container), and the CSI cameras where there are no NVIDIA camera plugins. `vio:=` is
 ignored in `mode:=sim`, whose EKF already fuses the synthetic VIO. `arm_camera:=auto` (the default)
 starts the arm's RealSense only if one is on USB at launch; `true` starts it regardless and the
-driver waits for the camera.
+driver waits for the camera. `arm_aruco:=false` runs the RealSense and its video without the ArUco
+node (and so without the keyboard, which is found from the markers): no detection CPU, e.g. arm
+teleop that only picks things up. `arm_keyboard:=false` keeps the markers and drops the keyboard.
 
 ## Other launch files' arguments
 

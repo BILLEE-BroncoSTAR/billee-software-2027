@@ -85,6 +85,8 @@ ros2 launch arm_bringup arm_teleop.launch.py joy:=false
 H.264 `/arm_cam/color/video`, `aruco_node`, `keyboard_node`) when a RealSense is on USB, the
 arm's TF (`arm_description`, `base_link → … → arm_cam_link`), `rcm_telemetry` battery gauges, and
 `foxglove_bridge` on :8765. Foxglove layout: `chassis_bringup/foxglove/rover_arm.json`.
+`arm_aruco:=false` / `arm_keyboard:=false` (dashboard: **Arm marker detection**) turn the
+detection off and keep the camera and video.
 
 Known, harmless:
 - Mock arm: `arm_solenoid_controller` fails to activate (mock_generic_system rejects the

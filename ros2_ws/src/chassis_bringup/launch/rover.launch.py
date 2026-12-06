@@ -13,6 +13,8 @@ Wraps the existing backends and always starts the foxglove bridge:
     ros2 launch chassis_bringup rover.launch.py mode:=real arm_camera:=false # no arm RealSense
     ros2 launch chassis_bringup rover.launch.py mode:=real arm_tf:=zero      # arm TF, arm off
     ros2 launch chassis_bringup rover.launch.py marker_sizes:=10-13:0.04     # keyboard markers 40 mm
+    ros2 launch chassis_bringup rover.launch.py arm_aruco:=false     # arm camera, no marker detection
+    ros2 launch chassis_bringup rover.launch.py arm_keyboard:=false  # ArUco, no keyboard
     ros2 launch chassis_bringup rover.launch.py mode:=real status_light:=teleop  # blink(1): blue
 
 `mode:=sim`  -> sim_gz.launch.py  (Gazebo + ign_ros2_control, no CAN)
@@ -45,6 +47,9 @@ station's view of it: /arm_cam/aruco/image/compressed (annotated JPEG) and
 /arm_cam/color/image_raw/compressed, in Foxglove (chassis_bringup/foxglove/rover_arm.json, the
 Teleop · Arm layout) or RViz. With it comes keyboard_node: the keyboard's pose and keys (/arm_cam/keyboard/*, TF
 base_link -> keyboard) from the ArUco markers on it.
+arm_aruco:=false skips the ArUco node (and so the keyboard, which is found from its markers) to
+save the Jetson's CPU when the arm only picks things up: the camera and its video still run.
+arm_keyboard:=false keeps the ArUco markers and skips only the keyboard.
 
 The arm's TF (arm_description/launch/arm_description.launch.py, arm_tf:=auto) places the arm and
 the RealSense on the rover: base_link -> arm_base_link -> ... -> arm_cam_link from the joint
@@ -148,6 +153,21 @@ declare_args = [
         description="The arm's RealSense D435i + ArUco detection (/arm_cam/*): auto = if a "
         "RealSense is on USB at launch; true = always (waits for the camera); false = never. "
         "Both modes.",
+    ),
+    DeclareLaunchArgument(
+        "arm_aruco",
+        default_value="true",
+        choices=["true", "false"],
+        description="Arm camera: ArUco marker detection (/arm_cam/aruco/*). false = the camera "
+        "and its video only, no detection CPU; also turns the keyboard off (it's found from the "
+        "markers).",
+    ),
+    DeclareLaunchArgument(
+        "arm_keyboard",
+        default_value="true",
+        choices=["true", "false"],
+        description="Arm camera: the keyboard's pose and keys from its ArUco markers "
+        "(/arm_cam/keyboard/*, keyboard_node). Needs arm_aruco:=true.",
     ),
     DeclareLaunchArgument(
         "marker_size",
@@ -416,7 +436,14 @@ def _arm_camera(context, mode):
             return [LogInfo(msg=(
                 "rover.launch.py: no RealSense on USB, arm camera not started "
                 "(arm_camera:=true starts it anyway and waits for the camera)."))]
-    return [IncludeLaunchDescription(
+    aruco = LaunchConfiguration("arm_aruco").perform(context) == "true"
+    # keyboard_node finds the keyboard from the ArUco markers: no ArUco, no keyboard.
+    keyboard = aruco and LaunchConfiguration("arm_keyboard").perform(context) == "true"
+    detection = LogInfo(msg=(
+        "rover.launch.py: arm camera detection: "
+        + ("ArUco + keyboard" if keyboard else "ArUco only" if aruco else
+           "none (camera and video only)")))
+    return [detection, IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
                 [FindPackageShare("arm_vision"), "launch", "arm_camera.launch.py"])),
@@ -425,7 +452,8 @@ def _arm_camera(context, mode):
             # ZED mode (camera:=cloud). arm_camera.launch.py's camera:= means "start
             # realsense2_camera", so "cloud" silently switched the RealSense driver off. Set it.
             "camera": "true",
-            "aruco": "true",
+            "aruco": "true" if aruco else "false",
+            "keyboard": "true" if keyboard else "false",
             "standalone": "false",  # the drivetrain launch already runs the foxglove bridge
             "arm_tf": "false",      # _arm_tf() starts it, camera or not
             # mode:=sim: the ArUco and keyboard nodes on the sim clock, like the rover's TF and

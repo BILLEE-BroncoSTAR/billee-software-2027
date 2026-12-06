@@ -90,6 +90,8 @@ plugged in (`arm_camera:=auto`, the default):
 ros2 launch chassis_bringup rover.launch.py mode:=real                    # + arm camera if plugged in
 ros2 launch chassis_bringup rover.launch.py mode:=real arm_camera:=true   # start it and wait for it
 ros2 launch chassis_bringup rover.launch.py mode:=real arm_camera:=false  # never
+ros2 launch chassis_bringup rover.launch.py mode:=real arm_aruco:=false   # camera + video, no detection
+ros2 launch chassis_bringup rover.launch.py mode:=real arm_keyboard:=false  # ArUco, no keyboard
 ```
 
 **Jetson, on its own** (camera + ArUco + Foxglove bridge on :8765):
@@ -109,7 +111,10 @@ ros2 launch arm_vision arm_camera.launch.py target_frame:=    # keyboard in the 
 (Gazebo on the Jetson) and **Arm** to Real, Mock (no hardware: jogging moves the arm model and the
 camera) or Off (joints held at 0, e.g. a RealSense on a testbed Jetson). See the dashboard's README,
 "Teleop · Arm: real or sim". The dashboard opens Foxglove with the `rover_arm.json` layout in
-Teleop · Arm. **ArUco marker sizes (mm)** (Advanced) sets the printed
+Teleop · Arm. **Arm marker detection** (on the Teleop · Arm card, Advanced in the other modes)
+picks ArUco only (`arm_keyboard:=false`), ArUco + keyboard (default) or None (`arm_aruco:=false`:
+just the camera and its video, no detection CPU, for teleop that only picks things up).
+**ArUco marker sizes (mm)** (Advanced) sets the printed
 sizes without editing the config files: `40` = every marker, `10-13:30` = those ids, or both
 (`rover.launch.py marker_size:=` / `marker_sizes:=`, which `rover.launch.py` hands to
 `arm_camera.launch.py`).
