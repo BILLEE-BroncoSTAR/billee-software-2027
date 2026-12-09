@@ -70,6 +70,11 @@ class KeyboardNode(Node):
         layout_file = p("layout_file", "").value or os.path.join(
             get_package_share_directory("arm_vision"), "config", "keyboard_layout.yaml")
         self.layout = KeyboardLayout.from_yaml(layout_file)
+        # The ids printed on the day, in the layout's marker order (keyboard_ids:= at launch):
+        # "3 7 12 20" or "3,7,12,20". Empty = the layout's own ids.
+        ids = str(p("marker_ids", "").value).replace(",", " ").split()
+        if ids:
+            self.layout = self.layout.with_marker_ids(ids)
         # Printed sizes set at launch (marker_sizes:=, the same list aruco_node gets) replace the
         # layout's for those ids: PnP over the layout's corners needs the real size.
         size_override = parse_marker_sizes(p("marker_sizes", [""]).value)

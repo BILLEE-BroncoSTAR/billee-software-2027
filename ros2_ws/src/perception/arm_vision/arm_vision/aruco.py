@@ -26,8 +26,8 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
-# Every predefined dictionary OpenCV has, by name. 5x5_50 by default: few ids -> large Hamming
-# distance between codes, so few false ids, and 5x5 cells stay readable from further away than 6x6.
+# Every predefined dictionary OpenCV has, by name. 4x4_50 by default: URC 2027's markers (keyboard,
+# key/keyhole, AR posts) are all 4x4_50.
 DICTIONARIES = {
     name: getattr(cv2.aruco, name)
     for name in (
@@ -113,8 +113,8 @@ class ArucoDetector:
 
     def __init__(
         self,
-        dictionary: str = "DICT_5X5_50",
-        marker_size: float = 0.05,
+        dictionary: str = "DICT_4X4_50",
+        marker_size: float = 0.02,
         corner_refinement: str = "subpix",
         position_source: str = "auto",
         min_depth: float = 0.1,

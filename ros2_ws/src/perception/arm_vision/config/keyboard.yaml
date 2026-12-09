@@ -4,6 +4,10 @@
   ros__parameters:
     # Keyboard description: markers + key rows. Empty = config/keyboard_layout.yaml.
     layout_file: ""
+    # The markers' ids on the day, in the layout's marker order (front left, back left, front
+    # right, back right): "3 7 12 20". URC doesn't publish them in advance. "" = the layout's.
+    # arm_camera.launch.py keyboard_ids:= sets it.
+    marker_ids: ""
     # Frame the keyboard is reported in. base_link = relative to the rover, through the arm's
     # TF (arm_description: joint angles + camera mount); "" = the camera's optical frame.
     target_frame: base_link

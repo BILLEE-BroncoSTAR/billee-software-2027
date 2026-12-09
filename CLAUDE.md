@@ -91,8 +91,12 @@ detection off and keep the camera and video.
 Known, harmless:
 - Mock arm: `arm_solenoid_controller` fails to activate (mock_generic_system rejects the
   solenoid joint's interface); the other controllers and `/arm/joint_states` work.
-- `keyboard/*` topics are silent until the keyboard's markers (DICT_5X5_50 ids 10-13, 30 mm) are
-  in view; `aruco/markers` publishes an empty list meanwhile.
+- `keyboard/*` topics are silent until the keyboard's markers are in view (DICT_4X4_50, 20 mm,
+  ids 10-13 or `keyboard_ids:=`); `aruco/markers` publishes an empty list meanwhile.
+- URC 2027 markers (rules 1.d): 4x4_50 everywhere, keyboard 2 × 2 cm, key/keyhole 1 × 1 cm, ids
+  not published in advance (set on the day: dashboard **Keyboard marker ids**). The keyboard is a
+  Redragon K552 (tenkeyless), mounted vertically.
+- An empty launch argument (`target_frame:=`) is rejected by `ros2 launch`; pass a frame name.
 - In `mode:=sim` the arm's TF, ArUco and keyboard nodes run on sim time: run `tf2_echo` etc. with
   `--ros-args -p use_sim_time:=true` or frames look missing.
 - `foxglove_bridge` 3.3 only accepts the `foxglove.sdk.v1` websocket subprotocol (current

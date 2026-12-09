@@ -2,15 +2,18 @@
 /**:
   ros__parameters:
     # ArUco dictionary: any cv2.aruco DICT_* name (arm_vision/aruco.py DICTIONARIES). Print markers
-    # with `ros2 run arm_vision aruco_generate --dictionary <name> --ids ...`.
-    dictionary: DICT_5X5_50
+    # with `ros2 run arm_vision aruco_generate --dictionary <name> --ids ...`. URC 2027 uses
+    # 4x4_50 for every marker (rules 1.d keyboard and key/keyhole, 1.e.xii AR posts).
+    dictionary: DICT_4X4_50
     # Side of the printed black square in metres, edge to edge, without the white margin. Wrong =
     # wrong orientation and wrong PnP distance (depth-based positions are unaffected).
-    # 0 = unknown: positions from depth only, no orientation.
-    marker_size: 0.05
-    # Markers printed at another size, as "id:size_m": the keyboard's (config/keyboard_layout.yaml,
-    # 30 mm). [""] = none.
-    marker_sizes: ["10:0.03", "11:0.03", "12:0.03", "13:0.03"]
+    # 0 = unknown: positions from depth only, no orientation. 20 mm: URC 2027's keyboard markers
+    # ("2 x 2 cm", rules 1.d), whatever ids they turn out to have. Measure them on the day.
+    marker_size: 0.02
+    # Markers printed at another size, as "id:size_m" or "first-last:size_m", e.g. the 1 x 1 cm
+    # markers on the key and keyhole (rules 1.d) once their ids are known: ["5:0.01"].
+    # [""] = none: every marker is marker_size.
+    marker_sizes: [""]
     # Only these ids; [-1] = every id in the dictionary.
     marker_ids: [-1]
 

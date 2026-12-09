@@ -1,7 +1,7 @@
 """Printable ArUco markers at an exact physical size.
 
-    ros2 run arm_vision aruco_generate --ids 0 1 2 3             # DICT_5X5_50, 50 mm, ./markers
-    ros2 run arm_vision aruco_generate --dictionary DICT_4X4_50 --ids 7 --size-mm 100 --dpi 600
+    ros2 run arm_vision aruco_generate --ids 10 11 12 13         # DICT_4X4_50, 20 mm, ./markers
+    ros2 run arm_vision aruco_generate --dictionary DICT_5X5_50 --ids 7 --size-mm 100 --dpi 600
 
 One PNG per id, with the DPI stored in the file so it prints at size: print at 100% / "actual
 size", never "fit to page", then measure the black square and set aruco_node's marker_size to it
@@ -23,9 +23,9 @@ from arm_vision.aruco import DICTIONARIES, generate_marker
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--dictionary", default="DICT_5X5_50", choices=sorted(DICTIONARIES))
+    parser.add_argument("--dictionary", default="DICT_4X4_50", choices=sorted(DICTIONARIES))
     parser.add_argument("--ids", type=int, nargs="+", default=[0])
-    parser.add_argument("--size-mm", type=float, default=50.0,
+    parser.add_argument("--size-mm", type=float, default=20.0,
                         help="Side of the black square, mm (= aruco_node marker_size x 1000).")
     parser.add_argument("--dpi", type=int, default=300)
     parser.add_argument("--out", default="markers", help="Output directory.")

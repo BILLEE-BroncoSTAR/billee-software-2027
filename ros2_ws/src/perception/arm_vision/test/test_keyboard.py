@@ -22,7 +22,7 @@ from arm_vision.keyboard import (
 W, H = 640, 480
 K = np.array([[615.0, 0.0, 322.0], [0.0, 615.0, 238.0], [0.0, 0.0, 1.0]])
 INTR = Intrinsics(K=K, D=np.zeros(5))
-DICT = "DICT_5X5_50"
+DICT = "DICT_4X4_50"  # URC 2027
 LAYOUT_FILE = os.path.join(os.path.dirname(__file__), "..", "config", "keyboard_layout.yaml")
 
 
@@ -44,8 +44,11 @@ def looking_down(tilt_x=25.0, tilt_y=-10.0, yaw=8.0):
     return rot("x", tilt_x) @ rot("y", tilt_y) @ rot("z", yaw) @ down
 
 
-def pose_for(layout, R, distance=0.45):
-    center = np.array([layout.size[0] / 2, layout.size[1] / 2, 0.0])
+def pose_for(layout, R, distance=0.55):
+    """Camera `distance` m from the middle of the markers (the K552's corners: ~40 cm apart, so
+    the 640 px colour image needs ~0.5 m to hold all four)."""
+    xy = np.array([m.position[:2] for m in layout.markers.values()])
+    center = np.array([*(xy.min(axis=0) + xy.max(axis=0)) / 2, 0.0])
     t = np.array([0.0, 0.0, distance]) - R @ center
     return R, t
 
@@ -164,7 +167,7 @@ def test_pose_all_markers(layout, use_depth):
 
 def test_pose_one_marker(layout):
     """One marker in view still places the keyboard, less precisely."""
-    R, t = pose_for(layout, looking_down(15, 5, -5), distance=0.4)
+    R, t = pose_for(layout, looking_down(15, 5, -5), distance=0.5)
     color, depth = render(layout, R, t, ids={12})
     obs = observe(layout, color, depth)
     assert [o.id for o in obs] == [12]
@@ -173,7 +176,7 @@ def test_pose_one_marker(layout):
     assert angle_between(est.R, R) < 3.0
     centers = np.array([k.center for k in layout.keys.values()])
     err = np.linalg.norm(est.to_camera(centers) - (centers @ R.T + t), axis=1)
-    assert err.max() < 0.02  # the far keys are 30 cm from the marker
+    assert err.max() < 0.02  # the far keys are 35 cm from the marker
     assert KeyboardLocalizer(layout, min_markers=2).estimate(obs, INTR) is None
 
 
@@ -189,27 +192,30 @@ def test_wrong_marker_size(layout, ids):
     color, depth = render(small, R, t, ids=ids)  # the real (small) markers
     obs = observe(small, color, depth)
     center = np.array([*layout.size / 2, 0.0])
-    truth = R @ center + t
 
-    def error(**kw):
+    def error(point=center, **kw):
         est = KeyboardLocalizer(layout, max_reprojection_error=10, **kw).estimate(obs, INTR)
-        return np.linalg.norm(est.to_camera(center) - truth)
+        return np.linalg.norm(est.to_camera(point) - (R @ point + t))
 
     if ids is None:
         assert error(use_depth=False) < 0.003
         assert error() < 0.003
     else:
-        assert error(use_depth=False) > 0.008
-        assert error() < 0.006
+        # At the marker, depth removes PnP's scale error. Across the keyboard what's left is a
+        # single 2 cm marker's orientation error over ~20 cm (test_pose_one_marker's 2 cm).
+        at_marker = layout.markers[12].position
+        assert error(at_marker, use_depth=False) > 0.008
+        assert error(at_marker) < 0.003
+        assert error() < 0.02
 
 
 def test_marker_size_override(layout):
     """marker_sizes:= at launch: the keyboard's markers printed at 40 mm instead of the layout's
-    30 mm. With the layout's sizes every corner is off and the fit is rejected; with the
+    20 mm. With the layout's sizes every corner is off and the fit is rejected; with the
     override (what keyboard_node applies) it's as good as a matching layout."""
     big = layout.with_marker_sizes({i: 0.04 for i in (10, 11, 12, 13)} | {99: 0.1})
     assert all(m.size == 0.04 for m in big.markers.values()) and 99 not in big.markers
-    assert layout.markers[10].size == 0.03  # the original is untouched
+    assert layout.markers[10].size == 0.02  # the original is untouched
     assert big.keys == layout.keys
     R, t = pose_for(layout, looking_down())
     color, depth = render(big, R, t)  # the real (40 mm) markers
@@ -220,6 +226,38 @@ def test_marker_size_override(layout):
     est = KeyboardLocalizer(big).estimate(obs, INTR)
     assert est is not None and est.reprojection_error < 1.0
     np.testing.assert_allclose(est.t, t, atol=0.004)
+
+
+def test_urc_markers(layout):
+    """URC 2027 rules 1.d: 2 x 2 cm markers from the 4x4_50 library by the keyboard's corners."""
+    import yaml
+    with open(LAYOUT_FILE) as f:
+        assert yaml.safe_load(f)["dictionary"] == "DICT_4X4_50"
+    assert sorted(m.size for m in layout.markers.values()) == [0.02] * 4
+    aruco_yaml = os.path.join(os.path.dirname(LAYOUT_FILE), "aruco.yaml")
+    with open(aruco_yaml) as f:
+        params = yaml.safe_load(f)["/**"]["ros__parameters"]
+    assert params["dictionary"] == "DICT_4X4_50" and params["marker_size"] == 0.02
+
+
+def test_marker_ids_override(layout):
+    """keyboard_ids:= at launch: the ids printed on the day take the layout's corners in order,
+    and the keyboard is found from them (and no longer from the old ids)."""
+    day = layout.with_marker_ids([3, 7, 21, 40])
+    assert list(day.markers) == [3, 7, 21, 40]
+    np.testing.assert_allclose(day.markers[21].position, layout.markers[12].position)
+    assert day.markers[3].size == layout.markers[10].size and day.keys == layout.keys
+    assert list(layout.markers) == [10, 11, 12, 13]  # the original is untouched
+    R, t = pose_for(day, looking_down())
+    color, depth = render(day, R, t)
+    obs = observe(day, color, depth)
+    est = KeyboardLocalizer(day).estimate(obs, INTR)
+    assert est is not None and est.reprojection_error < 1.0
+    np.testing.assert_allclose(est.t, t, atol=0.004)
+    assert KeyboardLocalizer(layout).estimate(obs, INTR) is None
+    for bad in ([3, 7, 21], [3, 3, 21, 40]):
+        with pytest.raises(ValueError):
+            layout.with_marker_ids(bad)
 
 
 def test_rejects_moved_marker(layout):

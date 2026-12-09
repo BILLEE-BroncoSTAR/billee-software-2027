@@ -98,13 +98,14 @@ ros2 launch chassis_bringup rover.launch.py mode:=real arm_keyboard:=false  # Ar
 
 ```bash
 ros2 launch arm_vision arm_camera.launch.py
-ros2 launch arm_vision arm_camera.launch.py marker_size:=0.1 dictionary:=DICT_4X4_50
+ros2 launch arm_vision arm_camera.launch.py marker_size:=0.1 dictionary:=DICT_5X5_50
 ros2 launch arm_vision arm_camera.launch.py marker_sizes:=10-13:0.04   # keyboard markers: 40 mm
+ros2 launch arm_vision arm_camera.launch.py keyboard_ids:=3,7,21,40    # the keyboard's ids on the day
 ros2 launch arm_vision arm_camera.launch.py aruco:=false      # camera only
 ros2 launch arm_vision arm_camera.launch.py camera:=false     # ArUco only, e.g. on a rosbag of /arm_cam/*
 ros2 launch arm_vision arm_camera.launch.py serial_no:=838212070123   # a specific camera
 ros2 launch arm_vision arm_camera.launch.py arm_tf:=zero      # keyboard in base_link, arm not running
-ros2 launch arm_vision arm_camera.launch.py target_frame:=    # keyboard in the camera frame only
+ros2 launch arm_vision arm_camera.launch.py target_frame:=arm_cam_color_optical_frame   # keyboard in the camera frame
 ```
 
 **From the BILLEE dashboard:** **Teleop · Arm** runs all of this. Set **Drivetrain** to Real or Sim
@@ -114,10 +115,12 @@ camera) or Off (joints held at 0, e.g. a RealSense on a testbed Jetson). See the
 Teleop · Arm. **Arm marker detection** (on the Teleop · Arm card, Advanced in the other modes)
 picks ArUco only (`arm_keyboard:=false`), ArUco + keyboard (default) or None (`arm_aruco:=false`:
 just the camera and its video, no detection CPU, for teleop that only picks things up).
-**ArUco marker sizes (mm)** (Advanced) sets the printed
-sizes without editing the config files: `40` = every marker, `10-13:30` = those ids, or both
-(`rover.launch.py marker_size:=` / `marker_sizes:=`, which `rover.launch.py` hands to
-`arm_camera.launch.py`).
+**Keyboard marker ids** (on the Teleop · Arm card) are the four ids read off the keyboard's
+markers on the day (`rover.launch.py keyboard_ids:=`). **ArUco dictionary** (Advanced) is 4x4_50,
+URC 2027's library; 5x5_50 only for older test prints (`aruco_dictionary:=`). **ArUco marker sizes
+(mm)** (Advanced) sets the printed sizes without editing the config files: `20` = every marker,
+`5:10` = that id, or both (`rover.launch.py marker_size:=` / `marker_sizes:=`, which
+`rover.launch.py` hands to `arm_camera.launch.py`).
 
 **Marker sizes at launch:** `marker_size:=` (m) replaces `config/aruco.yaml`'s default size.
 `marker_sizes:=` takes `id:size_m` or `first-last:size_m` entries separated by commas; they are
@@ -204,8 +207,8 @@ node adds `base_link` → `keyboard`.
 **Print markers** at a known size:
 
 ```bash
-ros2 run arm_vision aruco_generate --ids 0 1 2 3 --size-mm 50            # DICT_5X5_50, ./markers/*.png
-ros2 run arm_vision aruco_generate --dictionary DICT_4X4_50 --ids 7 --size-mm 100 --dpi 600
+ros2 run arm_vision aruco_generate --ids 10 11 12 13                     # DICT_4X4_50, 20 mm, ./markers/*.png
+ros2 run arm_vision aruco_generate --dictionary DICT_5X5_50 --ids 7 --size-mm 100 --dpi 600
 ```
 
 Print at 100 % ("actual size", not "fit to page"), measure the black square, and set
@@ -226,12 +229,16 @@ Print at 100 % ("actual size", not "fit to page"), measure the black square, and
    one.
 
 Depth is accurate whatever `marker_size` says. PnP is only as good as `marker_size` and corner
-accuracy: a 1 mm error on a 50 mm marker is 2 % of the distance. The synthetic tests recover
+accuracy: a 1 mm error on a 20 mm marker is 5 % of the distance. The synthetic tests recover
 position within 5 mm at 0.6 m (depth) and orientation within 3°.
 
-**Choosing a dictionary:** `DICT_5X5_50` is the default. With only 50 ids the codes are far apart,
-so false ids are rare, and 5×5 cells stay readable further away than 6×6. Use `DICT_4X4_50` for
-small markers or long range. Set `marker_ids` to ignore the ids you don't use.
+**URC 2027 markers** (rules 1.d and 1.e.xii, `docs/URC_Rules_2027.pdf`): every marker is from the
+**4x4_50** library, the default here. The keyboard's are **2 × 2 cm**, "placed by the corners of
+the keyboard" (`marker_size` defaults to 0.02); the key's and keyhole's are 1 × 1 cm (set their ids
+with `marker_sizes:=<id>:0.01` once known); the AR posts are 20 cm faces with a one-cell white
+border, so a 15 cm black square. The rules give no ids, and don't say whether "2 × 2 cm" includes
+the white border: if it does, the black square is 15 mm. Measure on the day. `DICT_5X5_50` only for
+markers printed before the switch. Set `marker_ids` to ignore the ids you don't use.
 
 ## Keyboard
 
@@ -242,9 +249,17 @@ relative to the rover. It's in `arm_camera.launch.py` (`keyboard:=true`, the def
 
 **Set up a keyboard** (`config/keyboard_layout.yaml`):
 
-1. Print four markers, ids 10-13 (`DICT_5X5_50`), with a 30 mm black square:
-   `ros2 run arm_vision aruco_generate --ids 10 11 12 13 --size-mm 30`, or
-   [chev.me/arucogen](https://chev.me/arucogen/) (dictionary 5x5, size 30 mm). Print at 100 %.
+URC 2027's keyboard is a Redragon K552 (tenkeyless), mounted vertically, with 2 × 2 cm 4x4_50
+markers by its corners; the rules give neither their ids nor their exact positions. On the day:
+read the ids (the ArUco overlay in Foxglove labels each marker) and enter them as **Keyboard marker
+ids** (`keyboard_ids:=`, bottom left, top left, bottom right, top right), and measure the positions
+(step 3). Vertical mount: "front" (y = 0, the typist's side) is the bottom edge, by the space bar.
+At 640×480 the camera needs ~0.5 m to see all four corners of the K552 (~40 cm apart), where a
+2 cm marker is ~22 px across: fine for detection, coarser corners than up close.
+
+1. For practice, print four markers, ids 10-13 (`DICT_4X4_50`), with a 20 mm black square:
+   `ros2 run arm_vision aruco_generate --ids 10 11 12 13`, or
+   [chev.me/arucogen](https://chev.me/arucogen/) (dictionary 4x4, size 20 mm). Print at 100 %.
 2. Stick them flat on the keyboard case, or on a plate the keyboard is fixed to, upright to the
    typist, near the four corners. They must not move relative to the keys.
 3. Measure each marker's centre in the **keyboard frame** and write it in `markers:`:
@@ -253,9 +268,9 @@ relative to the rover. It's in `arm_camera.launch.py` (`keyboard:=true`, the def
    has a negative z. A rotated marker gets `yaw:` (degrees), a different size `size:`.
 4. Check `key_unit` (distance between two neighbouring letter keys, 19.05 mm on most keyboards)
    and `rows:` (ANSI US by default, F-row included; arrows and the numpad are left out).
-5. If the markers' size isn't 30 mm, change `marker_sizes` in `config/aruco.yaml` too, or set it
-   at launch for both nodes: `marker_sizes:=10-13:0.04` (dashboard: **ArUco marker sizes**
-   `10-13:40`).
+5. If the markers' size isn't 20 mm, change `marker_size` in `config/aruco.yaml` and the layout's
+   `marker_size` too, or set it at launch for both nodes: `marker_size:=0.015` (dashboard:
+   **ArUco marker sizes** `15`).
 
 **How it's located:** every `aruco/markers` message that has layout markers in it is one estimate.
 
@@ -398,13 +413,14 @@ cameras for the Jetson's cores made ArUco detection about 10× slower.
 | `align_depth.enable` | `true` | needed for depth positions |
 | `enable_gyro` / `enable_accel` | `true` | IMU on `/arm_cam/imu` |
 | `initial_reset` | `false` | `true` if the camera opens but streams nothing after a Jetson reboot |
-| `marker_size` | `0.05` | m, black square only |
-| `dictionary` | `DICT_5X5_50` | |
+| `marker_size` | `0.02` | m, black square only (URC 2027 keyboard markers) |
+| `dictionary` | `DICT_4X4_50` | URC 2027's library |
 | `position_source` | `auto` | `depth` when valid, else `pnp` |
 | `depth_sync_slop` | `0.02` | s, colour/depth stamp match |
 | `opencv_threads` | `1` | |
 | `debug_image_rate` / `_quality` / `_width` | `15` / `75` / `640` | the ground station feed |
-| `marker_sizes` | `["10:0.03", ...]` | per-id sizes (the keyboard's markers); `"10-13:0.03"` ranges too. Launch: `marker_sizes:=` sets aruco_node's and keyboard_node's |
+| `marker_sizes` | `[""]` | per-id sizes, e.g. the 1 cm key/keyhole markers `"5:0.01"`; `"10-13:0.03"` ranges too. Launch: `marker_sizes:=` sets aruco_node's and keyboard_node's |
+| keyboard `marker_ids` | `""` | the keyboard's ids on the day, layout order; launch `keyboard_ids:=` |
 | keyboard `target_frame` | `base_link` | `""` = camera frame |
 | keyboard `min_markers` / `max_reprojection_error` | `1` / `4.0` | px RMS |
 | keyboard `smoothing` / `hold_timeout` | `0.3` / `0` | `0` = hold until `~/reset` |
@@ -487,7 +503,7 @@ rover.launch.py mode:=sim arm_tf:=zero` (what the dashboard runs for Teleop · A
 **Not yet tested: printed markers in front of the real camera.** Remaining checklist: a printed
 marker at a measured distance reads within a centimetre; with markers 10-13 in view,
 `/arm_cam/aruco/markers` lists them, `keyboard_node` logs a reprojection error under ~1-2 px, and
-a key's position (`/arm_cam/keyboard/keys`, `target_frame:=` for the camera frame) is within a few
+a key's position (`/arm_cam/keyboard/keys`, `target_frame:=arm_cam_color_optical_frame`) is within a few
 mm of a tape-measure check. Update the firmware (5.17.0.10 recommended) before relying on the IMU.
 
 **Placeholders:** the arm model (the B-004 arm, until the new arm is imported), the arm's mount on
@@ -525,11 +541,12 @@ cd ../../arm_description && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q
   resolution.
 - **`keyboard seen but no TF base_link <- arm_cam_color_optical_frame`:** nothing publishes the
   arm's joint angles. Start `arm_bringup`'s `arm.launch.py` (`/arm/joint_states`), use
-  `arm_tf:=zero` on the bench, or `target_frame:=` for the camera frame. `ros2 run tf2_tools
+  `arm_tf:=zero` on the bench, or `target_frame:=arm_cam_color_optical_frame`. `ros2 run tf2_tools
   view_frames` shows where the tree breaks.
 - **Keyboard `rejected ...: reprojection error`:** the layout doesn't match the markers: measure
   their positions again (centres, in the keyboard frame), check each `size:` and that none moved.
-  `rejected ...: 0 layout marker(s)`: the ids in view aren't the layout's (10-13), or `aruco_node`'s
+  `rejected ...: 0 layout marker(s)`: the ids in view aren't the layout's (10-13, or
+  `keyboard_ids:=`), the markers aren't 4x4_50 (`aruco_dictionary:=`), or `aruco_node`'s
   `marker_ids` filters them out.
 - **The keyboard jumps when the arm moves:** the arm's TF is wrong (joint zero offsets, directions,
   the camera mount): with the keyboard still, `base_link -> keyboard` should not move with the arm.

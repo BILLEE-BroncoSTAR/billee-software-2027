@@ -13,6 +13,7 @@ Wraps the existing backends and always starts the foxglove bridge:
     ros2 launch chassis_bringup rover.launch.py mode:=real arm_camera:=false # no arm RealSense
     ros2 launch chassis_bringup rover.launch.py mode:=real arm_tf:=zero      # arm TF, arm off
     ros2 launch chassis_bringup rover.launch.py marker_sizes:=10-13:0.04     # keyboard markers 40 mm
+    ros2 launch chassis_bringup rover.launch.py keyboard_ids:=3,7,12,20      # keyboard's ids on the day
     ros2 launch chassis_bringup rover.launch.py arm_aruco:=false     # arm camera, no marker detection
     ros2 launch chassis_bringup rover.launch.py arm_keyboard:=false  # ArUco, no keyboard
     ros2 launch chassis_bringup rover.launch.py mode:=real status_light:=teleop  # blink(1): blue
@@ -170,17 +171,30 @@ declare_args = [
         "(/arm_cam/keyboard/*, keyboard_node). Needs arm_aruco:=true.",
     ),
     DeclareLaunchArgument(
+        "aruco_dictionary",
+        default_value="",
+        description="Arm camera: ArUco dictionary, e.g. DICT_5X5_50 (empty = "
+        "arm_vision/config/aruco.yaml, DICT_4X4_50: URC 2027's markers).",
+    ),
+    DeclareLaunchArgument(
         "marker_size",
         default_value="",
         description="Arm camera: printed ArUco marker side in metres, black square only "
-        "(empty = arm_vision/config/aruco.yaml, 0.05).",
+        "(empty = arm_vision/config/aruco.yaml, 0.02: URC's 2 x 2 cm keyboard markers).",
     ),
     DeclareLaunchArgument(
         "marker_sizes",
         default_value="",
         description="Arm camera: markers printed at another size, 'id:size_m' or "
         "'first-last:size_m' separated by commas, e.g. 10-13:0.04 (the keyboard's markers). "
-        "The ArUco and keyboard nodes both use them. Empty = the config files' (keyboard 30 mm).",
+        "The ArUco and keyboard nodes both use them. Empty = the config files' (20 mm).",
+    ),
+    DeclareLaunchArgument(
+        "keyboard_ids",
+        default_value="",
+        description="Arm camera: the keyboard's ArUco ids on the day, in keyboard_layout.yaml's "
+        "order (front left, back left, front right, back right), e.g. 3,7,12,20. Empty = the "
+        "layout's (10-13).",
     ),
     DeclareLaunchArgument(
         "arm_tf",
@@ -461,8 +475,10 @@ def _arm_camera(context, mode):
             # (hardware); the ArUco node restamps its outputs, so the markers and the keyboard
             # can be placed in odom. Markers stamped on the wall clock never showed in Foxglove.
             "use_sim_time": "true" if mode == "sim" else "false",
+            "dictionary": LaunchConfiguration("aruco_dictionary").perform(context),
             "marker_size": LaunchConfiguration("marker_size").perform(context),
             "marker_sizes": LaunchConfiguration("marker_sizes").perform(context),
+            "keyboard_ids": LaunchConfiguration("keyboard_ids").perform(context),
         }.items(),
     )]
 

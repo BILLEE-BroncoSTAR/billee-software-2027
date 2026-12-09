@@ -8,8 +8,10 @@
 
     # markers: dictionary and printed size (m) of the black square; per-id sizes (the keyboard's
     # markers: aruco_node and keyboard_node both use them)
-    ros2 launch arm_vision arm_camera.launch.py dictionary:=DICT_4X4_50 marker_size:=0.1
+    ros2 launch arm_vision arm_camera.launch.py dictionary:=DICT_5X5_50 marker_size:=0.1
     ros2 launch arm_vision arm_camera.launch.py marker_sizes:=10-13:0.04
+    # the keyboard's marker ids on the day, in the layout's order (FL BL FR BR)
+    ros2 launch arm_vision arm_camera.launch.py keyboard_ids:=3,7,12,20
 
     # camera only / ArUco only (e.g. against a rosbag of /arm_cam/*)
     ros2 launch arm_vision arm_camera.launch.py aruco:=false
@@ -18,7 +20,7 @@
     # keyboard: relative to the rover (default, needs the arm's TF) or just to the camera
     ros2 launch arm_vision arm_camera.launch.py                          # arm_tf:=auto
     ros2 launch arm_vision arm_camera.launch.py arm_tf:=zero             # bench: arm not running
-    ros2 launch arm_vision arm_camera.launch.py target_frame:=           # camera frame only
+    ros2 launch arm_vision arm_camera.launch.py target_frame:=arm_cam_color_optical_frame  # camera frame only
 
     # no arm URDF at all: a fixed camera mount instead (m, rad); turns arm_tf off
     ros2 launch arm_vision arm_camera.launch.py parent_frame:=base_link mount_z:=0.5
@@ -94,7 +96,8 @@ declare_args = [
                           default_value=os.path.join(SHARE, "config", "aruco.yaml"),
                           description="aruco_node parameter file."),
     DeclareLaunchArgument("dictionary", default_value="",
-                          description="ArUco dictionary, e.g. DICT_5X5_50 "
+                          description="ArUco dictionary, e.g. DICT_5X5_50 (URC 2027: "
+                          "DICT_4X4_50, the default in aruco_config) "
                           "(empty = aruco_config)."),
     DeclareLaunchArgument("marker_size", default_value="",
                           description="Printed marker side in metres, black square only "
@@ -110,6 +113,11 @@ declare_args = [
     DeclareLaunchArgument("keyboard_config",
                           default_value=os.path.join(SHARE, "config", "keyboard.yaml"),
                           description="keyboard_node parameter file."),
+    DeclareLaunchArgument("keyboard_ids", default_value="",
+                          description="The keyboard's marker ids, in keyboard_layout's marker "
+                          "order (front left, back left, front right, back right), comma or "
+                          "space separated, e.g. 3,7,12,20. URC doesn't publish them in advance. "
+                          "Empty = the layout's (10-13)."),
     DeclareLaunchArgument("keyboard_layout", default_value="",
                           description="Keyboard layout YAML (empty = keyboard_config's, i.e. "
                           "config/keyboard_layout.yaml)."),
@@ -257,6 +265,13 @@ def _setup(context):
             overrides["layout_file"] = layout
         if size_override:
             overrides["marker_sizes"] = format_marker_sizes(size_override)
+        ids_arg = LaunchConfiguration("keyboard_ids").perform(context)
+        ids = ids_arg.replace(",", " ").split()
+        if ids:
+            if not all(i.isdigit() for i in ids) or len(set(ids)) != len(ids):
+                raise RuntimeError(f"arm_camera.launch.py keyboard_ids:={ids_arg}: different "
+                                   "whole-number ids, e.g. 3,7,12,20")
+            overrides["marker_ids"] = " ".join(ids)
         actions.append(Node(
             package="arm_vision",
             executable="keyboard_node",

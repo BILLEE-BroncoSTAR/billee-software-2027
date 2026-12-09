@@ -26,7 +26,7 @@ W, H = 640, 480
 K = np.array([[615.0, 0.0, 322.0], [0.0, 615.0, 238.0], [0.0, 0.0, 1.0]])  # D435i-like colour
 INTR = Intrinsics(K=K, D=np.zeros(5))
 SIZE = 0.08  # m, black square
-DICT = "DICT_5X5_50"
+DICT = "DICT_4X4_50"  # URC 2027
 
 
 def rotation(roll=0.0, pitch=0.0, yaw=0.0):
@@ -167,7 +167,7 @@ def test_several_markers_sorted_by_id(detector):
 
 def test_wrong_dictionary_finds_nothing():
     color, depth, _, _ = render()
-    assert ArucoDetector(dictionary="DICT_4X4_50").process(color, INTR, depth) == []
+    assert ArucoDetector(dictionary="DICT_5X5_50").process(color, INTR, depth) == []
 
 
 def test_deproject_undoes_lens_distortion():
@@ -240,12 +240,12 @@ def test_bad_parameters():
     with pytest.raises(ValueError):
         ArucoDetector(position_source="lidar")
     with pytest.raises(ValueError):
-        generate_marker(DICT, 50)  # DICT_5X5_50 has ids 0-49
+        generate_marker(DICT, 50)  # DICT_4X4_50 has ids 0-49
 
 
 def test_generated_png_has_dpi_and_detects(tmp_path):
     generate_main(["--ids", "4", "--size-mm", "50", "--dpi", "300", "--out", str(tmp_path)])
-    path = tmp_path / "DICT_5X5_50_4_50mm.png"
+    path = tmp_path / "DICT_4X4_50_4_50mm.png"
     data = path.read_bytes()
     assert b"pHYs" in data[:64]
     img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
@@ -254,7 +254,8 @@ def test_generated_png_has_dpi_and_detects(tmp_path):
         img, 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=255))
     assert [m.id for m in found] == [4]
     side = round(50 / 25.4 * 300)
-    assert img.shape[0] == side + 2 * (side // 7)
+    cells = 4 + 2  # DICT_4X4_50: 4x4 bits + the black border; the white margin is one more cell
+    assert img.shape[0] == side + 2 * (side // cells)
 
 
 def fake_usb(tmp_path, name, vendor, product, speed, serial="123"):
@@ -286,7 +287,7 @@ def test_usb_scan(tmp_path):
 # --- tracking ---------------------------------------------------------------------------------
 
 def _canvas(placements, side=60):
-    """Grey 640x480 image with DICT_5X5_50 markers pasted at (id, x, y) top-left positions."""
+    """Grey 640x480 image with DICT_4X4_50 markers pasted at (id, x, y) top-left positions."""
     img = np.full((480, 640), 150, np.uint8)
     for marker_id, x, y in placements:
         tag = generate_marker(DICT, marker_id, side)

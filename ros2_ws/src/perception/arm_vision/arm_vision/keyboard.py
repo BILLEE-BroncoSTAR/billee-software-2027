@@ -71,7 +71,7 @@ class KeyboardLayout:
     @classmethod
     def from_dict(cls, data: dict) -> KeyboardLayout:
         unit = float(data.get("key_unit", KEY_UNIT))
-        default_size = float(data.get("marker_size", 0.03))
+        default_size = float(data.get("marker_size", 0.02))
         markers = {}
         for m in data.get("markers", []):
             mid = int(m["id"])
@@ -94,6 +94,19 @@ class KeyboardLayout:
         aruco_node uses too."""
         markers = {mid: replace(m, size=float(sizes.get(mid, m.size)))
                    for mid, m in self.markers.items()}
+        return replace(self, markers=markers)
+
+    def with_marker_ids(self, ids: Sequence[int]) -> KeyboardLayout:
+        """This layout with its markers' ids replaced, in the order the layout lists them (the
+        ids printed on the day: URC doesn't publish them in advance). Positions, sizes and yaws
+        stay with their corner."""
+        ids = [int(i) for i in ids]
+        if len(ids) != len(self.markers):
+            raise ValueError(f"{len(ids)} marker ids for a layout with {len(self.markers)} "
+                             f"markers ({', '.join(str(i) for i in self.markers)})")
+        if len(set(ids)) != len(ids):
+            raise ValueError(f"marker ids {ids}: each must be different")
+        markers = {new: replace(m, id=new) for new, m in zip(ids, self.markers.values())}
         return replace(self, markers=markers)
 
     def key(self, label: str) -> Key:
