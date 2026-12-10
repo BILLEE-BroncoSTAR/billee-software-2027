@@ -71,7 +71,7 @@ class KeyboardLayout:
     @classmethod
     def from_dict(cls, data: dict) -> KeyboardLayout:
         unit = float(data.get("key_unit", KEY_UNIT))
-        default_size = float(data.get("marker_size", 0.02))
+        default_size = float(data.get("marker_size", 0.015))
         markers = {}
         for m in data.get("markers", []):
             mid = int(m["id"])

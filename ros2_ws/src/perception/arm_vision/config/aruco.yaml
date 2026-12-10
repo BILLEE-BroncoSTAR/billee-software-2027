@@ -7,11 +7,13 @@
     dictionary: DICT_4X4_50
     # Side of the printed black square in metres, edge to edge, without the white margin. Wrong =
     # wrong orientation and wrong PnP distance (depth-based positions are unaffected).
-    # 0 = unknown: positions from depth only, no orientation. 20 mm: URC 2027's keyboard markers
-    # ("2 x 2 cm", rules 1.d), whatever ids they turn out to have. Measure them on the day.
-    marker_size: 0.02
+    # 0 = unknown: positions from depth only, no orientation. 15 mm: URC 2027's keyboard markers
+    # (rules 1.d: 2 x 2 cm including the one-cell white border, so a 15 mm black square), whatever
+    # ids they turn out to have.
+    marker_size: 0.015
     # Markers printed at another size, as "id:size_m" or "first-last:size_m", e.g. the 1 x 1 cm
-    # markers on the key and keyhole (rules 1.d) once their ids are known: ["5:0.01"].
+    # markers on the key and keyhole (rules 1.d; 7.5 mm black square) once their ids are known:
+    # ["5:0.0075"].
     # [""] = none: every marker is marker_size.
     marker_sizes: [""]
     # Only these ids; [-1] = every id in the dictionary.

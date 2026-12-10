@@ -1,8 +1,9 @@
 # One keyboard, in its own frame, for keyboard_node (arm_vision/keyboard.py).
 #
 # URC 2027 (rules 1.d, Autonomous Typing): a Redragon K552 (tenkeyless, 87 keys), mounted
-# vertically, with 2 x 2 cm ArUco markers from the 4x4_50 library "placed by the corners of the
-# keyboard". The rules don't give the ids or the exact positions: set the ids at launch
+# vertically, with 2 x 2 cm ArUco markers from the 4x4_50 library on the corners of the keyboard.
+# 2 x 2 cm includes the one-cell white border: 8 cells of 2.5 mm, so the black square (`size`) is
+# 15 mm. The rules don't give the ids or the exact positions: set the ids at launch
 # (keyboard_ids:=, dashboard "Keyboard marker ids") and measure the positions on the day.
 # Vertical mount: "front" (the typist's side, y = 0) is the bottom edge, by the space bar; "back"
 # is the top edge, by the F keys.
@@ -21,7 +22,8 @@
 #            [10]                                        [12]
 #
 # To set it up for the real keyboard:
-#   1. Print the markers at their `size` (aruco_generate --ids 10 11 12 13 --size-mm 20, at 100 %),
+#   1. Print the markers at their `size` (aruco_generate --ids 10 11 12 13 --size-mm 15, at 100 %:
+#      15 mm black square, 20 mm with the white border),
 #      and stick them flat on the keyboard case (or on a plate the keyboard is fixed to), upright
 #      to the typist (yaw 0), so they don't move relative to the keys.
 #   2. Measure each marker's centre from the origin with a ruler/calipers: x, y, and z (height
@@ -33,16 +35,17 @@ name: ansi_us
 dictionary: DICT_4X4_50   # informational: aruco_node's `dictionary` must be the same
 key_unit: 0.01905         # m between neighbouring key centres (0.75 in)
 key_size: 0.95            # keycap top / pitch, for drawing only
-marker_size: 0.020        # m, default black-square size for the markers below (URC: 2 x 2 cm)
+marker_size: 0.015        # m, black square of the markers below (URC: 2 x 2 cm with the border)
 
-# PLACEHOLDER positions: four markers just outside the corners of the K552's 18.25 u x 6.5 u key
-# field (main block + the navigation cluster to its right), 15 mm below the key tops. Measure
-# them on the day. The ids are placeholders too: keyboard_ids:= replaces them in this order.
+# PLACEHOLDER positions: four 20 mm markers on the corners of the K552, flush with the corners of
+# its 18.25 u x 6.5 u key field (main block + the navigation cluster to its right): each centre
+# 10 mm in from both edges, at the key tops. Measure them on the day (the case's real edges and
+# the markers' height). The ids are placeholders too: keyboard_ids:= replaces them in this order.
 markers:
-  - {id: 10, x: -0.025, y: -0.025, z: -0.015}               # front left  (bottom left)
-  - {id: 11, x: -0.025, y: 0.149,  z: -0.015}               # back left   (top left)
-  - {id: 12, x: 0.373,  y: -0.025, z: -0.015}               # front right (bottom right)
-  - {id: 13, x: 0.373,  y: 0.149,  z: -0.015}               # back right  (top right)
+  - {id: 10, x: 0.010, y: 0.010, z: 0.0}                    # front left  (bottom left)
+  - {id: 11, x: 0.010, y: 0.114, z: 0.0}                    # back left   (top left)
+  - {id: 12, x: 0.338, y: 0.010, z: 0.0}                    # front right (bottom right)
+  - {id: 13, x: 0.338, y: 0.114, z: 0.0}                    # back right  (top right)
   # - {id: 14, x: 0.10, y: 0.16, z: -0.01, yaw: 90, size: 0.04}  # a rotated / bigger one
 
 # Rows from the far side (first) to the typist (last). "Tab:1.5" = 1.5 u wide; "_:0.5" = gap;

@@ -1,7 +1,7 @@
 """ArUco markers in the arm's RealSense feed -> 3D poses, TF and an annotated feed for the ground.
 
     ros2 launch arm_vision arm_camera.launch.py          # camera + this node (+ Foxglove bridge)
-    ros2 run arm_vision aruco_node --ros-args -r __ns:=/arm_cam -p marker_size:=0.02
+    ros2 run arm_vision aruco_node --ros-args -r __ns:=/arm_cam -p marker_size:=0.015
 
 Subscribes (relative, i.e. /arm_cam/... in the arm_cam namespace): color/image_raw,
 color/camera_info, aligned_depth_to_color/image_raw (see rgbd.py).
@@ -67,7 +67,7 @@ class ArucoNode(Node):
         cv2.setNumThreads(int(p("opencv_threads", 1).value))
         self.detector = ArucoDetector(
             dictionary=p("dictionary", "DICT_4X4_50").value,
-            marker_size=p("marker_size", 0.02).value,
+            marker_size=p("marker_size", 0.015).value,
             corner_refinement=p("corner_refinement", "subpix").value,
             position_source=p("position_source", "auto").value,
             min_depth=p("min_depth", 0.1).value,

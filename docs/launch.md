@@ -70,7 +70,7 @@ teleop that only picks things up. `arm_keyboard:=false` keeps the markers and dr
 | | `rviz_config` / `fixed_frame` | `rviz/drivetrain.rviz` / config's own | `fixed_frame` overrides the config (`rviz2 -f`) |
 | `arm_vision/arm_camera.launch.py` | `camera` / `aruco` / `keyboard` / `arm_tf` / `standalone` | `true` / `true` / `true` / `auto` / `true` | RealSense driver / ArUco node / keyboard node / the arm's TF / foxglove_bridge ([arm-camera.md](arm-camera.md#run)) |
 | `arm_description/arm_description.launch.py` | `joint_states` | `arm` | the arm's robot_state_publisher in `/arm`: `arm` = `/arm/joint_states`, `zero`, `gui` ([arm-camera.md](arm-camera.md#arm-urdf-the-camera-on-the-rover)) |
-| | `marker_size` / `dictionary` | from `config/aruco.yaml` (`0.02` / `DICT_4X4_50`, URC 2027) | printed marker size (m) and ArUco dictionary |
+| | `marker_size` / `dictionary` | from `config/aruco.yaml` (`0.015` / `DICT_4X4_50`, URC 2027) | printed marker size (m) and ArUco dictionary |
 | | `keyboard_ids` | `""` (the layout's 10-13) | the keyboard's marker ids on the day (`rover.launch.py keyboard_ids:=`) |
 | | `serial_no` / `parent_frame` + `mount_*` | none | a specific camera / a static TF `parent_frame → arm_cam_link` |
 | `odesc_shadow.launch.py` | `can_interface` | `vcan0` | the shadow driver's bus |

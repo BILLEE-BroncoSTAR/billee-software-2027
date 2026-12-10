@@ -91,11 +91,15 @@ detection off and keep the camera and video.
 Known, harmless:
 - Mock arm: `arm_solenoid_controller` fails to activate (mock_generic_system rejects the
   solenoid joint's interface); the other controllers and `/arm/joint_states` work.
-- `keyboard/*` topics are silent until the keyboard's markers are in view (DICT_4X4_50, 20 mm,
-  ids 10-13 or `keyboard_ids:=`); `aruco/markers` publishes an empty list meanwhile.
-- URC 2027 markers (rules 1.d): 4x4_50 everywhere, keyboard 2 × 2 cm, key/keyhole 1 × 1 cm, ids
-  not published in advance (set on the day: dashboard **Keyboard marker ids**). The keyboard is a
-  Redragon K552 (tenkeyless), mounted vertically.
+- `keyboard/*` topics are silent until 3 of the keyboard's markers are in view (DICT_4X4_50,
+  15 mm black square, ids 10-13 or `keyboard_ids:=`); `aruco/markers` publishes an empty list
+  meanwhile.
+- URC 2027 markers (rules 1.d): 4x4_50 everywhere; sizes include the one-cell white border, so the
+  keyboard's 2 × 2 cm markers (on its four corners) are a 15 mm black square and the key/keyhole's
+  1 × 1 cm are 7.5 mm. Ids aren't published in advance (set on the day: dashboard **Keyboard
+  marker ids**). The keyboard is a Redragon K552 (tenkeyless), mounted vertically.
+- `keyboard_node` needs 3 markers (`min_markers`): one 15 mm marker, or two on a short side, can
+  fit a mirrored pose at ~0.5 m that the reprojection check doesn't catch.
 - An empty launch argument (`target_frame:=`) is rejected by `ros2 launch`; pass a frame name.
 - In `mode:=sim` the arm's TF, ArUco and keyboard nodes run on sim time: run `tf2_echo` etc. with
   `--ros-args -p use_sim_time:=true` or frames look missing.

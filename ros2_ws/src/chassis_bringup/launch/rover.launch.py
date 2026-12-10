@@ -180,14 +180,15 @@ declare_args = [
         "marker_size",
         default_value="",
         description="Arm camera: printed ArUco marker side in metres, black square only "
-        "(empty = arm_vision/config/aruco.yaml, 0.02: URC's 2 x 2 cm keyboard markers).",
+        "(empty = arm_vision/config/aruco.yaml, 0.015: URC's 2 x 2 cm keyboard markers, white "
+        "border included).",
     ),
     DeclareLaunchArgument(
         "marker_sizes",
         default_value="",
         description="Arm camera: markers printed at another size, 'id:size_m' or "
         "'first-last:size_m' separated by commas, e.g. 10-13:0.04 (the keyboard's markers). "
-        "The ArUco and keyboard nodes both use them. Empty = the config files' (20 mm).",
+        "The ArUco and keyboard nodes both use them. Empty = the config files' (15 mm).",
     ),
     DeclareLaunchArgument(
         "keyboard_ids",

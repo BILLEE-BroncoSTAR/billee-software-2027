@@ -114,7 +114,7 @@ class ArucoDetector:
     def __init__(
         self,
         dictionary: str = "DICT_4X4_50",
-        marker_size: float = 0.02,
+        marker_size: float = 0.015,
         corner_refinement: str = "subpix",
         position_source: str = "auto",
         min_depth: float = 0.1,

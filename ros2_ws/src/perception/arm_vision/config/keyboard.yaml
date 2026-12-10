@@ -16,10 +16,13 @@
     # layout's). arm_camera.launch.py marker_sizes:= sets this and aruco_node's together.
     marker_sizes: [""]
 
-    # Fit: at least this many layout markers in view (4 on the keyboard; 1 works, 2+ is much
-    # steadier). Reprojection error above max_reprojection_error (px RMS) rejects the fit: the
+    # Fit: at least this many layout markers in view (4 on the keyboard). 3: URC's markers are a
+    # 15 mm black square, and one alone (or the two on a short side, 10 cm apart) at ~0.4-0.55 m
+    # can fit a mirrored pose, 30-60 deg off, with a small reprojection error that doesn't catch
+    # it. Three or four were within 9 mm on every key in the synthetic tests. Closer in, while
+    # typing, the pose from the last 3+ marker view is held (hold_timeout). Reprojection error above max_reprojection_error (px RMS) rejects the fit: the
     # layout doesn't match what the camera sees (a marker moved, wrong position or size).
-    min_markers: 1
+    min_markers: 3
     max_reprojection_error: 4.0
     # Correct the PnP distance with the markers' aligned depth (aruco_node position "depth"),
     # unless they disagree by more than max_depth_correction (m).

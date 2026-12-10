@@ -166,18 +166,24 @@ def test_pose_all_markers(layout, use_depth):
 
 
 def test_pose_one_marker(layout):
-    """One marker in view still places the keyboard, less precisely."""
-    R, t = pose_for(layout, looking_down(15, 5, -5), distance=0.5)
+    """One marker in view still places the keyboard, less precisely, when it's close (0.25 m: a
+    15 mm marker is ~37 px). Further away one marker can fit a mirrored pose, which is why
+    keyboard_node needs 3 (min_markers in config/keyboard.yaml)."""
+    R = looking_down(15, 5, -5)
+    t = np.array([0.0, 0.0, 0.25]) - R @ layout.markers[12].position
     color, depth = render(layout, R, t, ids={12})
     obs = observe(layout, color, depth)
     assert [o.id for o in obs] == [12]
-    est = KeyboardLocalizer(layout).estimate(obs, INTR)
+    est = KeyboardLocalizer(layout, min_markers=1).estimate(obs, INTR)
     assert est is not None and est.marker_ids == [12]
     assert angle_between(est.R, R) < 3.0
     centers = np.array([k.center for k in layout.keys.values()])
     err = np.linalg.norm(est.to_camera(centers) - (centers @ R.T + t), axis=1)
     assert err.max() < 0.02  # the far keys are 35 cm from the marker
     assert KeyboardLocalizer(layout, min_markers=2).estimate(obs, INTR) is None
+    with open(os.path.join(os.path.dirname(LAYOUT_FILE), "keyboard.yaml")) as f:
+        import yaml
+        assert yaml.safe_load(f)["/**"]["ros__parameters"]["min_markers"] == 3
 
 
 @pytest.mark.parametrize("ids", [None, {12}])
@@ -211,11 +217,11 @@ def test_wrong_marker_size(layout, ids):
 
 def test_marker_size_override(layout):
     """marker_sizes:= at launch: the keyboard's markers printed at 40 mm instead of the layout's
-    20 mm. With the layout's sizes every corner is off and the fit is rejected; with the
+    15 mm. With the layout's sizes every corner is off and the fit is rejected; with the
     override (what keyboard_node applies) it's as good as a matching layout."""
     big = layout.with_marker_sizes({i: 0.04 for i in (10, 11, 12, 13)} | {99: 0.1})
     assert all(m.size == 0.04 for m in big.markers.values()) and 99 not in big.markers
-    assert layout.markers[10].size == 0.02  # the original is untouched
+    assert layout.markers[10].size == 0.015  # the original is untouched
     assert big.keys == layout.keys
     R, t = pose_for(layout, looking_down())
     color, depth = render(big, R, t)  # the real (40 mm) markers
@@ -229,15 +235,16 @@ def test_marker_size_override(layout):
 
 
 def test_urc_markers(layout):
-    """URC 2027 rules 1.d: 2 x 2 cm markers from the 4x4_50 library by the keyboard's corners."""
+    """URC 2027 rules 1.d: 2 x 2 cm markers from the 4x4_50 library on the keyboard's corners;
+    2 cm includes the one-cell white border, so the black square is 15 mm."""
     import yaml
     with open(LAYOUT_FILE) as f:
         assert yaml.safe_load(f)["dictionary"] == "DICT_4X4_50"
-    assert sorted(m.size for m in layout.markers.values()) == [0.02] * 4
+    assert sorted(m.size for m in layout.markers.values()) == [0.015] * 4
     aruco_yaml = os.path.join(os.path.dirname(LAYOUT_FILE), "aruco.yaml")
     with open(aruco_yaml) as f:
         params = yaml.safe_load(f)["/**"]["ros__parameters"]
-    assert params["dictionary"] == "DICT_4X4_50" and params["marker_size"] == 0.02
+    assert params["dictionary"] == "DICT_4X4_50" and params["marker_size"] == 0.015
 
 
 def test_marker_ids_override(layout):

@@ -82,7 +82,7 @@ class KeyboardNode(Node):
             self.layout = self.layout.with_marker_sizes(size_override)
         self.localizer = KeyboardLocalizer(
             self.layout,
-            min_markers=p("min_markers", 1).value,
+            min_markers=p("min_markers", 3).value,
             max_reprojection_error=p("max_reprojection_error", 4.0).value,
             use_depth=p("use_depth", True).value,
             max_depth_correction=p("max_depth_correction", 0.05).value,

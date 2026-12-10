@@ -207,7 +207,7 @@ node adds `base_link` → `keyboard`.
 **Print markers** at a known size:
 
 ```bash
-ros2 run arm_vision aruco_generate --ids 10 11 12 13                     # DICT_4X4_50, 20 mm, ./markers/*.png
+ros2 run arm_vision aruco_generate --ids 10 11 12 13                     # DICT_4X4_50, 15 mm, ./markers/*.png
 ros2 run arm_vision aruco_generate --dictionary DICT_5X5_50 --ids 7 --size-mm 100 --dpi 600
 ```
 
@@ -229,16 +229,29 @@ Print at 100 % ("actual size", not "fit to page"), measure the black square, and
    one.
 
 Depth is accurate whatever `marker_size` says. PnP is only as good as `marker_size` and corner
-accuracy: a 1 mm error on a 20 mm marker is 5 % of the distance. The synthetic tests recover
+accuracy: a 1 mm error on a 15 mm marker is 7 % of the distance. The synthetic tests recover
 position within 5 mm at 0.6 m (depth) and orientation within 3°.
 
 **URC 2027 markers** (rules 1.d and 1.e.xii, `docs/URC_Rules_2027.pdf`): every marker is from the
-**4x4_50** library, the default here. The keyboard's are **2 × 2 cm**, "placed by the corners of
-the keyboard" (`marker_size` defaults to 0.02); the key's and keyhole's are 1 × 1 cm (set their ids
-with `marker_sizes:=<id>:0.01` once known); the AR posts are 20 cm faces with a one-cell white
-border, so a 15 cm black square. The rules give no ids, and don't say whether "2 × 2 cm" includes
-the white border: if it does, the black square is 15 mm. Measure on the day. `DICT_5X5_50` only for
-markers printed before the switch. Set `marker_ids` to ignore the ids you don't use.
+**4x4_50** library, the default here. Each size includes the one-cell white border (a 4x4 marker
+is 8 cells across with it, the black square 6):
+
+| Marker | Rules | Black square (`marker_size`) |
+|---|---|---|
+| Keyboard, on its four corners | 2 × 2 cm | **15 mm** (the default, `0.015`) |
+| Key and keyhole | 1 × 1 cm | 7.5 mm: `marker_sizes:=<id>:0.0075` once their ids are known |
+| AR posts (autonomy, the ZED) | 20 cm faces | 15 cm |
+
+The rules give no ids. `DICT_5X5_50` only for markers printed before the switch. Set `marker_ids`
+to ignore the ids you don't use.
+
+**Small markers and distance** (synthetic 640×480 tests): a 15 mm marker is ~18 px at 0.5 m, ~37 px
+at 0.25 m. One marker alone, or the two on a short side of the keyboard (10 cm apart), can fit a
+mirrored pose 30-60° off at 0.4-0.55 m, with a reprojection error too small to catch it. Three or
+four markers stayed within 9 mm on every key, and one alone is fine at 0.25 m. So `keyboard_node`
+needs 3 (`min_markers`): fix the keyboard from ~0.5 m with all four in view, then the pose is held
+while the arm closes in. `rgb_camera.color_profile` `1280,720,30` doubles the pixels per marker
+for about twice the CPU.
 
 ## Keyboard
 
@@ -250,27 +263,28 @@ relative to the rover. It's in `arm_camera.launch.py` (`keyboard:=true`, the def
 **Set up a keyboard** (`config/keyboard_layout.yaml`):
 
 URC 2027's keyboard is a Redragon K552 (tenkeyless), mounted vertically, with 2 × 2 cm 4x4_50
-markers by its corners; the rules give neither their ids nor their exact positions. On the day:
+markers (15 mm black square) on its four corners; the rules give neither their ids nor their exact
+positions. On the day:
 read the ids (the ArUco overlay in Foxglove labels each marker) and enter them as **Keyboard marker
 ids** (`keyboard_ids:=`, bottom left, top left, bottom right, top right), and measure the positions
 (step 3). Vertical mount: "front" (y = 0, the typist's side) is the bottom edge, by the space bar.
-At 640×480 the camera needs ~0.5 m to see all four corners of the K552 (~40 cm apart), where a
-2 cm marker is ~22 px across: fine for detection, coarser corners than up close.
+At 640×480 the camera needs ~0.5 m to see all four corners of the K552 (~35 cm apart), where a
+15 mm marker is ~18 px across: see "Small markers and distance" above.
 
-1. For practice, print four markers, ids 10-13 (`DICT_4X4_50`), with a 20 mm black square:
-   `ros2 run arm_vision aruco_generate --ids 10 11 12 13`, or
-   [chev.me/arucogen](https://chev.me/arucogen/) (dictionary 4x4, size 20 mm). Print at 100 %.
-2. Stick them flat on the keyboard case, or on a plate the keyboard is fixed to, upright to the
-   typist, near the four corners. They must not move relative to the keys.
+1. For practice, print four markers, ids 10-13 (`DICT_4X4_50`), with a 15 mm black square (20 mm
+   with the white border): `ros2 run arm_vision aruco_generate --ids 10 11 12 13`, or
+   [chev.me/arucogen](https://chev.me/arucogen/) (dictionary 4x4, size 15 mm). Print at 100 %.
+2. Stick them flat on the keyboard's four corners, upright to the typist. They must not move
+   relative to the keys.
 3. Measure each marker's centre in the **keyboard frame** and write it in `markers:`:
    origin at the front-left corner of the key field (outer corner of the left Ctrl), x to the right
    along the rows, y away from the typist, z up; z = 0 is the key tops, so a marker on the case
    has a negative z. A rotated marker gets `yaw:` (degrees), a different size `size:`.
 4. Check `key_unit` (distance between two neighbouring letter keys, 19.05 mm on most keyboards)
    and `rows:` (ANSI US by default, F-row included; arrows and the numpad are left out).
-5. If the markers' size isn't 20 mm, change `marker_size` in `config/aruco.yaml` and the layout's
-   `marker_size` too, or set it at launch for both nodes: `marker_size:=0.015` (dashboard:
-   **ArUco marker sizes** `15`).
+5. If the black square isn't 15 mm, change `marker_size` in `config/aruco.yaml` and the layout's
+   `marker_size` too, or set it at launch for both nodes: `marker_size:=0.016` (dashboard:
+   **ArUco marker sizes** `16`).
 
 **How it's located:** every `aruco/markers` message that has layout markers in it is one estimate.
 
@@ -413,16 +427,16 @@ cameras for the Jetson's cores made ArUco detection about 10× slower.
 | `align_depth.enable` | `true` | needed for depth positions |
 | `enable_gyro` / `enable_accel` | `true` | IMU on `/arm_cam/imu` |
 | `initial_reset` | `false` | `true` if the camera opens but streams nothing after a Jetson reboot |
-| `marker_size` | `0.02` | m, black square only (URC 2027 keyboard markers) |
+| `marker_size` | `0.015` | m, black square only (URC 2027 keyboard markers: 2 cm with the border) |
 | `dictionary` | `DICT_4X4_50` | URC 2027's library |
 | `position_source` | `auto` | `depth` when valid, else `pnp` |
 | `depth_sync_slop` | `0.02` | s, colour/depth stamp match |
 | `opencv_threads` | `1` | |
 | `debug_image_rate` / `_quality` / `_width` | `15` / `75` / `640` | the ground station feed |
-| `marker_sizes` | `[""]` | per-id sizes, e.g. the 1 cm key/keyhole markers `"5:0.01"`; `"10-13:0.03"` ranges too. Launch: `marker_sizes:=` sets aruco_node's and keyboard_node's |
+| `marker_sizes` | `[""]` | per-id sizes, e.g. the 1 cm key/keyhole markers `"5:0.0075"`; `"10-13:0.03"` ranges too. Launch: `marker_sizes:=` sets aruco_node's and keyboard_node's |
 | keyboard `marker_ids` | `""` | the keyboard's ids on the day, layout order; launch `keyboard_ids:=` |
 | keyboard `target_frame` | `base_link` | `""` = camera frame |
-| keyboard `min_markers` / `max_reprojection_error` | `1` / `4.0` | px RMS |
+| keyboard `min_markers` / `max_reprojection_error` | `3` / `4.0` | 3: one 15 mm marker, or two on a short side, can fit a mirrored pose (see "URC 2027 markers"); px RMS |
 | keyboard `smoothing` / `hold_timeout` | `0.3` / `0` | `0` = hold until `~/reset` |
 
 ## How it was built
