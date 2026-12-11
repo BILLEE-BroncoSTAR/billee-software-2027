@@ -22,11 +22,20 @@ pixi run build
 `Managed nodes are active` in the log.
 
 ```bash
-# Obstacle test world for object avoidence
-pixi run ros2 launch chassis_bringup rover.launch.py mode:=sim gui:=true nav_mode:=full world_file:=worlds/nav_test.sdf
+# Mars rock world for object avoidance
+pixi run ros2 launch chassis_bringup rover.launch.py mode:=sim gui:=true nav_mode:=full world_pkg:=chassis_bringup world_file:=gazebo/worlds/mars_rocks_demo.sdf
 # Or the default (empty) world
 pixi run ros2 launch chassis_bringup rover.launch.py mode:=sim gui:=true nav_mode:=full
 ```
+
+**Rocks the rover drives over.** Nav2 only counts something as an obstacle if it is taller than
+0.15 m (`min_obstacle_height` in `nav2_params.yaml`). The rock world has four rock sizes:
+- S (0.04 m) and M (0.09 m) rocks are ignored, and the rover is expected to drive over them.
+- L rocks (0.20 m) are borderline and can be missed.
+- XL rocks (0.45 m) are avoided.
+
+This is a starting value. The final value should come from the real rover's climbing height and
+ground clearance.
 
 **Terminal 2, driving if needed** 
 
