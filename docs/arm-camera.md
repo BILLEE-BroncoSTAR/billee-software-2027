@@ -284,6 +284,13 @@ ids** (`keyboard_ids:=`, bottom left, top left, bottom right, top right), and me
 At 640×480 the camera needs ~0.5 m to see all four corners of the K552 (~35 cm apart), where a
 15 mm marker is ~18 px across: see "Small markers and distance" above.
 
+The layout's markers are where the rules' picture puts them (`docs/URC_Rules_2027.pdf` page 5,
+ids 1 top left, 4 top right, 2 bottom left, 3 bottom right), on the board just outside the case's
+corners: x −11.4 / 361.6 mm, y −12.5 / 129 mm from the left Ctrl's outer corner, so 373 × 142 mm
+apart. Scaled from the picture's key pitch (19.05 mm); the picture also gives the K552's F-row
+gap, 0.17 u. Not in the picture: z, the markers' height relative to the key tops (0 in the
+layout until measured).
+
 1. For practice, print four markers, ids 1-4 (`DICT_4X4_50`), with a 15 mm black square (20 mm
    with the white border): `ros2 run arm_vision aruco_generate --ids 1 2 3 4`, or
    [chev.me/arucogen](https://chev.me/arucogen/) (dictionary 4x4, size 15 mm). Print at 100 %.

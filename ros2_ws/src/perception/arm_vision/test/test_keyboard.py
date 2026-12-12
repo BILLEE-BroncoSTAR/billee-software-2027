@@ -44,9 +44,9 @@ def looking_down(tilt_x=25.0, tilt_y=-10.0, yaw=8.0):
     return rot("x", tilt_x) @ rot("y", tilt_y) @ rot("z", yaw) @ down
 
 
-def pose_for(layout, R, distance=0.55):
-    """Camera `distance` m from the middle of the markers (the K552's corners: ~40 cm apart, so
-    the 640 px colour image needs ~0.5 m to hold all four)."""
+def pose_for(layout, R, distance=0.65):
+    """Camera `distance` m from the middle of the markers (outside the K552's corners: ~37 x
+    14 cm apart, so the 640 px colour image, tilted, needs ~0.65 m to hold all four)."""
     xy = np.array([m.position[:2] for m in layout.markers.values()])
     center = np.array([*(xy.min(axis=0) + xy.max(axis=0)) / 2, 0.0])
     t = np.array([0.0, 0.0, distance]) - R @ center
@@ -109,8 +109,9 @@ def test_layout_keys(layout):
     np.testing.assert_allclose(q.center[:2], [2.0 * KEY_UNIT, 3.5 * KEY_UNIT])
     np.testing.assert_allclose(a.center[:2], [2.25 * KEY_UNIT, 2.5 * KEY_UNIT])
     np.testing.assert_allclose(space.center[:2], [(3.75 + 3.125) * KEY_UNIT, 0.5 * KEY_UNIT])
-    np.testing.assert_allclose(layout.key("Esc").center[1], 6.0 * KEY_UNIT)  # 0.5 u gap
-    np.testing.assert_allclose(layout.size, [15 * KEY_UNIT, 6.5 * KEY_UNIT])
+    # the K552's F row: 0.17 u above the number row (URC rules' picture)
+    np.testing.assert_allclose(layout.key("Esc").center[1], 5.67 * KEY_UNIT)
+    np.testing.assert_allclose(layout.size, [15 * KEY_UNIT, 6.17 * KEY_UNIT])
     assert layout.key("\\").width == pytest.approx(1.5 * KEY_UNIT * 0.95)
 
 
@@ -194,7 +195,9 @@ def test_wrong_marker_size(layout, ids):
     small = KeyboardLayout.from_yaml(LAYOUT_FILE)
     for m in small.markers.values():
         m.size *= 0.97
-    R, t = pose_for(layout, looking_down(), distance=0.5)
+    R, t = pose_for(layout, looking_down())
+    if ids is not None:  # one marker: close (0.5 m) and in the middle of the image
+        t = np.array([0.0, 0.0, 0.5]) - R @ layout.markers[3].position
     color, depth = render(small, R, t, ids=ids)  # the real (small) markers
     obs = observe(small, color, depth)
     center = np.array([*layout.size / 2, 0.0])
