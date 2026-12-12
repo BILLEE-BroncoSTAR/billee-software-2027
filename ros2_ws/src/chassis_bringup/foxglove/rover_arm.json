@@ -330,7 +330,7 @@
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": false
+      "reverse": true
     },
     "Gauge!battery_logic": {
       "foxglovePanelTitle": "LOGIC battery %",
@@ -343,7 +343,7 @@
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": false
+      "reverse": true
     },
     "Gauge!battery_science": {
       "foxglovePanelTitle": "SCIENCE battery %",
@@ -356,7 +356,7 @@
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": false
+      "reverse": true
     },
     "Gauge!battery_arm": {
       "foxglovePanelTitle": "ARM battery %",
@@ -369,7 +369,7 @@
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": false
+      "reverse": true
     }
   },
   "globalVariables": {},
