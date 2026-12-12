@@ -456,15 +456,18 @@ pixi run --environment l4t ros2 launch arm_bringup arm_teleop.launch.py speed_sc
 | **B** (button 1) | select the previous joint |
 | left stick vertical (axis 1) | jog the selected joint; full stick = `test_velocity` × `speed_scale` |
 | hold **LT** + **Y** (button 3) | energise the duty outputs (the solenoid); off as soon as either is released or `/joy` goes quiet |
+| **A** (button 0) | toggle **sync**: axes 4 and 5 move together, axis 5 reversed, so the end joint pitches up / down (`sync_joints`, `sync_signs`). A again, X or B: back to one joint. The dashboard shows **SYNC 4 + 5** |
 
 - **Source of truth:** joints, speeds and limits come from `arm_axes.yaml`, so a re-wire or
   rename is a YAML edit only. Commands never leave `limits.min/max_position`, and speed is
   capped at `limits.max_velocity`. The RoboClaw position joints (axes 4, 5, the end effector)
   have `null` there: their limits are the unit's MinPos/MaxPos (Arm · RoboClaw setup), which
-  the RoboClaw enforces. They jog at `test_velocity` 15 rad/s with the target up to
-  `jog_max_lag` 5 rad ahead: a position PID barely pushes on a target a few counts away,
-  so the default 0.1 rad lag left them stuck (and 1.5 rad gave ~0.6 rad/s). Releasing LT
-  holds a RoboClaw joint at its measured position, not the reference ahead of it.
+  the RoboClaw enforces. Full stick is `test_velocity` 8.1 rad/s (~690 counts/s); each
+  RoboClaw move runs at `max_velocity` 9.5 rad/s with `max_acceleration` 35 rad/s². The
+  teleop sends a RoboClaw its target within one tick (not eased over 0.1 s by the trajectory
+  controller: that left the target ~10 % of the way ahead and the motor crawled), at most
+  `jog_max_lag` 1.35 rad ahead. Releasing LT holds a RoboClaw joint at its measured
+  position; it stops within ~80 counts.
 - **Stopping:** releasing LT, switching joints, or `/joy` going quiet for more than 0.3 s
   stops the arm. The quiet-`/joy` stop guards against a dropped controller.
 - **No conflict with drive:** the drive teleop uses **RT**, so the arm and the rover never

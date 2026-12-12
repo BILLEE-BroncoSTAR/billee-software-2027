@@ -312,6 +312,11 @@ def _controllers_file(template_path, can_axes, rc_axes):
             "allow_partial_joints_goal": True,
             "state_publish_rate": 50.0,
             "constraints": {"goal_time": 2.0},
+            # Start each new trajectory from the last command, not the measured position:
+            # arm_joy_teleop sends one every 20 ms, and starting from the measured position
+            # made every other target sent to the RoboClaw "stay here" (each new target
+            # restarts its move), so a jog crawled at ~1.3 rad/s whatever the speed.
+            "open_loop_control": True,
         })
     for controller, axes in (("arm_can_controller", can_axes),
                              ("arm_roboclaw_controller", motors),

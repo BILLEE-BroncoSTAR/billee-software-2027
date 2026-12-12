@@ -13,6 +13,9 @@ Controls (defaults, raw-joystick Xbox layout, same as teleop/config/joystick.yam
     left stick vertical     jog the selected joint (full stick = test_velocity)
     hold LT + Y (button 3)  energise the duty outputs (output: duty, e.g. the solenoid);
                             released, deadman released or /joy lost = off
+    A (button 0)            toggle axes 4 + 5 synced (sync_joints), the second reversed
+                            (sync_signs): the stick moves both at once, so the end joint
+                            pitches up / down. A again, X or B: back to one joint at a time
 
 The drive teleop uses RT as its deadman, so arm and drive never share a trigger.
 Holding both is drive mode: while RT is held the arm ignores the sticks, and it stays
@@ -37,7 +40,7 @@ Safety behaviour:
 Parameters (ros2 run ... --ros-args -p name:=value): axes_file, deadman_axis
 (-1 = use deadman_button instead), deadman_threshold, deadman_button,
 drive_deadman_axis (-1 = no drive lockout), solenoid_button,
-next_button, prev_button, jog_axis, invert_axis, speed_scale (fraction of
+next_button, prev_button, sync_button, sync_joints, sync_signs, jog_axis, invert_axis, speed_scale (fraction of
 test_velocity at full stick, capped at limits.max_velocity), deadzone,
 joy_timeout, rate, max_lag, arm_namespace (default /arm, arm.launch.py's).
 """
@@ -73,6 +76,11 @@ class ArmJoyTeleop(Node):
         self.drive_lock = False
         self.next_btn = p("next_button", 2).value  # X (-1 = none)
         self.prev_btn = p("prev_button", 1).value  # B (-1 = none)
+        # A: axes 4 + 5 together, one reversed (a differential wrist: the end joint pitches).
+        self.sync_btn = p("sync_button", 0).value  # A (-1 = none)
+        self.sync_joints = list(p("sync_joints", ["joint_arm_4", "joint_arm_5"]).value)
+        self.sync_signs = [float(x) for x in p("sync_signs", [1.0, -1.0]).value]
+        self.sync = False
         self.jog_axis = p("jog_axis", 1).value
         self.invert = p("invert_axis", False).value
         self.speed_scale = p("speed_scale", 1.0).value
@@ -102,7 +110,7 @@ class ArmJoyTeleop(Node):
         self.joy_time = None
         self.prev_buttons = []
         self.active = False      # was jogging on the previous tick
-        self.reference = None    # position reference while jogging (positional axes)
+        self.refs = {}           # joint -> position reference while jogging (positional axes)
         self.dt = 1.0 / rate
 
         self.create_subscription(Joy, "/joy", self._on_joy, 10)
@@ -154,9 +162,14 @@ class ArmJoyTeleop(Node):
             return (0 <= i < len(msg.buttons) and msg.buttons[i]
                     and not (i < len(self.prev_buttons) and self.prev_buttons[i]))
 
+        if pressed(self.sync_btn):
+            self._toggle_sync()
         step = int(pressed(self.next_btn)) - int(pressed(self.prev_btn))
         if step:
             self._stop()
+            if self.sync:  # X / B leave sync mode, then step from the selected joint
+                self.sync = False
+                self.get_logger().info("sync off")
             # Skip joints that aren't running (e.g. the RoboClaw half launched with
             # roboclaw_port:=none), once /joint_states has shown which ones are.
             for _ in range(len(self.axes)):
@@ -168,7 +181,57 @@ class ArmJoyTeleop(Node):
         self.joy = msg
         self.joy_time = self.get_clock().now()
 
+    def _sync_problem(self):
+        """Why sync can't run with this config / these joints, or None."""
+        by = {a["joint"]: a for a in self.axes}
+        if len(self.sync_joints) < 2 or len(self.sync_signs) != len(self.sync_joints):
+            return "sync_joints needs 2+ joints and one sync_signs entry each"
+        missing = [j for j in self.sync_joints if j not in by]
+        if missing:
+            return f"sync joints not in arm_axes.yaml: {missing}"
+        group = [by[j] for j in self.sync_joints]
+        if not all(self._positional(a) for a in group) or len({a["driver"] for a in group}) > 1:
+            return "sync needs position-controlled joints on one driver"
+        if self.positions and not all(j in self.positions for j in self.sync_joints):
+            return f"not running: {[j for j in self.sync_joints if j not in self.positions]}"
+        return None
+
+    def _toggle_sync(self):
+        self._stop()
+        if not self.sync:
+            why = self._sync_problem()
+            if why:
+                self.get_logger().warn(f"sync not available: {why}")
+                return
+        self.sync = not self.sync
+        if self.sync:
+            rev = [j for j, sg in zip(self.sync_joints, self.sync_signs) if sg < 0]
+            self.get_logger().info(
+                f"sync ON: {' + '.join(self.sync_joints)} move together"
+                f"{' (' + ', '.join(rev) + ' reversed)' if rev else ''}; A: back to one joint")
+        else:
+            self.get_logger().info("sync off")
+        self._announce()
+
+    def _group(self):
+        """[(axis, sign)] that the stick moves now: the selected joint, or the sync joints."""
+        if self.sync:
+            by = {a["joint"]: a for a in self.axes}
+            return [(by[j], sg) for j, sg in zip(self.sync_joints, self.sync_signs)]
+        return [(self.axes[self.selected], 1.0)]
+
+    def _pos_text(self, group):
+        vals = [self.positions.get(a["joint"]) for a, _ in group]
+        return "/".join(f"{v:+.3f}" if v is not None else "?" for v in vals)
+
     def _announce(self):
+        if self.sync:
+            group = self._group()
+            self.get_logger().info(
+                f"selected [S/{len(self.axes)}] {'+'.join(a['joint'] for a, _ in group)} (sync) "
+                f"pos {self._pos_text(group)} rad, synced: "
+                f"{', '.join(a['joint'] + ' x' + format(sg, '+g') for a, sg in group)}")
+            return
         a = self.axes[self.selected]
         lim = a["limits"]
         pos = self.positions.get(a["joint"])
@@ -227,9 +290,22 @@ class ArmJoyTeleop(Node):
 
     def _send_position(self, a, position):
         point = JointTrajectoryPoint(positions=[position])
-        point.time_from_start = DurationMsg(sec=0, nanosec=int(LOOKAHEAD * 1e9))
+        # P17/P20 (CSP): the trajectory controller eases the drive there over LOOKAHEAD. A
+        # RoboClaw runs its own speed/accel profile to each target (limits.max_velocity /
+        # max_acceleration), so its target goes through within one tick: eased, the target it
+        # got was only ~10 % of the way ahead and the motor crawled.
+        ahead = self.dt if a["driver"] == "roboclaw" else LOOKAHEAD
+        point.time_from_start = DurationMsg(sec=0, nanosec=int(ahead * 1e9))
         self.traj_pubs[a["driver"]].publish(
             JointTrajectory(joint_names=[a["joint"]], points=[point]))
+
+    def _send_positions(self, axes, positions):
+        """One trajectory for several joints of one driver (sync mode)."""
+        point = JointTrajectoryPoint(positions=list(positions))
+        ahead = self.dt if axes[0]["driver"] == "roboclaw" else LOOKAHEAD
+        point.time_from_start = DurationMsg(sec=0, nanosec=int(ahead * 1e9))
+        self.traj_pubs[axes[0]["driver"]].publish(
+            JointTrajectory(joint_names=[a["joint"] for a in axes], points=[point]))
 
     def _send_rc(self, joint, velocity):
         # One entry per RoboClaw motor the controller actually has: arm.launch.py leaves out the
@@ -245,22 +321,28 @@ class ArmJoyTeleop(Node):
     def _stop(self):
         if not self.active:
             return
-        a = self.axes[self.selected]
-        if self._positional(a):
+        group = self._group()
+        holds = []
+        for a, _ in group:
+            if not self._positional(a):
+                for _ in range(3):  # make sure the zero gets through
+                    self._send_rc(None, 0.0)
+                continue
             pos = self.positions.get(a["joint"])
             if a["driver"] == "roboclaw" and pos is not None:
-                # Its reference may be far ahead (jog_max_lag): hold where it really is, or it
+                # Its reference may be ahead (jog_max_lag): hold where it really is, or it
                 # would keep going after LT is released. The RoboClaw decelerates to it.
-                self._send_position(a, pos)
-            elif self.reference is not None:
-                self._send_position(a, self.reference)  # hold where we are
-        else:
-            for _ in range(3):  # make sure the zero gets through
-                self._send_rc(None, 0.0)
+                holds.append((a, pos))
+            elif a["joint"] in self.refs:
+                holds.append((a, self.refs[a["joint"]]))  # hold where we are
+        if len(holds) == 1:
+            self._send_position(*holds[0])
+        elif holds:
+            self._send_positions([a for a, _ in holds], [v for _, v in holds])
         self.active = False
-        self.reference = None
-        self.get_logger().info(f"{a['joint']} stopped at "
-                               f"{self.positions.get(a['joint'], float('nan')):+.3f} rad")
+        self.refs = {}
+        self.get_logger().info(f"{'+'.join(a['joint'] for a, _ in group)} stopped at "
+                               f"{self._pos_text(group)} rad")
 
     def _send_duty(self, on):
         if self.duty_axes:
@@ -279,48 +361,57 @@ class ArmJoyTeleop(Node):
     def _tick(self):
         stick = self._command()
         self._solenoid(stick is not None)
-        a = self.axes[self.selected]
-        joint = a["joint"]
-        pos = self.positions.get(joint)
-        if stick is None or pos is None:
-            if stick is not None and pos is None:
-                self.get_logger().warn(f"no arm joint_states for {joint}",
+        group = self._group()
+        names = "+".join(a["joint"] for a, _ in group)
+        poss = [self.positions.get(a["joint"]) for a, _ in group]
+        if stick is None or any(p is None for p in poss):
+            if stick is not None:
+                self.get_logger().warn(f"no arm joint_states for {names}",
                                        throttle_duration_sec=2.0)
             self._stop()
             return
 
-        lim = a["limits"]
-        lo, hi = self._limits(a)
-        # A joint that starts outside its limits may only move back toward them. Clamping
-        # its target into [lo, hi] would make a position drive (CSP) jump there at full speed.
-        lo, hi = min(lo, pos), max(hi, pos)
-        speed = min(a["test_velocity"] * self.speed_scale, lim["max_velocity"])
+        # Full stick: the slowest joint's speed, so synced joints move by the same amount.
+        speed = min(min(a["test_velocity"] * self.speed_scale, a["limits"]["max_velocity"])
+                    for a, _ in group)
         velocity = stick * speed
 
         if not self.active:
             if velocity == 0.0:
                 return
             self.active = True
-            self.reference = pos
-            self.get_logger().info(f"jogging {joint} from {pos:+.3f} rad")
+            self.refs = {a["joint"]: p for (a, _), p in zip(group, poss)}
+            self.get_logger().info(f"jogging {names} from {self._pos_text(group)} rad")
 
-        if self._positional(a):
-            ref = self.reference + velocity * self.dt
+        targets = []
+        for (a, sign), pos in zip(group, poss):
+            joint = a["joint"]
+            v = velocity * sign
+            lo, hi = self._limits(a)
+            # A joint that starts outside its limits may only move back toward them. Clamping
+            # its target into [lo, hi] would make a position drive (CSP) jump there at full speed.
+            lo, hi = min(lo, pos), max(hi, pos)
+            if not self._positional(a):  # velocity-mode RoboClaw (never in sync mode)
+                if (v > 0 and pos >= hi) or (v < 0 and pos <= lo):
+                    self.get_logger().warn(f"{joint} at limit ({pos:+.3f} rad)",
+                                           throttle_duration_sec=1.0)
+                    v = 0.0
+                self._send_rc(joint, v)
+                return
+            ref = self.refs.get(joint, pos) + v * self.dt
             # Don't let the reference run away from a drive that is lagging or stuck.
             lag = float(a.get("jog_max_lag") or self.max_lag)
             ref = max(pos - lag, min(pos + lag, ref))
-            self.reference = max(lo, min(hi, ref))
-            target = max(lo, min(hi, self.reference + velocity * LOOKAHEAD))
-            if (velocity > 0 and target >= hi) or (velocity < 0 and target <= lo):
+            self.refs[joint] = max(lo, min(hi, ref))
+            target = max(lo, min(hi, self.refs[joint] + v * LOOKAHEAD))
+            if (v > 0 and target >= hi) or (v < 0 and target <= lo):
                 self.get_logger().warn(f"{joint} at limit ({pos:+.3f} rad, limits "
                                        f"[{lo:+.3f}, {hi:+.3f}])", throttle_duration_sec=1.0)
-            self._send_position(a, target)
+            targets.append(target)
+        if len(group) == 1:
+            self._send_position(group[0][0], targets[0])
         else:
-            if (velocity > 0 and pos >= hi) or (velocity < 0 and pos <= lo):
-                self.get_logger().warn(f"{joint} at limit ({pos:+.3f} rad)",
-                                       throttle_duration_sec=1.0)
-                velocity = 0.0
-            self._send_rc(joint, velocity)
+            self._send_positions([a for a, _ in group], targets)
 
 
 def main():

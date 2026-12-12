@@ -145,12 +145,13 @@ axes:
     limits:
       min_position: null           # the RoboClaw's MinPos/MaxPos (Arm · RoboClaw setup)
       max_position: null
-      max_velocity: 26.0           # rad/s: 80% of the 5203's 12 V no-load speed (312 rpm = 32.7
-                                   # rad/s at the output) so a 19.5 V battery can't overspeed it.
-                                   # Enforced by the RoboClaw driver. Divide by external_reduction.
-      max_acceleration: 10.0       # rad/s^2: each position move's accel/decel
-    test_velocity: 15.0            # rad/s at full stick (~143 rpm at the output)
-    jog_max_lag: 5.0               # rad (~430 counts): target this far ahead at most
+      max_velocity: 9.5            # rad/s: the speed of each RoboClaw move (~810 counts/s): a
+                                   # jog at ~35 % above the speed tested on 2026-12-12 (well under
+                                   # the 5203's 32.7 rad/s no-load at 12 V)
+      max_acceleration: 35.0       # rad/s^2 (~3000 counts/s^2): accel/decel of each move; stops
+                                   # ~80 counts after LT is released
+    test_velocity: 8.1             # rad/s at full stick (~690 counts/s, ~77 rpm at the output)
+    jog_max_lag: 1.35              # rad (~115 counts): target this far ahead at most
     tuning:                        # read from the unit 2026-12-11 (position PID, x1 as
                                    # Motion Studio shows it; min/max_pos in counts)
       qpps: 3937
@@ -173,12 +174,13 @@ axes:
     limits:
       min_position: null           # the RoboClaw's MinPos/MaxPos (Arm · RoboClaw setup)
       max_position: null
-      max_velocity: 26.0           # rad/s: 80% of the 5203's 12 V no-load speed (312 rpm = 32.7
-                                   # rad/s at the output) so a 19.5 V battery can't overspeed it.
-                                   # Enforced by the RoboClaw driver. Divide by external_reduction.
-      max_acceleration: 10.0       # rad/s^2: each position move's accel/decel
-    test_velocity: 15.0            # rad/s at full stick (~143 rpm at the output)
-    jog_max_lag: 5.0               # rad (~430 counts): target this far ahead at most
+      max_velocity: 9.5            # rad/s: the speed of each RoboClaw move (~810 counts/s): a
+                                   # jog at ~35 % above the speed tested on 2026-12-12 (well under
+                                   # the 5203's 32.7 rad/s no-load at 12 V)
+      max_acceleration: 35.0       # rad/s^2 (~3000 counts/s^2): accel/decel of each move; stops
+                                   # ~80 counts after LT is released
+    test_velocity: 8.1             # rad/s at full stick (~690 counts/s, ~77 rpm at the output)
+    jog_max_lag: 1.35              # rad (~115 counts): target this far ahead at most
     tuning:
       qpps: 4312
       velocity_pid: {p: null, i: null, d: null}
@@ -200,12 +202,13 @@ axes:
     limits:
       min_position: null           # the RoboClaw's MinPos/MaxPos (Arm · RoboClaw setup)
       max_position: null
-      max_velocity: 26.0           # rad/s: 80% of the 5203's 12 V no-load speed (312 rpm = 32.7
-                                   # rad/s at the output) so a 19.5 V battery can't overspeed it.
-                                   # Enforced by the RoboClaw driver. Divide by external_reduction.
-      max_acceleration: 10.0       # rad/s^2: each position move's accel/decel
-    test_velocity: 15.0            # rad/s at full stick (~143 rpm at the output)
-    jog_max_lag: 5.0               # rad (~430 counts): target this far ahead at most
+      max_velocity: 9.5            # rad/s: the speed of each RoboClaw move (~810 counts/s): a
+                                   # jog at ~35 % above the speed tested on 2026-12-12 (well under
+                                   # the 5203's 32.7 rad/s no-load at 12 V)
+      max_acceleration: 35.0       # rad/s^2 (~3000 counts/s^2): accel/decel of each move; stops
+                                   # ~80 counts after LT is released
+    test_velocity: 8.1             # rad/s at full stick (~690 counts/s, ~77 rpm at the output)
+    jog_max_lag: 1.35              # rad (~115 counts): target this far ahead at most
     tuning:
       qpps: 5062
       velocity_pid: {p: null, i: null, d: null}
