@@ -456,7 +456,7 @@ pixi run --environment l4t ros2 launch arm_bringup arm_teleop.launch.py speed_sc
 | **B** (button 1) | select the previous joint |
 | left stick vertical (axis 1) | jog the selected joint; full stick = `test_velocity` × `speed_scale` |
 | hold **LT** + **Y** (button 3) | energise the duty outputs (the solenoid); off as soon as either is released or `/joy` goes quiet |
-| **A** (button 0) | toggle **sync**: axes 4 and 5 move together, axis 5 reversed, so the end joint pitches up / down (`sync_joints`, `sync_signs`). A again, X or B: back to one joint. The dashboard shows **SYNC 4 + 5** |
+| **A** (button 0) | cycle axes 4 and 5 moving together: **pitch** (same direction, the end joint goes up / down, `pitch_signs`) → **roll** (axis 5 reversed, it rotates, `sync_signs`) → one joint at a time. X or B also go back to one joint. The dashboard shows **PITCH 4 + 5** / **ROLL 4 + 5** |
 
 - **Source of truth:** joints, speeds and limits come from `arm_axes.yaml`, so a re-wire or
   rename is a YAML edit only. Commands never leave `limits.min/max_position`, and speed is

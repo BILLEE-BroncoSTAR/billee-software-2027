@@ -13,9 +13,10 @@ Controls (defaults, raw-joystick Xbox layout, same as teleop/config/joystick.yam
     left stick vertical     jog the selected joint (full stick = test_velocity)
     hold LT + Y (button 3)  energise the duty outputs (output: duty, e.g. the solenoid);
                             released, deadman released or /joy lost = off
-    A (button 0)            toggle axes 4 + 5 synced (sync_joints), the second reversed
-                            (sync_signs): the stick moves both at once, so the end joint
-                            pitches up / down. A again, X or B: back to one joint at a time
+    A (button 0)            cycle axes 4 + 5 (sync_joints) moving together: pitch (both the
+                            same direction, pitch_signs: the end joint goes up / down), roll
+                            (the second reversed, sync_signs: it rotates), then back to one
+                            joint at a time. X or B also go back to one joint
 
 The drive teleop uses RT as its deadman, so arm and drive never share a trigger.
 Holding both is drive mode: while RT is held the arm ignores the sticks, and it stays
@@ -40,7 +41,7 @@ Safety behaviour:
 Parameters (ros2 run ... --ros-args -p name:=value): axes_file, deadman_axis
 (-1 = use deadman_button instead), deadman_threshold, deadman_button,
 drive_deadman_axis (-1 = no drive lockout), solenoid_button,
-next_button, prev_button, sync_button, sync_joints, sync_signs, jog_axis, invert_axis, speed_scale (fraction of
+next_button, prev_button, sync_button, sync_joints, pitch_signs, sync_signs, jog_axis, invert_axis, speed_scale (fraction of
 test_velocity at full stick, capped at limits.max_velocity), deadzone,
 joy_timeout, rate, max_lag, arm_namespace (default /arm, arm.launch.py's).
 """
@@ -79,8 +80,11 @@ class ArmJoyTeleop(Node):
         # A: axes 4 + 5 together, one reversed (a differential wrist: the end joint pitches).
         self.sync_btn = p("sync_button", 0).value  # A (-1 = none)
         self.sync_joints = list(p("sync_joints", ["joint_arm_4", "joint_arm_5"]).value)
-        self.sync_signs = [float(x) for x in p("sync_signs", [1.0, -1.0]).value]
-        self.sync = False
+        # The two sync modes A cycles through: pitch (same direction), roll (one reversed).
+        self.sync_modes = {
+            "pitch": [float(x) for x in p("pitch_signs", [1.0, 1.0]).value],
+            "roll": [float(x) for x in p("sync_signs", [1.0, -1.0]).value]}
+        self.sync = None  # None (one joint at a time), "pitch" or "roll"
         self.jog_axis = p("jog_axis", 1).value
         self.invert = p("invert_axis", False).value
         self.speed_scale = p("speed_scale", 1.0).value
@@ -168,7 +172,7 @@ class ArmJoyTeleop(Node):
         if step:
             self._stop()
             if self.sync:  # X / B leave sync mode, then step from the selected joint
-                self.sync = False
+                self.sync = None
                 self.get_logger().info("sync off")
             # Skip joints that aren't running (e.g. the RoboClaw half launched with
             # roboclaw_port:=none), once /joint_states has shown which ones are.
@@ -184,8 +188,9 @@ class ArmJoyTeleop(Node):
     def _sync_problem(self):
         """Why sync can't run with this config / these joints, or None."""
         by = {a["joint"]: a for a in self.axes}
-        if len(self.sync_joints) < 2 or len(self.sync_signs) != len(self.sync_joints):
-            return "sync_joints needs 2+ joints and one sync_signs entry each"
+        if len(self.sync_joints) < 2 or any(
+                len(sg) != len(self.sync_joints) for sg in self.sync_modes.values()):
+            return "sync_joints needs 2+ joints and one pitch_signs / sync_signs entry each"
         missing = [j for j in self.sync_joints if j not in by]
         if missing:
             return f"sync joints not in arm_axes.yaml: {missing}"
@@ -197,18 +202,23 @@ class ArmJoyTeleop(Node):
         return None
 
     def _toggle_sync(self):
+        """A: one joint -> pitch -> roll -> one joint."""
         self._stop()
-        if not self.sync:
+        if self.sync is None:
             why = self._sync_problem()
             if why:
                 self.get_logger().warn(f"sync not available: {why}")
                 return
-        self.sync = not self.sync
+        order = [None, "pitch", "roll"]
+        self.sync = order[(order.index(self.sync) + 1) % len(order)]
         if self.sync:
-            rev = [j for j, sg in zip(self.sync_joints, self.sync_signs) if sg < 0]
+            signs = self.sync_modes[self.sync]
+            rev = [j for j, sg in zip(self.sync_joints, signs) if sg < 0]
+            how = ("same direction: the end joint goes up / down" if not rev else
+                   f"{', '.join(rev)} reversed: the end joint rotates")
             self.get_logger().info(
-                f"sync ON: {' + '.join(self.sync_joints)} move together"
-                f"{' (' + ', '.join(rev) + ' reversed)' if rev else ''}; A: back to one joint")
+                f"sync ON {self.sync}: {' + '.join(self.sync_joints)} move together, {how}; "
+                f"A: {'roll' if self.sync == 'pitch' else 'back to one joint'}")
         else:
             self.get_logger().info("sync off")
         self._announce()
@@ -217,7 +227,7 @@ class ArmJoyTeleop(Node):
         """[(axis, sign)] that the stick moves now: the selected joint, or the sync joints."""
         if self.sync:
             by = {a["joint"]: a for a in self.axes}
-            return [(by[j], sg) for j, sg in zip(self.sync_joints, self.sync_signs)]
+            return [(by[j], sg) for j, sg in zip(self.sync_joints, self.sync_modes[self.sync])]
         return [(self.axes[self.selected], 1.0)]
 
     def _pos_text(self, group):
@@ -228,7 +238,7 @@ class ArmJoyTeleop(Node):
         if self.sync:
             group = self._group()
             self.get_logger().info(
-                f"selected [S/{len(self.axes)}] {'+'.join(a['joint'] for a, _ in group)} (sync) "
+                f"selected [S/{len(self.axes)}] {'+'.join(a['joint'] for a, _ in group)} ({self.sync}) "
                 f"pos {self._pos_text(group)} rad, synced: "
                 f"{', '.join(a['joint'] + ' x' + format(sg, '+g') for a, sg in group)}")
             return
