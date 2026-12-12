@@ -56,36 +56,35 @@ def test_live_bounds_move_the_empty_voltage():
     apply_update(packs, "rp2350Deployment.fpManager.ARM_POWER_BOUNDS",
                  {"vbusFaultLow": 21.0, "vbusFaultHigh": 35.0, "currentFaultHigh": 100.0}, 0.0)
     assert packs["arm"].empty_voltage == 21.0
-    assert packs["arm"].high_voltage == 35.0
     assert packs["logic"].empty_voltage == 20.4
 
 
-def test_level_spans_the_fault_bounds():
+def test_gauge_is_the_voltage_within_the_ros_range():
     packs = default_packs()
-    apply_update(packs, "rp2350Deployment.fpManager.ARM_POWER_BOUNDS",
-                 {"vbusFaultLow": 18.9, "vbusFaultHigh": 30.0, "currentFaultHigh": 100.0}, 0.0)
     arm = packs["arm"]
-    assert (arm.empty_voltage, arm.high_voltage) == (18.9, 30.0)
-    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(24.45, 1.0), 0.0)
+    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(19.3, 1.0), 0.0)
     assert arm.plugged(1.0)
-    assert arm.level(1.0) == pytest.approx(0.5)
-    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(17.0, 1.0), 1.0)
-    assert arm.level(1.0) == 0.0                       # under the low bound, still plugged in
+    assert arm.gauge(18.0, 25.2, 1.0) == pytest.approx(19.3)
+    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(26.0, 1.0), 1.0)
+    assert arm.gauge(18.0, 25.2, 1.0) == 25.2          # clamped to the top
+    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(15.0, 1.0), 2.0)
+    assert arm.gauge(18.0, 25.2, 1.0) == 18.0          # dead but connected: the bottom
     assert arm.plugged(1.0)
 
 
-def test_unplugged_pack_reads_zero_level():
+def test_unplugged_pack_sits_at_the_bottom():
     """What the RCM reports with nothing on an input: valid INA780B readings of ~0 V."""
     packs = default_packs()
     for i in range(1, 7):
         apply_update(packs, f"rp2350Deployment.inaManager.DRIVE{i}_POWER",
                      reading(0.003125, 0.01), 0.0)
     apply_update(packs, "rp2350Deployment.inaManager.SCIENCE_POWER", reading(0.003125, 0.0), 0.0)
-    for name in ("drive", "science"):
-        assert not packs[name].plugged(1.0)
-        assert packs[name].level(1.0) == 0.0
-    assert not packs["logic"].plugged(1.0)            # no reading at all: unknown,
-    assert math.isnan(packs["logic"].level(1.0))      # not a made-up 0
+    assert not packs["drive"].plugged(1.0)
+    assert packs["drive"].gauge(12.0, 16.8, 1.0) == 12.0
+    assert not packs["science"].plugged(1.0)
+    assert packs["science"].gauge(18.0, 25.2, 1.0) == 18.0
+    assert not packs["logic"].plugged(1.0)             # no reading at all: unknown,
+    assert math.isnan(packs["logic"].gauge(18.0, 25.2, 1.0))   # not a made-up bottom
 
 
 def test_client_against_a_fake_gds():

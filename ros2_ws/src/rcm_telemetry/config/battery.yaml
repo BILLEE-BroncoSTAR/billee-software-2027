@@ -10,17 +10,23 @@
     # live from the RCM (fpManager.*_POWER_BOUNDS); these are fprime-billee lucadev's defaults,
     # used until the RCM reports its own (3.4 V/cell).
     full_cell_voltage: 4.2
-    # The gauges (/battery/<pack>/level) span the fault bounds, vbusFaultLow .. vbusFaultHigh,
-    # read live from the RCM; *_empty_voltage / *_high_voltage are the fallbacks until then.
+    # The Foxglove gauges (/battery/<pack>/gauge, V) span *_gauge_min .. *_gauge_max: the LiPo
+    # floor (3.0 V/cell) to full (4.2 V/cell). Change them here AND in the gauges' Min / Max in
+    # chassis_bringup/foxglove/rover.json + rover_arm.json. The gauges' tick (Origin) is the
+    # F´ undervoltage bound (vbusFaultLow).
     drive_cells: 4
-    drive_high_voltage: 35.0
+    drive_gauge_min: 12.0
+    drive_gauge_max: 16.8
     drive_empty_voltage: 13.6
     logic_cells: 6
-    logic_high_voltage: 35.0
+    logic_gauge_min: 18.0
+    logic_gauge_max: 25.2
     logic_empty_voltage: 20.4
     science_cells: 6
-    science_high_voltage: 35.0
+    science_gauge_min: 18.0
+    science_gauge_max: 25.2
     science_empty_voltage: 20.4
     arm_cells: 6
-    arm_high_voltage: 35.0
+    arm_gauge_min: 18.0
+    arm_gauge_max: 25.2
     arm_empty_voltage: 20.4

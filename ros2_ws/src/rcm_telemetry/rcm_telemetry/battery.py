@@ -16,9 +16,10 @@ full charge, cells x full_cell_voltage (100 %). The bounds are fpManager's param
 Not vbusFaultHigh (35 V): that's an overvoltage guard, far above a full pack (16.8 / 25.2 V).
 Voltage sags under load, so the estimate dips while a subsystem works and recovers at rest.
 
-The gauges show something simpler: where the voltage sits in the pack's F´ fault bounds,
-vbusFaultLow (0 %) .. vbusFaultHigh (100 %), both read live from the RCM (`level`). A pack whose
-INA780B reads under `unplugged_voltage` (~0 V: nothing on that input) is unplugged: level 0.
+The gauges show the voltage itself, on a range set in ROS (`gauge_min` .. `gauge_max`:
+cells x 3.0 V, the LiPo floor, to cells x 4.2 V, full), with a tick at the F´ undervoltage bound.
+A pack whose INA780B reads under `unplugged_voltage` (~0 V: nothing on that input) is unplugged:
+its gauge sits at the bottom.
 """
 
 from __future__ import annotations
@@ -38,7 +39,6 @@ class Pack:
     empty_voltage: float   # V, 0 %: the undervoltage fault bound, until the RCM reports its own
     channels: list[str]    # INA780B power channels (full names end with these)
     bounds_channel: str    # fpManager.<SUB>_POWER_BOUNDS
-    high_voltage: float = 35.0   # V: the overvoltage fault bound (vbusFaultHigh), live from the RCM
     voltage: float = math.nan
     current: float = math.nan
     power: float = math.nan
@@ -57,13 +57,13 @@ class Pack:
         """A pack on its input: its voltage reads at least unplugged_voltage (False if unknown)."""
         return math.isfinite(self.voltage) and self.voltage >= unplugged_voltage
 
-    def level(self, unplugged_voltage: float) -> float:
-        """0..1: the voltage between the F´ fault bounds (low .. high); 0 unplugged, NaN unknown."""
+    def gauge(self, low: float, high: float, unplugged_voltage: float) -> float:
+        """The voltage clamped to the gauge's range (low .. high, V): low unplugged, NaN unknown."""
         if not math.isfinite(self.voltage):
             return math.nan
         if not self.plugged(unplugged_voltage):
-            return 0.0
-        return charge_fraction(self.voltage, self.empty_voltage, self.high_voltage)
+            return low
+        return min(high, max(low, self.voltage))
 
 
 def default_packs() -> dict[str, Pack]:
@@ -88,11 +88,9 @@ def apply_update(packs: dict[str, Pack], name: str, val, now: float) -> None:
     """One telemetry update (channel full name, value) into the packs it belongs to."""
     for pack in packs.values():
         if name.endswith(pack.bounds_channel) and isinstance(val, dict):
-            low, high = val.get("vbusFaultLow"), val.get("vbusFaultHigh")
+            low = val.get("vbusFaultLow")
             if isinstance(low, (int, float)) and math.isfinite(low):
                 pack.empty_voltage = float(low)
-            if isinstance(high, (int, float)) and math.isfinite(high):
-                pack.high_voltage = float(high)
             return
         for channel in pack.channels:
             if name.endswith(channel) and isinstance(val, dict):

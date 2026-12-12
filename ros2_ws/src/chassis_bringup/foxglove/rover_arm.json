@@ -320,56 +320,76 @@
       }
     },
     "Gauge!battery_drive": {
-      "foxglovePanelTitle": "DRIVE battery (V in F´ bounds)",
-      "path": "/battery/drive/level.data",
-      "minValue": 0,
-      "maxValue": 100,
+      "foxglovePanelTitle": "DRIVE battery V (tick: F´ undervoltage 13.6 V)",
+      "path": "/battery/drive/gauge.data",
+      "minValue": 12.0,
+      "maxValue": 16.8,
       "colorMode": "colormap",
       "colorMap": "red-yellow-green",
       "gradient": [
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": false
+      "reverse": false,
+      "reverseDirection": false,
+      "showTicks": true,
+      "tickInterval": 1,
+      "origin": 13.6,
+      "mirrorColorAtOrigin": false
     },
     "Gauge!battery_logic": {
-      "foxglovePanelTitle": "LOGIC battery (V in F´ bounds)",
-      "path": "/battery/logic/level.data",
-      "minValue": 0,
-      "maxValue": 100,
+      "foxglovePanelTitle": "LOGIC battery V (tick: F´ undervoltage 19.2 V)",
+      "path": "/battery/logic/gauge.data",
+      "minValue": 18.0,
+      "maxValue": 25.2,
       "colorMode": "colormap",
       "colorMap": "red-yellow-green",
       "gradient": [
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": false
+      "reverse": false,
+      "reverseDirection": false,
+      "showTicks": true,
+      "tickInterval": 1,
+      "origin": 19.2,
+      "mirrorColorAtOrigin": false
     },
     "Gauge!battery_science": {
-      "foxglovePanelTitle": "SCIENCE battery (V in F´ bounds)",
-      "path": "/battery/science/level.data",
-      "minValue": 0,
-      "maxValue": 100,
+      "foxglovePanelTitle": "SCIENCE battery V (tick: F´ undervoltage 20.4 V)",
+      "path": "/battery/science/gauge.data",
+      "minValue": 18.0,
+      "maxValue": 25.2,
       "colorMode": "colormap",
       "colorMap": "red-yellow-green",
       "gradient": [
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": false
+      "reverse": false,
+      "reverseDirection": false,
+      "showTicks": true,
+      "tickInterval": 1,
+      "origin": 20.4,
+      "mirrorColorAtOrigin": false
     },
     "Gauge!battery_arm": {
-      "foxglovePanelTitle": "ARM battery (V in F´ bounds)",
-      "path": "/battery/arm/level.data",
-      "minValue": 0,
-      "maxValue": 100,
+      "foxglovePanelTitle": "ARM battery V (tick: F´ undervoltage 18.9 V)",
+      "path": "/battery/arm/gauge.data",
+      "minValue": 18.0,
+      "maxValue": 25.2,
       "colorMode": "colormap",
       "colorMap": "red-yellow-green",
       "gradient": [
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": false
+      "reverse": false,
+      "reverseDirection": false,
+      "showTicks": true,
+      "tickInterval": 1,
+      "origin": 18.9,
+      "mirrorColorAtOrigin": false
     }
   },
   "globalVariables": {},

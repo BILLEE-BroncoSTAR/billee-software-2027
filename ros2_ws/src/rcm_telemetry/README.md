@@ -12,7 +12,7 @@ ros2 run rcm_telemetry battery_node --ros-args --params-file src/rcm_telemetry/c
 | Topic | Type | |
 |---|---|---|
 | `/battery/<pack>` | `sensor_msgs/BatteryState` | voltage, current, `percentage` 0..1, `present` (false unplugged) |
-| `/battery/<pack>/level` | `std_msgs/Float32` | 0..100: the voltage between the pack's F´ fault bounds; 0 unplugged, NaN without a reading (the gauges) |
+| `/battery/<pack>/gauge` | `std_msgs/Float32` | V, clamped to the gauge's range (`<pack>_gauge_min` .. `_max`); the bottom when unplugged, NaN without a reading (the gauges) |
 | `/battery/<pack>/voltage` | `std_msgs/Float32` | V, NaN without a reading |
 | `/battery/<pack>/percent` | `std_msgs/Float32` | estimated charge 0..100, NaN unplugged or without a reading |
 
@@ -21,16 +21,22 @@ README: DRIVE 4S, the others 6S).
 
 ## The gauges
 
-Each gauge shows where the pack's voltage sits between the bounds the RCM's F´ GDS has for that
-subsystem: `vbusFaultLow` (0, red) to `vbusFaultHigh` (100, green), from
-`fpManager.<SUB>_POWER_BOUNDS`, read live (`config/battery.yaml`'s `*_empty_voltage` /
-`*_high_voltage` until it arrives). On the rover in Dec 2026: DRIVE 13.6-35 V, ARM 18.9-30 V,
-LOGIC and SCIENCE 20.4-35 V. A pack the RCM reads under `unplugged_voltage` (1 V; an empty input
-reads ~0.003 V, with `valid: true`) is unplugged: the gauge sits at 0, in the red, and
-`present` is false. A pack under its low bound but still connected also reads 0.
+Each gauge shows the pack's voltage on a range set in ROS, `config/battery.yaml`'s
+`<pack>_gauge_min` .. `<pack>_gauge_max`: the LiPo floor (3.0 V/cell) to full (4.2 V/cell), so
+DRIVE 4S 12.0-16.8 V and the 6S packs 18.0-25.2 V. Red at the left (empty), green at the right.
 
-The high bound is an overvoltage guard, so a full pack is well short of 100 (a full 6S at
-25.2 V is ~33 % of 20.4-35 V). `percent` below is the charge estimate, for 0-100 % of a pack.
+The gauge's tick (its **Origin**, with **Show ticks** on, 1 V apart) marks the RCM's
+undervoltage fault bound, `vbusFaultLow` in its F´ GDS (`fpManager.<SUB>_POWER_BOUNDS`): on the
+rover in Dec 2026, DRIVE 13.6 V, ARM 18.9 V, LOGIC 19.2 V, SCIENCE 20.4 V. A needle left of the tick
+is under the bound.
+
+Foxglove can't read a gauge's Min, Max or Origin from a topic, so they're constants in the
+layouts (`chassis_bringup/foxglove/rover.json`, `rover_arm.json`): change a range in
+`battery.yaml` and in the layouts' Min / Max together, and the Origin when the F´ bound changes.
+
+A pack the RCM reads under `unplugged_voltage` (1 V; an empty input reads a "valid" ~0.003 V) is
+unplugged: its gauge sits at the bottom, in the red, and `present` is false. A connected pack
+under `gauge_min` also sits at the bottom; `/battery/<pack>/voltage` has the raw reading.
 
 ## Where the numbers come from
 
