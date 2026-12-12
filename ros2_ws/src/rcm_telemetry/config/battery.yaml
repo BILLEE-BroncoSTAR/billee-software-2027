@@ -5,15 +5,22 @@
     gds_url: http://localhost:5000
     period: 1.0          # s between polls / publishes
     stale_s: 5.0         # s without a valid reading -> present: false, percentage NaN
+    unplugged_voltage: 1.0   # V: a pack reading under this is unplugged (gauge 0, red)
     # 100 % = cells x this (LiPo full charge). 0 % = the pack's undervoltage fault bound, read
     # live from the RCM (fpManager.*_POWER_BOUNDS); these are fprime-billee lucadev's defaults,
     # used until the RCM reports its own (3.4 V/cell).
     full_cell_voltage: 4.2
+    # The gauges (/battery/<pack>/level) span the fault bounds, vbusFaultLow .. vbusFaultHigh,
+    # read live from the RCM; *_empty_voltage / *_high_voltage are the fallbacks until then.
     drive_cells: 4
+    drive_high_voltage: 35.0
     drive_empty_voltage: 13.6
     logic_cells: 6
+    logic_high_voltage: 35.0
     logic_empty_voltage: 20.4
     science_cells: 6
+    science_high_voltage: 35.0
     science_empty_voltage: 20.4
     arm_cells: 6
+    arm_high_voltage: 35.0
     arm_empty_voltage: 20.4

@@ -320,8 +320,8 @@
       }
     },
     "Gauge!battery_drive": {
-      "foxglovePanelTitle": "DRIVE battery %",
-      "path": "/battery/drive/percent.data",
+      "foxglovePanelTitle": "DRIVE battery (V in F´ bounds)",
+      "path": "/battery/drive/level.data",
       "minValue": 0,
       "maxValue": 100,
       "colorMode": "colormap",
@@ -330,11 +330,11 @@
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": true
+      "reverse": false
     },
     "Gauge!battery_logic": {
-      "foxglovePanelTitle": "LOGIC battery %",
-      "path": "/battery/logic/percent.data",
+      "foxglovePanelTitle": "LOGIC battery (V in F´ bounds)",
+      "path": "/battery/logic/level.data",
       "minValue": 0,
       "maxValue": 100,
       "colorMode": "colormap",
@@ -343,11 +343,11 @@
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": true
+      "reverse": false
     },
     "Gauge!battery_science": {
-      "foxglovePanelTitle": "SCIENCE battery %",
-      "path": "/battery/science/percent.data",
+      "foxglovePanelTitle": "SCIENCE battery (V in F´ bounds)",
+      "path": "/battery/science/level.data",
       "minValue": 0,
       "maxValue": 100,
       "colorMode": "colormap",
@@ -356,11 +356,11 @@
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": true
+      "reverse": false
     },
     "Gauge!battery_arm": {
-      "foxglovePanelTitle": "ARM battery %",
-      "path": "/battery/arm/percent.data",
+      "foxglovePanelTitle": "ARM battery (V in F´ bounds)",
+      "path": "/battery/arm/level.data",
       "minValue": 0,
       "maxValue": 100,
       "colorMode": "colormap",
@@ -369,7 +369,7 @@
         "#0000ff",
         "#ff00ff"
       ],
-      "reverse": true
+      "reverse": false
     }
   },
   "globalVariables": {},

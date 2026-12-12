@@ -219,8 +219,8 @@ declare_args = [
         default_value="true",
         choices=["true", "false"],
         description="Battery charge of the four RCM packs (drive, logic, science, arm) from the "
-        "RCM's F´ GDS on this Jetson (rcm_telemetry battery_node): /battery/<pack> and "
-        "/battery/<pack>/percent, the Foxglove gauges. Both modes.",
+        "RCM's F´ GDS on this Jetson (rcm_telemetry battery_node): /battery/<pack>, and "
+        "/battery/<pack>/level for the Foxglove gauges. Both modes.",
     ),
 ]
 
