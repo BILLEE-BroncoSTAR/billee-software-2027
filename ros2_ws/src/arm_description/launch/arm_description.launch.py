@@ -11,16 +11,17 @@ and the keyboard it sees) is placed relative to the rover. The rover's own robot
 
 joint_states:=
   arm   (default) the real joint angles, from arm_bringup's arm.launch.py (joint_state_broadcaster
-        on /arm/joint_states). Until it runs, TF stops at the arm's base: the moving links have
-        no transform, and the keyboard can't be placed relative to the rover.
+        on /arm/joint_states), through joint_state_restamp (/arm/joint_states/full): a joint the
+        driver leaves out (RoboClaw wrist unplugged) is held at 0 rad, with a warning, so the
+        camera stays in TF. Until the driver runs, TF stops at the arm's base: the moving links
+        have no transform, and the keyboard can't be placed relative to the rover.
   zero  a joint_state_publisher holding every joint at 0 rad: TF works without the arm powered
         (bench tests of the camera). Do NOT use it with arm.launch.py running (two publishers).
   gui   joint_state_publisher_gui: sliders, to check the URDF and the camera mount by eye.
 
 use_sim_time:=true (rover.launch.py mode:=sim): the arm's TF is stamped on the sim clock, like
-the rover's, so viewers can place the arm in odom. With joint_states:=arm the driver's
-/arm/joint_states (wall clock) go through joint_state_restamp to /arm/joint_states/restamped,
-which robot_state_publisher reads.
+the rover's, so viewers can place the arm in odom. With joint_states:=arm, joint_state_restamp
+also restamps the driver's /arm/joint_states (wall clock) on the sim clock.
 
 Mount offsets (placeholders until the new arm is measured; see the xacro files):
   mount_xyz / mount_rpy    arm base on the rover, in base_link
@@ -51,10 +52,11 @@ def _setup(context):
     description = ParameterValue(Command(xacro_cmd), value_type=str)
     use_sim_time = lc("use_sim_time").perform(context) == "true"
     source = lc("joint_states").perform(context)
-    # On sim time with the arm driver's joint states (wall clock, see joint_state_restamp.py),
-    # read a copy restamped on the sim clock, so the arm's TF joins the rover's. zero / gui
-    # publish on this launch's clock already.
-    restamp = use_sim_time and source == "arm"
+    # The arm driver's joint states go through joint_state_restamp: every URDF joint (the ones
+    # the driver leaves out at 0), and on sim time restamped on the sim clock, so the arm's TF
+    # joins the rover's (see joint_state_restamp.py). zero / gui publish every joint, on this
+    # launch's clock, already.
+    relay = source == "arm"
 
     actions = [Node(
         package="robot_state_publisher",
@@ -67,15 +69,15 @@ def _setup(context):
         # lets every joint state through: the driver's rate (100 Hz) sets it.
         parameters=[{"robot_description": description, "use_sim_time": use_sim_time,
                      "publish_frequency": 1000.0}],
-        remappings=[("joint_states", "joint_states/restamped")] if restamp else [],
+        remappings=[("joint_states", "joint_states/full")] if relay else [],
     )]
-    if restamp:
+    if relay:
         actions.append(Node(
             package="arm_description",
             executable="joint_state_restamp",
             namespace=NAMESPACE,
             output="screen",
-            parameters=[{"use_sim_time": True}],
+            parameters=[{"use_sim_time": use_sim_time, "restamp": use_sim_time}],
         ))
     if source in ("zero", "gui"):
         actions.append(Node(

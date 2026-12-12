@@ -1,43 +1,109 @@
-"""Republish the arm's joint states stamped with this node's clock (mode:=sim).
+"""Relay the arm's joint states to robot_state_publisher: every URDF joint, on the viewers' clock.
 
-    ros2 run arm_description joint_state_restamp --ros-args -r __ns:=/arm -p use_sim_time:=true
+    ros2 run arm_description joint_state_restamp --ros-args -r __ns:=/arm               # real
+    ros2 run arm_description joint_state_restamp --ros-args -r __ns:=/arm \
+        -p use_sim_time:=true -p restamp:=true                                          # mode:=sim
 
-In mode:=sim the rover's TF runs on Gazebo's clock (/clock), and so do the viewers (Foxglove
-through the bridge, RViz with use_sim_time). The arm driver (arm_bringup's arm.launch.py, real or
-mock) stays on the wall clock, because it drives real time-based hardware, so its
-/arm/joint_states carry wall-clock stamps. robot_state_publisher stamps the arm's moving joints
-with those, and a viewer can't join them to odom: odom -> base_link is at ~100 s, the arm at
-~1.8e9 s, so the arm, the RealSense on it and every ArUco marker vanish.
+Subscribes to joint_states (arm_bringup's arm.launch.py) and publishes on joint_states/full,
+which the arm's robot_state_publisher reads with joint_states:=arm (arm_description.launch.py).
 
-This node subscribes to joint_states and publishes the same message on joint_states/restamped
-with header.stamp = now() on its own clock (sim time with use_sim_time). The arm's
-robot_state_publisher reads that in mode:=sim (arm_description.launch.py, joint_states:=arm with
-use_sim_time:=true), so the arm's TF lands on the sim clock. The joint angles are unchanged; the
-stamp is when they arrived, which is within one driver cycle of when they were measured.
+Missing joints. The driver reports only the axes it runs: with the RoboClaws unplugged (or not
+answering), the wrist joints are left out of /arm/joint_states. robot_state_publisher then has no
+transform past the last reported joint, so the end effector, the RealSense on it and every ArUco
+marker and the keyboard it sees are cut off from base_link: nothing appears in Foxglove's 3D
+view, and keyboard_node can't report the keyboard relative to the rover. Every movable joint of
+the URDF (from robot_description, latched by robot_state_publisher) that a message lacks is
+added at 0 rad, with a warning naming them: the camera is then placed as if those joints were at
+zero, which is wrong by however far they really are from it. Nothing is published until the
+driver publishes, so with the arm off TF still stops at the arm's base.
+
+Restamp (`restamp`, mode:=sim). The rover's TF runs on Gazebo's clock (/clock), and so do the
+viewers, while the arm driver stays on the wall clock (it drives real time-based hardware). A
+viewer can't join a wall-clock arm (~1.8e9 s) to odom (~100 s of sim time): the arm, the
+RealSense and every marker vanish. With restamp, header.stamp = now() on this node's clock (sim
+time with use_sim_time): when the angles arrived, within one driver cycle of when they were
+measured. Without it the driver's stamps are kept, which keyboard_node's TF lookups at the
+camera's stamps rely on.
 """
+
+import xml.etree.ElementTree as ET
 
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import JointState
+from std_msgs.msg import String
+
+MOVABLE = ("revolute", "continuous", "prismatic")
+
+
+def movable_joints(urdf: str) -> list[str]:
+    """The URDF's joints that robot_state_publisher needs a state for (mimic joints follow
+    their leader, so they don't)."""
+    root = ET.fromstring(urdf)
+    return [j.get("name") for j in root.iter("joint")
+            if j.get("type") in MOVABLE and j.find("mimic") is None]
+
+
+def fill_missing(msg: JointState, joints: list[str]) -> list[str]:
+    """Append every joint of `joints` that msg lacks, at 0; return their names."""
+    have = set(msg.name)
+    missing = [j for j in joints if j not in have]
+    if not missing:
+        return []
+    n = len(msg.name)
+    msg.name = list(msg.name) + missing
+    # position always; velocity / effort only when the message carries them per joint
+    msg.position = list(msg.position) + [0.0] * len(missing)
+    if len(msg.velocity) == n:
+        msg.velocity = list(msg.velocity) + [0.0] * len(missing)
+    if len(msg.effort) == n:
+        msg.effort = list(msg.effort) + [0.0] * len(missing)
+    return missing
 
 
 class JointStateRestamp(Node):
 
     def __init__(self):
         super().__init__("joint_state_restamp")
-        self.pub = self.create_publisher(JointState, "joint_states/restamped", 10)
+        self.restamp = bool(self.declare_parameter("restamp", False).value)
+        self.fill = bool(self.declare_parameter("fill_missing", True).value)
+        self.joints: list[str] = []
+        self.pub = self.create_publisher(JointState, "joint_states/full", 10)
         self.create_subscription(JointState, "joint_states", self.on_joint_states, 10)
+        self.create_subscription(
+            String, "robot_description", self.on_description,
+            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self._waiting_logged = False
+        self._missing: list[str] = []
+
+    def on_description(self, msg: String):
+        try:
+            self.joints = movable_joints(msg.data)
+        except ET.ParseError as e:
+            self.get_logger().error(f"can't read robot_description: {e}")
 
     def on_joint_states(self, msg: JointState):
-        now = self.get_clock().now()
-        if now.nanoseconds == 0:  # use_sim_time and no /clock yet: a 0 stamp would poison TF
-            if not self._waiting_logged:
-                self.get_logger().info("joint states arriving, waiting for /clock")
-                self._waiting_logged = True
-            return
-        msg.header.stamp = now.to_msg()
+        if self.restamp:
+            now = self.get_clock().now()
+            if now.nanoseconds == 0:  # use_sim_time and no /clock yet: a 0 stamp poisons TF
+                if not self._waiting_logged:
+                    self.get_logger().info("joint states arriving, waiting for /clock")
+                    self._waiting_logged = True
+                return
+            msg.header.stamp = now.to_msg()
+        if self.fill and self.joints:
+            missing = fill_missing(msg, self.joints)
+            if missing != self._missing:
+                self._missing = missing
+                if missing:
+                    self.get_logger().warning(
+                        f"{', '.join(missing)} not in {self.resolve_topic_name('joint_states')} "
+                        "(axis not running, e.g. RoboClaw unplugged): held at 0 rad so the "
+                        "camera stays in TF, placed as if they were at 0")
+                else:
+                    self.get_logger().info("every joint reported again")
         self.pub.publish(msg)
 
 

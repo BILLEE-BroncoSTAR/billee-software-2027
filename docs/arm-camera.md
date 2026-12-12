@@ -165,8 +165,16 @@ whole chain to `odom` is on one clock, so `rover.launch.py` puts the arm's side 
 - `aruco_node` (`restamp: true`) stamps its markers, TF and annotated image with its own clock;
   `keyboard_node` follows those stamps.
 - `arm_description` reads `/arm/joint_states` through `joint_state_restamp`
-  (`/arm/joint_states/restamped`, stamped on arrival) with Arm Mock or Real; with Arm Off its
+  (`/arm/joint_states/full`, stamped on arrival) with Arm Mock or Real; with Arm Off its
   `joint_state_publisher` is on sim time already.
+
+**An arm axis not running (e.g. the RoboClaw wrist unplugged).** `arm.launch.py` leaves the
+axes it can't reach out of `/arm/joint_states`, and without them `robot_state_publisher` has no
+transform past the last joint: the end effector, the camera, the markers and the keyboard drop
+out of the rover's TF (nothing in Foxglove's 3D view; `keyboard_node` can't use
+`target_frame:=base_link`). `joint_state_restamp` (always in the path with Arm Mock or Real)
+adds every URDF joint missing from a message at 0 rad and warns once with their names, so the
+chain stays whole, with the camera placed as if those joints were at 0.
 
 Before this, in sim the arm, the RealSense on it and the markers never appeared in Foxglove or in
 RViz with `odom` as fixed frame ("extrapolation into the past: requested 139 s, earliest data
