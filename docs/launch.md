@@ -22,7 +22,7 @@ and `sim_gz.launch.py` are in [running.md → Launch options](running.md#launch-
 | `foxglove/rover.json` | The Foxglove layout for every mode but Teleop · Arm: the five CSI cameras (front tab also shows the ZED 2i), GPS map (`/gps`, nothing publishes it yet), and a 3D view that follows the rover (odometry, point cloud, skeletons). No arm. |
 | `foxglove/rover_arm.json` | The Teleop · Arm layout: `rover.json` plus the arm RealSense (ArUco + keyboard overlay), the arm model with the camera on the rover, and the markers and keyboard in 3D |
 
-Both Foxglove layouts have four battery gauges (DRIVE, LOGIC, SCIENCE, ARM: the pack's voltage between its F´ fault bounds, red when unplugged) from the RCM's F´ GDS: `rcm_telemetry` (its README), started by `rover.launch.py` (`battery:=`).
+Both Foxglove layouts have four battery gauges (DRIVE, LOGIC, SCIENCE, ARM: the pack's voltage on a range set in ROS, a tick at the F´ undervoltage bound, red when unplugged) from the RCM's F´ GDS: `rcm_telemetry` (its README), started by `rover.launch.py` (`battery:=`).
 | `rviz/drivetrain.rviz` | RViz layout. `ground_station.launch.py` sets RViz's fixed frame to `odom` (`fixed_frame:=`). The sim's EKF (`navigation:=true`) or the real path's wheel-odometry TF (`odom_tf:=true`) publishes it |
 
 ## What `rover.launch.py` starts
@@ -71,7 +71,7 @@ teleop that only picks things up. `arm_keyboard:=false` keeps the markers and dr
 | `arm_vision/arm_camera.launch.py` | `camera` / `aruco` / `keyboard` / `arm_tf` / `standalone` | `true` / `true` / `true` / `auto` / `true` | RealSense driver / ArUco node / keyboard node / the arm's TF / foxglove_bridge ([arm-camera.md](arm-camera.md#run)) |
 | `arm_description/arm_description.launch.py` | `joint_states` | `arm` | the arm's robot_state_publisher in `/arm`: `arm` = `/arm/joint_states`, `zero`, `gui` ([arm-camera.md](arm-camera.md#arm-urdf-the-camera-on-the-rover)) |
 | | `marker_size` / `dictionary` | from `config/aruco.yaml` (`0.015` / `DICT_4X4_50`, URC 2027) | printed marker size (m) and ArUco dictionary |
-| | `keyboard_ids` | `""` (the layout's 10-13) | the keyboard's marker ids on the day (`rover.launch.py keyboard_ids:=`) |
+| | `keyboard_ids` | `""` (the layout's 2,1,3,4) | the keyboard's marker ids on the day (`rover.launch.py keyboard_ids:=`) |
 | | `serial_no` / `parent_frame` + `mount_*` | none | a specific camera / a static TF `parent_frame → arm_cam_link` |
 | `odesc_shadow.launch.py` | `can_interface` | `vcan0` | the shadow driver's bus |
 | `ground_station.launch.py` | `fprime_gds_url` | `http://192.168.4.73:5000` | opened in a browser with `fprime_gds:=true` |

@@ -151,10 +151,10 @@ def test_pose_all_markers(layout, use_depth):
     R, t = pose_for(layout, looking_down())
     color, depth = render(layout, R, t)
     obs = observe(layout, color, depth, use_depth)
-    assert sorted(o.id for o in obs) == [10, 11, 12, 13]
+    assert sorted(o.id for o in obs) == [1, 2, 3, 4]
     est = KeyboardLocalizer(layout).estimate(obs, INTR)
     assert est is not None
-    assert est.marker_ids == [10, 11, 12, 13]
+    assert est.marker_ids == [1, 2, 3, 4]
     assert est.reprojection_error < 1.0
     assert angle_between(est.R, R) < 0.5
     np.testing.assert_allclose(est.t, t, atol=0.004)
@@ -170,12 +170,12 @@ def test_pose_one_marker(layout):
     15 mm marker is ~37 px). Further away one marker can fit a mirrored pose, which is why
     keyboard_node needs 3 (min_markers in config/keyboard.yaml)."""
     R = looking_down(15, 5, -5)
-    t = np.array([0.0, 0.0, 0.25]) - R @ layout.markers[12].position
-    color, depth = render(layout, R, t, ids={12})
+    t = np.array([0.0, 0.0, 0.25]) - R @ layout.markers[3].position
+    color, depth = render(layout, R, t, ids={3})
     obs = observe(layout, color, depth)
-    assert [o.id for o in obs] == [12]
+    assert [o.id for o in obs] == [3]
     est = KeyboardLocalizer(layout, min_markers=1).estimate(obs, INTR)
-    assert est is not None and est.marker_ids == [12]
+    assert est is not None and est.marker_ids == [3]
     assert angle_between(est.R, R) < 3.0
     centers = np.array([k.center for k in layout.keys.values()])
     err = np.linalg.norm(est.to_camera(centers) - (centers @ R.T + t), axis=1)
@@ -186,7 +186,7 @@ def test_pose_one_marker(layout):
         assert yaml.safe_load(f)["/**"]["ros__parameters"]["min_markers"] == 3
 
 
-@pytest.mark.parametrize("ids", [None, {12}])
+@pytest.mark.parametrize("ids", [None, {3}])
 def test_wrong_marker_size(layout, ids):
     """Markers printed 3 % small (printer scaling). With several markers the spacing in the
     layout sets the scale, so it barely matters; with one, PnP alone is ~3 % too close and the
@@ -209,7 +209,7 @@ def test_wrong_marker_size(layout, ids):
     else:
         # At the marker, depth removes PnP's scale error. Across the keyboard what's left is a
         # single 2 cm marker's orientation error over ~20 cm (test_pose_one_marker's 2 cm).
-        at_marker = layout.markers[12].position
+        at_marker = layout.markers[3].position
         assert error(at_marker, use_depth=False) > 0.008
         assert error(at_marker) < 0.003
         assert error() < 0.02
@@ -219,9 +219,9 @@ def test_marker_size_override(layout):
     """marker_sizes:= at launch: the keyboard's markers printed at 40 mm instead of the layout's
     15 mm. With the layout's sizes every corner is off and the fit is rejected; with the
     override (what keyboard_node applies) it's as good as a matching layout."""
-    big = layout.with_marker_sizes({i: 0.04 for i in (10, 11, 12, 13)} | {99: 0.1})
+    big = layout.with_marker_sizes({i: 0.04 for i in (1, 2, 3, 4)} | {99: 0.1})
     assert all(m.size == 0.04 for m in big.markers.values()) and 99 not in big.markers
-    assert layout.markers[10].size == 0.015  # the original is untouched
+    assert layout.markers[2].size == 0.015  # the original is untouched
     assert big.keys == layout.keys
     R, t = pose_for(layout, looking_down())
     color, depth = render(big, R, t)  # the real (40 mm) markers
@@ -250,11 +250,11 @@ def test_urc_markers(layout):
 def test_marker_ids_override(layout):
     """keyboard_ids:= at launch: the ids printed on the day take the layout's corners in order,
     and the keyboard is found from them (and no longer from the old ids)."""
-    day = layout.with_marker_ids([3, 7, 21, 40])
-    assert list(day.markers) == [3, 7, 21, 40]
-    np.testing.assert_allclose(day.markers[21].position, layout.markers[12].position)
-    assert day.markers[3].size == layout.markers[10].size and day.keys == layout.keys
-    assert list(layout.markers) == [10, 11, 12, 13]  # the original is untouched
+    day = layout.with_marker_ids([13, 7, 21, 40])
+    assert list(day.markers) == [13, 7, 21, 40]
+    np.testing.assert_allclose(day.markers[21].position, layout.markers[3].position)
+    assert day.markers[13].size == layout.markers[2].size and day.keys == layout.keys
+    assert list(layout.markers) == [2, 1, 3, 4]  # the original is untouched
     R, t = pose_for(day, looking_down())
     color, depth = render(day, R, t)
     obs = observe(day, color, depth)
@@ -262,7 +262,7 @@ def test_marker_ids_override(layout):
     assert est is not None and est.reprojection_error < 1.0
     np.testing.assert_allclose(est.t, t, atol=0.004)
     assert KeyboardLocalizer(layout).estimate(obs, INTR) is None
-    for bad in ([3, 7, 21], [3, 3, 21, 40]):
+    for bad in ([13, 7, 21], [13, 13, 21, 40]):
         with pytest.raises(ValueError):
             layout.with_marker_ids(bad)
 
@@ -271,7 +271,7 @@ def test_rejects_moved_marker(layout):
     """A marker that isn't where the layout says (moved 4 cm) is caught by the reprojection
     error instead of silently skewing the keyboard."""
     moved = KeyboardLayout.from_yaml(LAYOUT_FILE)
-    moved.markers[13].position = moved.markers[13].position + [0.0, 0.04, 0.0]
+    moved.markers[4].position = moved.markers[4].position + [0.0, 0.04, 0.0]
     R, t = pose_for(layout, looking_down())
     color, depth = render(moved, R, t)
     obs = observe(layout, color, depth)
@@ -282,7 +282,7 @@ def test_rejects_moved_marker(layout):
 
 def test_ignores_other_ids(layout):
     loc = KeyboardLocalizer(layout)
-    obs = [MarkerObservation(id=3, corners=np.array([[0, 0], [10, 0], [10, 10], [0, 10.0]]))]
+    obs = [MarkerObservation(id=30, corners=np.array([[0, 0], [10, 0], [10, 10], [0, 10.0]]))]
     assert loc.estimate(obs, INTR) is None
     assert "0 layout marker" in loc.last_rejection
 

@@ -9,7 +9,7 @@
     # markers: dictionary and printed size (m) of the black square; per-id sizes (the keyboard's
     # markers: aruco_node and keyboard_node both use them)
     ros2 launch arm_vision arm_camera.launch.py dictionary:=DICT_5X5_50 marker_size:=0.1
-    ros2 launch arm_vision arm_camera.launch.py marker_sizes:=10-13:0.04
+    ros2 launch arm_vision arm_camera.launch.py marker_sizes:=1-4:0.04
     # the keyboard's marker ids on the day, in the layout's order (FL BL FR BR)
     ros2 launch arm_vision arm_camera.launch.py keyboard_ids:=3,7,12,20
 
@@ -104,7 +104,7 @@ declare_args = [
                           "(empty = aruco_config)."),
     DeclareLaunchArgument("marker_sizes", default_value="",
                           description="Markers printed at another size, 'id:size_m' or "
-                          "'first-last:size_m', separated by commas, e.g. 10-13:0.04. Merged "
+                          "'first-last:size_m', separated by commas, e.g. 1-4:0.04. Merged "
                           "over aruco_config's marker_sizes, and given to keyboard_node too (the "
                           "keyboard's markers). Empty = the config files'."),
     DeclareLaunchArgument("keyboard", default_value="true",
@@ -117,7 +117,8 @@ declare_args = [
                           description="The keyboard's marker ids, in keyboard_layout's marker "
                           "order (front left, back left, front right, back right), comma or "
                           "space separated, e.g. 3,7,12,20. URC doesn't publish them in advance. "
-                          "Empty = the layout's (10-13)."),
+                          "Empty = the layout's (2,1,3,4: top left 1, top right 4, "
+                          "bottom left 2, bottom right 3)."),
     DeclareLaunchArgument("keyboard_layout", default_value="",
                           description="Keyboard layout YAML (empty = keyboard_config's, i.e. "
                           "config/keyboard_layout.yaml)."),

@@ -99,7 +99,7 @@ ros2 launch chassis_bringup rover.launch.py mode:=real arm_keyboard:=false  # Ar
 ```bash
 ros2 launch arm_vision arm_camera.launch.py
 ros2 launch arm_vision arm_camera.launch.py marker_size:=0.1 dictionary:=DICT_5X5_50
-ros2 launch arm_vision arm_camera.launch.py marker_sizes:=10-13:0.04   # keyboard markers: 40 mm
+ros2 launch arm_vision arm_camera.launch.py marker_sizes:=1-4:0.04     # keyboard markers: 40 mm
 ros2 launch arm_vision arm_camera.launch.py keyboard_ids:=3,7,21,40    # the keyboard's ids on the day
 ros2 launch arm_vision arm_camera.launch.py aruco:=false      # camera only
 ros2 launch arm_vision arm_camera.launch.py camera:=false     # ArUco only, e.g. on a rosbag of /arm_cam/*
@@ -220,7 +220,7 @@ node adds `base_link` → `keyboard`.
 **Print markers** at a known size:
 
 ```bash
-ros2 run arm_vision aruco_generate --ids 10 11 12 13                     # DICT_4X4_50, 15 mm, ./markers/*.png
+ros2 run arm_vision aruco_generate --ids 1 2 3 4                         # DICT_4X4_50, 15 mm, ./markers/*.png
 ros2 run arm_vision aruco_generate --dictionary DICT_5X5_50 --ids 7 --size-mm 100 --dpi 600
 ```
 
@@ -284,8 +284,8 @@ ids** (`keyboard_ids:=`, bottom left, top left, bottom right, top right), and me
 At 640×480 the camera needs ~0.5 m to see all four corners of the K552 (~35 cm apart), where a
 15 mm marker is ~18 px across: see "Small markers and distance" above.
 
-1. For practice, print four markers, ids 10-13 (`DICT_4X4_50`), with a 15 mm black square (20 mm
-   with the white border): `ros2 run arm_vision aruco_generate --ids 10 11 12 13`, or
+1. For practice, print four markers, ids 1-4 (`DICT_4X4_50`), with a 15 mm black square (20 mm
+   with the white border): `ros2 run arm_vision aruco_generate --ids 1 2 3 4`, or
    [chev.me/arucogen](https://chev.me/arucogen/) (dictionary 4x4, size 15 mm). Print at 100 %.
 2. Stick them flat on the keyboard's four corners, upright to the typist. They must not move
    relative to the keys.
@@ -572,7 +572,7 @@ cd ../../arm_description && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q
   view_frames` shows where the tree breaks.
 - **Keyboard `rejected ...: reprojection error`:** the layout doesn't match the markers: measure
   their positions again (centres, in the keyboard frame), check each `size:` and that none moved.
-  `rejected ...: 0 layout marker(s)`: the ids in view aren't the layout's (10-13, or
+  `rejected ...: 0 layout marker(s)`: the ids in view aren't the layout's (2,1,3,4, or
   `keyboard_ids:=`), the markers aren't 4x4_50 (`aruco_dictionary:=`), or `aruco_node`'s
   `marker_ids` filters them out.
 - **The keyboard jumps when the arm moves:** the arm's TF is wrong (joint zero offsets, directions,

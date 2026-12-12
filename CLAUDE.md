@@ -92,8 +92,8 @@ Known, harmless:
 - Mock arm: `arm_solenoid_controller` fails to activate (mock_generic_system rejects the
   solenoid joint's interface); the other controllers and `/arm/joint_states` work.
 - `keyboard/*` topics are silent until 3 of the keyboard's markers are in view (DICT_4X4_50,
-  15 mm black square, ids 10-13 or `keyboard_ids:=`); `aruco/markers` publishes an empty list
-  meanwhile.
+  15 mm black square, ids 2,1,3,4 = bottom left, top left, bottom right, top right, or
+  `keyboard_ids:=`); `aruco/markers` publishes an empty list meanwhile.
 - URC 2027 markers (rules 1.d): 4x4_50 everywhere; sizes include the one-cell white border, so the
   keyboard's 2 × 2 cm markers (on its four corners) are a 15 mm black square and the key/keyhole's
   1 × 1 cm are 7.5 mm. Ids aren't published in advance (set on the day: dashboard **Keyboard

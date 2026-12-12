@@ -1,6 +1,6 @@
 """Printable ArUco markers at an exact physical size.
 
-    ros2 run arm_vision aruco_generate --ids 10 11 12 13         # DICT_4X4_50, 15 mm, ./markers
+    ros2 run arm_vision aruco_generate --ids 1 2 3 4              # DICT_4X4_50, 15 mm, ./markers
     ros2 run arm_vision aruco_generate --dictionary DICT_5X5_50 --ids 7 --size-mm 100 --dpi 600
 
 One PNG per id, with the DPI stored in the file so it prints at size: print at 100% / "actual

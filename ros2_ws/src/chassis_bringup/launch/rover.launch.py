@@ -12,7 +12,7 @@ Wraps the existing backends and always starts the foxglove bridge:
     ros2 launch chassis_bringup rover.launch.py mode:=real vio:=true         # + ZED VIO + EKF
     ros2 launch chassis_bringup rover.launch.py mode:=real arm_camera:=false # no arm RealSense
     ros2 launch chassis_bringup rover.launch.py mode:=real arm_tf:=zero      # arm TF, arm off
-    ros2 launch chassis_bringup rover.launch.py marker_sizes:=10-13:0.04     # keyboard markers 40 mm
+    ros2 launch chassis_bringup rover.launch.py marker_sizes:=1-4:0.04       # keyboard markers 40 mm
     ros2 launch chassis_bringup rover.launch.py keyboard_ids:=3,7,12,20      # keyboard's ids on the day
     ros2 launch chassis_bringup rover.launch.py arm_aruco:=false     # arm camera, no marker detection
     ros2 launch chassis_bringup rover.launch.py arm_keyboard:=false  # ArUco, no keyboard
@@ -187,7 +187,7 @@ declare_args = [
         "marker_sizes",
         default_value="",
         description="Arm camera: markers printed at another size, 'id:size_m' or "
-        "'first-last:size_m' separated by commas, e.g. 10-13:0.04 (the keyboard's markers). "
+        "'first-last:size_m' separated by commas, e.g. 1-4:0.04 (the keyboard's markers). "
         "The ArUco and keyboard nodes both use them. Empty = the config files' (15 mm).",
     ),
     DeclareLaunchArgument(
@@ -195,7 +195,7 @@ declare_args = [
         default_value="",
         description="Arm camera: the keyboard's ArUco ids on the day, in keyboard_layout.yaml's "
         "order (front left, back left, front right, back right), e.g. 3,7,12,20. Empty = the "
-        "layout's (10-13).",
+        "layout's (2,1,3,4: top left 1, top right 4, bottom left 2, bottom right 3).",
     ),
     DeclareLaunchArgument(
         "arm_tf",
@@ -220,7 +220,7 @@ declare_args = [
         choices=["true", "false"],
         description="Battery charge of the four RCM packs (drive, logic, science, arm) from the "
         "RCM's F´ GDS on this Jetson (rcm_telemetry battery_node): /battery/<pack>, and "
-        "/battery/<pack>/level for the Foxglove gauges. Both modes.",
+        "/battery/<pack>/gauge for the Foxglove gauges. Both modes.",
     ),
 ]
 

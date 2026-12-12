@@ -13,16 +13,16 @@
 # typist (toward the number row), z up; z = 0 is the top of the keys. Metres, degrees.
 #
 #        y
-#        ^   [11]                                        [13]
+#        ^   [1]                                          [4]
 #        |     Esc  F1 ...                                F12
 #        |     `  1  2  3 ...                     Backspace
 #        |     ...
 #        |     Ctrl Win Alt        Space          ... RCtrl
 #   origin +--------------------------------------------------> x
-#            [10]                                        [12]
+#            [2]                                          [3]
 #
 # To set it up for the real keyboard:
-#   1. Print the markers at their `size` (aruco_generate --ids 10 11 12 13 --size-mm 15, at 100 %:
+#   1. Print the markers at their `size` (aruco_generate --ids 1 2 3 4 --size-mm 15, at 100 %:
 #      15 mm black square, 20 mm with the white border),
 #      and stick them flat on the keyboard case (or on a plate the keyboard is fixed to), upright
 #      to the typist (yaw 0), so they don't move relative to the keys.
@@ -40,12 +40,13 @@ marker_size: 0.015        # m, black square of the markers below (URC: 2 x 2 cm 
 # PLACEHOLDER positions: four 20 mm markers on the corners of the K552, flush with the corners of
 # its 18.25 u x 6.5 u key field (main block + the navigation cluster to its right): each centre
 # 10 mm in from both edges, at the key tops. Measure them on the day (the case's real edges and
-# the markers' height). The ids are placeholders too: keyboard_ids:= replaces them in this order.
+# the markers' height). The ids are our practice keyboard's (top left 1, top right 4, bottom left
+# 2, bottom right 3); keyboard_ids:= replaces them, in this order (dashboard: Keyboard marker ids).
 markers:
-  - {id: 10, x: 0.010, y: 0.010, z: 0.0}                    # front left  (bottom left)
-  - {id: 11, x: 0.010, y: 0.114, z: 0.0}                    # back left   (top left)
-  - {id: 12, x: 0.338, y: 0.010, z: 0.0}                    # front right (bottom right)
-  - {id: 13, x: 0.338, y: 0.114, z: 0.0}                    # back right  (top right)
+  - {id: 2, x: 0.010, y: 0.010, z: 0.0}                     # front left  (bottom left)
+  - {id: 1, x: 0.010, y: 0.114, z: 0.0}                     # back left   (top left)
+  - {id: 3, x: 0.338, y: 0.010, z: 0.0}                     # front right (bottom right)
+  - {id: 4, x: 0.338, y: 0.114, z: 0.0}                     # back right  (top right)
   # - {id: 14, x: 0.10, y: 0.16, z: -0.01, yaw: 90, size: 0.04}  # a rotated / bigger one
 
 # Rows from the far side (first) to the typist (last). "Tab:1.5" = 1.5 u wide; "_:0.5" = gap;
