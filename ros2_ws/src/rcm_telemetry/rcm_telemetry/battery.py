@@ -16,10 +16,10 @@ full charge, cells x full_cell_voltage (100 %). The bounds are fpManager's param
 Not vbusFaultHigh (35 V): that's an overvoltage guard, far above a full pack (16.8 / 25.2 V).
 Voltage sags under load, so the estimate dips while a subsystem works and recovers at rest.
 
-The gauges show the voltage itself, on a range set in ROS (`gauge_min` .. `gauge_max`:
-cells x 3.0 V, the LiPo floor, to cells x 4.2 V, full), with a tick at the F´ undervoltage bound.
-A pack whose INA780B reads under `unplugged_voltage` (~0 V: nothing on that input) is unplugged:
-its gauge sits at the bottom.
+The gauges show volts above the pack's F´ undervoltage bound (vbusFaultLow, read live), so their
+tick at 0 is always that bound, whatever it's set to in F´; the range is set in ROS (`gauge_min`
+.. `gauge_max`, V relative to the bound). A pack whose INA780B reads under `unplugged_voltage`
+(~0 V: nothing on that input) is unplugged: its gauge sits at the bottom.
 """
 
 from __future__ import annotations
@@ -58,12 +58,12 @@ class Pack:
         return math.isfinite(self.voltage) and self.voltage >= unplugged_voltage
 
     def gauge(self, low: float, high: float, unplugged_voltage: float) -> float:
-        """The voltage clamped to the gauge's range (low .. high, V): low unplugged, NaN unknown."""
+        """V above the undervoltage bound, clamped to low .. high: low unplugged, NaN unknown."""
         if not math.isfinite(self.voltage):
             return math.nan
         if not self.plugged(unplugged_voltage):
             return low
-        return min(high, max(low, self.voltage))
+        return min(high, max(low, self.voltage - self.empty_voltage))
 
 
 def default_packs() -> dict[str, Pack]:

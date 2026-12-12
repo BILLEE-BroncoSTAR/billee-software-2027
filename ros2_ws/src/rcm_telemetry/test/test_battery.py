@@ -59,17 +59,30 @@ def test_live_bounds_move_the_empty_voltage():
     assert packs["logic"].empty_voltage == 20.4
 
 
-def test_gauge_is_the_voltage_within_the_ros_range():
+def test_gauge_is_volts_above_the_undervoltage_bound():
     packs = default_packs()
     arm = packs["arm"]
+    apply_update(packs, "rp2350Deployment.fpManager.ARM_POWER_BOUNDS",
+                 {"vbusFaultLow": 18.9, "vbusFaultHigh": 30.0, "currentFaultHigh": 100.0}, 0.0)
     apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(19.3, 1.0), 0.0)
     assert arm.plugged(1.0)
-    assert arm.gauge(18.0, 25.2, 1.0) == pytest.approx(19.3)
-    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(26.0, 1.0), 1.0)
-    assert arm.gauge(18.0, 25.2, 1.0) == 25.2          # clamped to the top
-    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(15.0, 1.0), 2.0)
-    assert arm.gauge(18.0, 25.2, 1.0) == 18.0          # dead but connected: the bottom
+    assert arm.gauge(-3.0, 7.0, 1.0) == pytest.approx(0.4)
+    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(18.4, 1.0), 1.0)
+    assert arm.gauge(-3.0, 7.0, 1.0) == pytest.approx(-0.5)   # under the bound: left of the tick
+    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(26.5, 1.0), 2.0)
+    assert arm.gauge(-3.0, 7.0, 1.0) == 7.0            # clamped to the top
+    apply_update(packs, "rp2350Deployment.inaManager.ARM_POWER", reading(14.0, 1.0), 3.0)
+    assert arm.gauge(-3.0, 7.0, 1.0) == -3.0           # dead but connected: the bottom
     assert arm.plugged(1.0)
+
+
+def test_gauge_follows_a_bound_changed_in_fprime():
+    packs = default_packs()
+    apply_update(packs, "rp2350Deployment.inaManager.LOGIC_POWER", reading(21.2, 1.0), 0.0)
+    assert packs["logic"].gauge(-3.0, 7.0, 1.0) == pytest.approx(0.8)   # 20.4 V default
+    apply_update(packs, "rp2350Deployment.fpManager.LOGIC_POWER_BOUNDS",
+                 {"vbusFaultLow": 19.2, "vbusFaultHigh": 35.0, "currentFaultHigh": 100.0}, 1.0)
+    assert packs["logic"].gauge(-3.0, 7.0, 1.0) == pytest.approx(2.0)
 
 
 def test_unplugged_pack_sits_at_the_bottom():
@@ -80,11 +93,11 @@ def test_unplugged_pack_sits_at_the_bottom():
                      reading(0.003125, 0.01), 0.0)
     apply_update(packs, "rp2350Deployment.inaManager.SCIENCE_POWER", reading(0.003125, 0.0), 0.0)
     assert not packs["drive"].plugged(1.0)
-    assert packs["drive"].gauge(12.0, 16.8, 1.0) == 12.0
+    assert packs["drive"].gauge(-2.0, 4.0, 1.0) == -2.0
     assert not packs["science"].plugged(1.0)
-    assert packs["science"].gauge(18.0, 25.2, 1.0) == 18.0
+    assert packs["science"].gauge(-3.0, 7.0, 1.0) == -3.0
     assert not packs["logic"].plugged(1.0)             # no reading at all: unknown,
-    assert math.isnan(packs["logic"].gauge(18.0, 25.2, 1.0))   # not a made-up bottom
+    assert math.isnan(packs["logic"].gauge(-3.0, 7.0, 1.0))    # not a made-up bottom
 
 
 def test_client_against_a_fake_gds():

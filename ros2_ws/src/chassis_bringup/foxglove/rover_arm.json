@@ -320,10 +320,10 @@
       }
     },
     "Gauge!battery_drive": {
-      "foxglovePanelTitle": "DRIVE battery V (tick: F´ undervoltage 13.6 V)",
+      "foxglovePanelTitle": "DRIVE battery: V above F´ undervoltage (tick = 0)",
       "path": "/battery/drive/gauge.data",
-      "minValue": 12.0,
-      "maxValue": 16.8,
+      "minValue": -2.0,
+      "maxValue": 4.0,
       "colorMode": "colormap",
       "colorMap": "red-yellow-green",
       "gradient": [
@@ -334,14 +334,14 @@
       "reverseDirection": false,
       "showTicks": true,
       "tickInterval": 1,
-      "origin": 13.6,
+      "origin": 0,
       "mirrorColorAtOrigin": false
     },
     "Gauge!battery_logic": {
-      "foxglovePanelTitle": "LOGIC battery V (tick: F´ undervoltage 19.2 V)",
+      "foxglovePanelTitle": "LOGIC battery: V above F´ undervoltage (tick = 0)",
       "path": "/battery/logic/gauge.data",
-      "minValue": 18.0,
-      "maxValue": 25.2,
+      "minValue": -3.0,
+      "maxValue": 7.0,
       "colorMode": "colormap",
       "colorMap": "red-yellow-green",
       "gradient": [
@@ -352,14 +352,14 @@
       "reverseDirection": false,
       "showTicks": true,
       "tickInterval": 1,
-      "origin": 19.2,
+      "origin": 0,
       "mirrorColorAtOrigin": false
     },
     "Gauge!battery_science": {
-      "foxglovePanelTitle": "SCIENCE battery V (tick: F´ undervoltage 20.4 V)",
+      "foxglovePanelTitle": "SCIENCE battery: V above F´ undervoltage (tick = 0)",
       "path": "/battery/science/gauge.data",
-      "minValue": 18.0,
-      "maxValue": 25.2,
+      "minValue": -3.0,
+      "maxValue": 7.0,
       "colorMode": "colormap",
       "colorMap": "red-yellow-green",
       "gradient": [
@@ -370,14 +370,14 @@
       "reverseDirection": false,
       "showTicks": true,
       "tickInterval": 1,
-      "origin": 20.4,
+      "origin": 0,
       "mirrorColorAtOrigin": false
     },
     "Gauge!battery_arm": {
-      "foxglovePanelTitle": "ARM battery V (tick: F´ undervoltage 18.9 V)",
+      "foxglovePanelTitle": "ARM battery: V above F´ undervoltage (tick = 0)",
       "path": "/battery/arm/gauge.data",
-      "minValue": 18.0,
-      "maxValue": 25.2,
+      "minValue": -3.0,
+      "maxValue": 7.0,
       "colorMode": "colormap",
       "colorMap": "red-yellow-green",
       "gradient": [
@@ -388,7 +388,7 @@
       "reverseDirection": false,
       "showTicks": true,
       "tickInterval": 1,
-      "origin": 18.9,
+      "origin": 0,
       "mirrorColorAtOrigin": false
     }
   },

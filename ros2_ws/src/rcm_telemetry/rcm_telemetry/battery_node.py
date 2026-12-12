@@ -5,9 +5,9 @@
 Publishes, per pack (drive, logic, science, arm), once a second:
   /battery/<pack>            sensor_msgs/BatteryState: voltage, current, percentage (0..1),
                              present (false unplugged, or without a valid reading in stale_s)
-  /battery/<pack>/gauge      std_msgs/Float32, V: the voltage clamped to <pack>_gauge_min ..
-                             <pack>_gauge_max (min when unplugged, NaN no reading). Foxglove's
-                             gauges, whose Min / Max / tick (the F´ undervoltage bound) match
+  /battery/<pack>/gauge      std_msgs/Float32, V above the F´ undervoltage bound (live from the
+                             RCM), clamped to <pack>_gauge_min .. <pack>_gauge_max (min when
+                             unplugged, NaN no reading). Foxglove's gauges: tick at 0 = the bound
   /battery/<pack>/voltage    std_msgs/Float32, V (NaN = no reading)
   /battery/<pack>/percent    std_msgs/Float32, 0..100: estimated charge (NaN unplugged / no reading)
 """
@@ -39,9 +39,9 @@ class BatteryNode(Node):
         for pack in self.packs.values():  # 0 % until the RCM reports its own bounds
             pack.empty_voltage = float(p(f"{pack.name}_empty_voltage", pack.empty_voltage).value)
             pack.cells = int(p(f"{pack.name}_cells", pack.cells).value)
-        self.gauge_range = {  # V, set here in ROS: the LiPo floor (3.0 V/cell) .. full (4.2 V/cell)
-            n: (float(p(f"{n}_gauge_min", 3.0 * k.cells).value),
-                float(p(f"{n}_gauge_max", k.full_voltage(self.full_cell_voltage)).value))
+        self.gauge_range = {  # V relative to the F´ undervoltage bound, set here in ROS
+            n: (float(p(f"{n}_gauge_min", -0.5 * k.cells).value),
+                float(p(f"{n}_gauge_max", 7.0 if k.cells >= 6 else 4.0).value))
             for n, k in self.packs.items()}
         self.state_pubs = {n: self.create_publisher(BatteryState, f"battery/{n}", 10)
                            for n in self.packs}
@@ -56,8 +56,9 @@ class BatteryNode(Node):
         self.create_timer(float(p("period", 1.0).value), self.tick)
         self.get_logger().info(
             f"battery from the RCM GDS at {self.client.url}: gauges " + ", ".join(
-                f"{k} {v.cells}S {self.gauge_range[k][0]:g}-{self.gauge_range[k][1]:g} V "
-                f"(undervoltage {v.empty_voltage:g} V)" for k, v in self.packs.items())
+                f"{k} {v.cells}S {self.gauge_range[k][0]:+g}..{self.gauge_range[k][1]:+g} V around "
+                f"the undervoltage bound ({v.empty_voltage:g} V until the RCM reports it)"
+                for k, v in self.packs.items())
             + f"; unplugged under {self.unplugged_voltage:g} V")
 
     def tick(self):
