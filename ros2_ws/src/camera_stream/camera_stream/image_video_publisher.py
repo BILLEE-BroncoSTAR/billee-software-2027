@@ -13,7 +13,13 @@ Encoder (`encoder`):
   auto   the Jetson's hardware encoder (nvv4l2h264enc, system GStreamer) when it has one (Orin
          AGX / NX: /dev/v4l2-nvenc), else x264 in software (pixi's ffmpeg). The Orin Nano has no
          hardware encoder; x264 ultrafast takes ~14 % of one of its cores for 640x480 @ 30.
+         On the Orin AGX, gst-launch-1.0 takes ~21 % of a core at 640x480 @ 30 (moving the raw
+         frames through the pipe; the VIC converts, NVENC encodes), x264 a little less: the
+         hardware path matters at higher resolutions, where x264's cost grows with the pixels.
   nvenc  hardware only.          x264  software only.
+With auto, an nvenc that keeps dying before its first frame (NVENC_START_FAILURES starts in a
+row, e.g. "InitNVENC: Host1x channel open failed" when other pipelines hold every host1x
+channel) is given up for x264 until the node restarts, with the encoder's error logged.
 Both: no B-frames, an access unit delimiter and SPS/PPS before every keyframe (every `gop`
 frames), so a viewer can join at any keyframe and the byte stream splits into frames at the
 delimiters. Bitrate-capped (`bitrate`, bits/s): 1 Mbit/s by default, for the radio link.
@@ -48,6 +54,7 @@ except ImportError:  # reported in __init__
     CompressedVideo = None
 
 NVENC_DEVICE = "/dev/v4l2-nvenc"
+NVENC_START_FAILURES = 3  # auto: nvenc exits this often without a frame -> x264
 GST_LAUNCH = "/usr/bin/gst-launch-1.0"
 GST_PLUGIN_DIR = "/usr/lib/aarch64-linux-gnu/gstreamer-1.0"
 # Raw formats this node feeds the encoders: ROS encoding -> (ffmpeg pix_fmt, GStreamer format,
@@ -68,19 +75,43 @@ def find_ffmpeg() -> str | None:
     return pixi if pixi and os.access(pixi, os.X_OK) else shutil.which("ffmpeg")
 
 
+def encoder_env(encoder: str) -> dict | None:
+    """Return the environment to start the encoder in (None: this node's).
+
+    nvenc: the system GStreamer and nothing from the pixi/ROS environment, as
+    csi_compressed_video_publisher does. With the workspace's LD_LIBRARY_PATH, gst-launch-1.0
+    under `ros2 launch` failed to load NVIDIA's plugins (`no element "nvvidconv"`).
+    x264: pixi's ffmpeg, in this node's environment.
+    """
+    if encoder != "nvenc":
+        return None
+    env = {k: v for k, v in os.environ.items()
+           if k in ("HOME", "USER", "LANG", "LC_ALL", "XDG_RUNTIME_DIR")}
+    env["PATH"] = "/usr/sbin:/usr/bin:/sbin:/bin"  # sbin: libnvv4l2 runs modprobe
+    return env
+
+
 def encoder_command(encoder: str, width: int, height: int, ros_encoding: str, fps: int,
                     bitrate: int, gop: int, ffmpeg: str | None = None) -> list[str]:
     """argv of an encoder reading raw frames on stdin and writing H.264 (Annex B) to stdout."""
     pix_fmt, gst_format, _ = FORMATS[ros_encoding]
     if encoder == "nvenc":
-        return [GST_LAUNCH, "-q", "fdsrc", "fd=0", "!",
-                "rawvideoparse", f"width={width}", f"height={height}", f"format={gst_format.lower()}",
-                f"framerate={fps}/1", "!", "videoconvert", "!", "video/x-raw,format=I420", "!",
-                "nvvidconv", "!", "video/x-raw(memory:NVMM),format=NV12", "!",
-                "nvv4l2h264enc", "profile=4", f"bitrate={bitrate}", f"peak-bitrate={bitrate}",
-                "control-rate=0", "preset-level=1", f"iframeinterval={gop}", f"idrinterval={gop}",
-                "insert-sps-pps=true", "insert-aud=true", "num-B-Frames=0", "maxperf-enable=true",
-                "!", "video/x-h264,stream-format=byte-stream", "!", "fdsink", "fd=1", "sync=false"]
+        # setpriv --pdeathsig: the encoder stops with this node even after a kill -9, rather
+        # than holding an NVENC (host1x) channel.
+        prefix = (["/usr/bin/setpriv", "--pdeathsig", "INT", "--"]
+                  if os.path.exists("/usr/bin/setpriv") else [])
+        return prefix + [
+            GST_LAUNCH, "-q", "fdsrc", "fd=0", "!",
+            "rawvideoparse", f"width={width}", f"height={height}",
+            f"format={gst_format.lower()}", f"framerate={fps}/1", "!",
+            # nvvidconv (the VIC) takes no 3-byte RGB: videoconvert only pads it to RGBA, and
+            # the VIC does the colour conversion (to I420 on the CPU cost ~20 % more).
+            "videoconvert", "!", "video/x-raw,format=RGBA", "!",
+            "nvvidconv", "!", "video/x-raw(memory:NVMM),format=NV12", "!",
+            "nvv4l2h264enc", "profile=4", f"bitrate={bitrate}", f"peak-bitrate={bitrate}",
+            "control-rate=0", "preset-level=1", f"iframeinterval={gop}", f"idrinterval={gop}",
+            "insert-sps-pps=true", "insert-aud=true", "num-B-Frames=0", "maxperf-enable=true",
+            "!", "video/x-h264,stream-format=byte-stream", "!", "fdsink", "fd=1", "sync=false"]
     if encoder == "x264":
         return [ffmpeg or "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
                 "-f", "rawvideo", "-pix_fmt", pix_fmt, "-s", f"{width}x{height}", "-r", str(fps),
@@ -124,6 +155,9 @@ class ImageVideoPublisher(Node):
         self._proc: subprocess.Popen | None = None
         self._shape: tuple | None = None  # (width, height, encoding) the encoder runs at
         self._next_start = 0.0
+        self._produced = False  # the running encoder has output a frame
+        self._failures = 0  # encoder exits in a row without a frame
+        self._errors: collections.deque = collections.deque(maxlen=3)  # its last stderr lines
         self._stop = False
         self._stats = {"in": 0, "out": 0, "dropped": 0, "bytes": 0, "since": time.monotonic()}
         threading.Thread(target=self._writer, daemon=True).start()
@@ -182,12 +216,15 @@ class ImageVideoPublisher(Node):
                                self.gop, self.ffmpeg)
         try:
             self._proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                          stderr=subprocess.PIPE, bufsize=0)
+                                          stderr=subprocess.PIPE, bufsize=0,
+                                          env=encoder_env(self.encoder))
         except OSError as e:
             self.get_logger().error(f"can't start the {self.encoder} encoder: {e}")
             return False
         self._shape = shape
         self._stamps.clear()
+        self._produced = False
+        self._errors.clear()
         threading.Thread(target=self._reader, args=(self._proc,), daemon=True).start()
         threading.Thread(target=self._stderr, args=(self._proc,), daemon=True).start()
         self.get_logger().info(f"encoding {width}x{height} {encoding} with {self.encoder}")
@@ -200,7 +237,8 @@ class ImageVideoPublisher(Node):
         try:
             proc.stdin.close()
             proc.wait(timeout=2)
-        except (OSError, subprocess.TimeoutExpired):
+        # KeyboardInterrupt: `ros2 launch` forwards a second Ctrl-C while gst-launch drains.
+        except (OSError, subprocess.TimeoutExpired, KeyboardInterrupt):
             proc.kill()
 
     def _writer(self) -> None:
@@ -214,9 +252,7 @@ class ImageVideoPublisher(Node):
                 self._pending = None
             if self._proc is not None and (self._shape != shape or self._proc.poll() is not None):
                 if self._proc.poll() is not None:
-                    self.get_logger().warning(f"{self.encoder} encoder exited "
-                                              f"({self._proc.returncode}); restarting")
-                    self._next_start = time.monotonic() + 1.0
+                    self._encoder_exited(self._proc.returncode)
                 self._stop_encoder()
             if self._proc is None and (time.monotonic() < self._next_start
                                        or not self._start(shape)):
@@ -226,6 +262,25 @@ class ImageVideoPublisher(Node):
                 self._proc.stdin.write(data)
             except (BrokenPipeError, OSError, ValueError):
                 pass  # it exited: restarted on the next frame
+
+    def _encoder_exited(self, rc: int) -> None:
+        self._failures = 0 if self._produced else self._failures + 1
+        why = f"exited ({rc})" + (f": {' | '.join(self._errors)}" if self._errors else "")
+        self._next_start = time.monotonic() + 1.0
+        if (self._failures >= NVENC_START_FAILURES and self.encoder == "nvenc"
+                and self.encoder_choice == "auto" and self.ffmpeg):
+            self.get_logger().error(
+                f"the hardware encoder {why}, {self._failures} times without a frame: "
+                "using x264 (CPU) until this node restarts. Is something else holding the "
+                "encoder (another camera stack)?")
+            self.encoder = "x264"
+            self._failures = 0
+            self._next_start = 0.0
+        elif self._produced:
+            self.get_logger().warning(f"{self.encoder} encoder {why}; restarting")
+        else:
+            self.get_logger().error(f"{self.encoder} encoder {why} before its first frame; "
+                                    "restarting", throttle_duration_sec=10.0)
 
     def _reader(self, proc: subprocess.Popen) -> None:
         fd = proc.stdout.fileno()
@@ -239,6 +294,7 @@ class ImageVideoPublisher(Node):
                 return
             buf += chunk
             for unit in split_access_units(buf, AUD["h264"]):
+                self._produced = True
                 self._emit(unit)
 
     def _emit(self, unit: bytes) -> None:
@@ -260,6 +316,7 @@ class ImageVideoPublisher(Node):
         for line in iter(proc.stderr.readline, b""):
             text = line.decode(errors="replace").strip()
             if text:
+                self._errors.append(text)
                 self.get_logger().warning(f"{self.encoder}: {text}", throttle_duration_sec=10.0)
 
     def _log_stats(self) -> None:

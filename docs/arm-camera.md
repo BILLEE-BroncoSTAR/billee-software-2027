@@ -148,10 +148,15 @@ RealSense** panel (`rover_arm.json`) shows `/arm_cam/color/video`, H.264 of ever
 30 fps capped at 1 Mbit/s (`video_bitrate:=`), with the ArUco outlines (`aruco/annotations`) and the
 keyboard drawn over it. The video is encoded from the camera's frames independently of the ArUco
 node, so it stays smooth while detection runs slower. The encoder is the Jetson's hardware one
-when it has one (Orin AGX / NX), else x264 (the Orin Nano: ~14 % of one core); `video_encoder:=`
-forces either. `/arm_cam/aruco/image/compressed` (the annotated JPEG, RViz) still runs at the
-ArUco node's rate. **Don't subscribe to the raw images or `aligned_depth_to_color/image_raw` from
-the ground station**: that's 27 MB/s of colour over Wi-Fi.
+when it has one (Orin AGX / NX: `gst-launch-1.0` at ~21 % of one core for 640x480, mostly moving
+the raw frames), else x264 (the Orin Nano: ~14 % of one core); `video_encoder:=` forces either.
+With `auto`, a hardware encoder that dies three times before its first frame
+(`InitNVENC: Host1x channel open failed`: every host1x channel is taken, e.g. by a second rover
+stack's CSI pipelines still running) is dropped for x264 until the node restarts, with an ERROR
+from `color_video` giving the encoder's message. `/arm_cam/aruco/image/compressed` (the
+annotated JPEG, RViz) still runs at the ArUco node's rate. **Don't subscribe to the raw images
+or `aligned_depth_to_color/image_raw` from the ground station**: that's 27 MB/s of colour over
+Wi-Fi.
 
 **Clocks in `mode:=sim`.** Gazebo's `/clock` drives the rover's TF and the viewers (Foxglove
 takes the bridge's time, RViz runs with `use_sim_time`), while the RealSense and `arm.launch.py`
