@@ -459,7 +459,12 @@ pixi run --environment l4t ros2 launch arm_bringup arm_teleop.launch.py speed_sc
 
 - **Source of truth:** joints, speeds and limits come from `arm_axes.yaml`, so a re-wire or
   rename is a YAML edit only. Commands never leave `limits.min/max_position`, and speed is
-  capped at `limits.max_velocity`.
+  capped at `limits.max_velocity`. The RoboClaw position joints (axes 4, 5, the end effector)
+  have `null` there: their limits are the unit's MinPos/MaxPos (Arm · RoboClaw setup), which
+  the RoboClaw enforces. They jog at `test_velocity` 15 rad/s with the target up to
+  `jog_max_lag` 5 rad ahead: a position PID barely pushes on a target a few counts away,
+  so the default 0.1 rad lag left them stuck (and 1.5 rad gave ~0.6 rad/s). Releasing LT
+  holds a RoboClaw joint at its measured position, not the reference ahead of it.
 - **Stopping:** releasing LT, switching joints, or `/joy` going quiet for more than 0.3 s
   stops the arm. The quiet-`/joy` stop guards against a dropped controller.
 - **No conflict with drive:** the drive teleop uses **RT**, so the arm and the rover never

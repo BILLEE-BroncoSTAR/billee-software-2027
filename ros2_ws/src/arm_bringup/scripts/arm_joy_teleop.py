@@ -21,12 +21,14 @@ locked out until LT is released and pressed again.
 Safety behaviour:
   - Releasing the deadman, losing /joy for joy_timeout seconds or changing the
     selected joint stops the arm.
-  - Commands never leave limits.min_position / max_position from arm_axes.yaml.
+  - Commands never leave limits.min_position / max_position from arm_axes.yaml (null =
+    none here: a RoboClaw position joint is held to the unit's own MinPos/MaxPos).
   - pxx axes (arm_can_controller) and roboclaw axes with control: position
     (arm_roboclaw_controller as a trajectory controller): a reference position is
     integrated from the stick and streamed as short trajectories; it is re-synced to
     the measured position whenever a jog starts and is not allowed to run more than
-    max_lag ahead of the measured position. Stopping holds the reference.
+    max_lag ahead of the measured position (per axis: jog_max_lag in arm_axes.yaml).
+    Stopping holds the reference (a RoboClaw: its measured position).
   - roboclaw axes with control: velocity (arm_roboclaw_controller, velocity): the
     velocity is streamed while jogging and zero is sent on every stop. Note that a
     JointGroupVelocityController holds its last command, which is why the /joy
@@ -171,9 +173,12 @@ class ArmJoyTeleop(Node):
         lim = a["limits"]
         pos = self.positions.get(a["joint"])
         pos = f"{pos:+.3f}" if pos is not None else "?"
+        limits = (f"limits [{lim['min_position']}, {lim['max_position']}]"
+                  if lim.get("min_position") is not None or lim.get("max_position") is not None
+                  else "limits: the RoboClaw's MinPos/MaxPos")
         self.get_logger().info(
             f"selected [{self.selected + 1}/{len(self.axes)}] {a['joint']} ({a['driver']}) "
-            f"pos {pos} rad, limits [{lim['min_position']}, {lim['max_position']}]")
+            f"pos {pos} rad, {limits}")
 
     def _command(self):
         """Stick value in [-1, 1] if jogging is allowed right now, else None."""
@@ -209,6 +214,13 @@ class ArmJoyTeleop(Node):
 
     # ----------------------------------------------------------------- output
     @staticmethod
+    def _limits(a):
+        """(lo, hi) in rad from arm_axes.yaml; null = unbounded here."""
+        lim = a["limits"]
+        lo, hi = lim.get("min_position"), lim.get("max_position")
+        return (float("-inf") if lo is None else lo, float("inf") if hi is None else hi)
+
+    @staticmethod
     def _positional(a):
         """Jogged by streaming position targets: P17/P20, or a RoboClaw with control: position."""
         return a["driver"] == "pxx" or a.get("control", "velocity") == "position"
@@ -235,7 +247,12 @@ class ArmJoyTeleop(Node):
             return
         a = self.axes[self.selected]
         if self._positional(a):
-            if self.reference is not None:
+            pos = self.positions.get(a["joint"])
+            if a["driver"] == "roboclaw" and pos is not None:
+                # Its reference may be far ahead (jog_max_lag): hold where it really is, or it
+                # would keep going after LT is released. The RoboClaw decelerates to it.
+                self._send_position(a, pos)
+            elif self.reference is not None:
                 self._send_position(a, self.reference)  # hold where we are
         else:
             for _ in range(3):  # make sure the zero gets through
@@ -273,7 +290,7 @@ class ArmJoyTeleop(Node):
             return
 
         lim = a["limits"]
-        lo, hi = lim["min_position"], lim["max_position"]
+        lo, hi = self._limits(a)
         # A joint that starts outside its limits may only move back toward them. Clamping
         # its target into [lo, hi] would make a position drive (CSP) jump there at full speed.
         lo, hi = min(lo, pos), max(hi, pos)
@@ -290,9 +307,13 @@ class ArmJoyTeleop(Node):
         if self._positional(a):
             ref = self.reference + velocity * self.dt
             # Don't let the reference run away from a drive that is lagging or stuck.
-            ref = max(pos - self.max_lag, min(pos + self.max_lag, ref))
+            lag = float(a.get("jog_max_lag") or self.max_lag)
+            ref = max(pos - lag, min(pos + lag, ref))
             self.reference = max(lo, min(hi, ref))
             target = max(lo, min(hi, self.reference + velocity * LOOKAHEAD))
+            if (velocity > 0 and target >= hi) or (velocity < 0 and target <= lo):
+                self.get_logger().warn(f"{joint} at limit ({pos:+.3f} rad, limits "
+                                       f"[{lo:+.3f}, {hi:+.3f}])", throttle_duration_sec=1.0)
             self._send_position(a, target)
         else:
             if (velocity > 0 and pos >= hi) or (velocity < 0 and pos <= lo):

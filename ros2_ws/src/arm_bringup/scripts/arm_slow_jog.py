@@ -147,7 +147,9 @@ def main():
     if args.joint not in axes:
         sys.exit(f"unknown joint '{args.joint}'; known: {', '.join(axes)}")
     axis = axes[args.joint]
-    limits = (axis["limits"]["min_position"], axis["limits"]["max_position"])
+    lo, hi = axis["limits"].get("min_position"), axis["limits"].get("max_position")
+    # null: no ROS limit (a RoboClaw position joint keeps to the unit's MinPos/MaxPos)
+    limits = (float("-inf") if lo is None else lo, float("inf") if hi is None else hi)
     speed = args.speed if args.speed is not None else axis["test_velocity"]
     if not 0 < speed <= axis["limits"]["max_velocity"]:
         sys.exit(f"speed {speed} must be > 0 and <= limits.max_velocity "

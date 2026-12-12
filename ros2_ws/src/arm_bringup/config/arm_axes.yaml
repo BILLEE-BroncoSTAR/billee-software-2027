@@ -23,10 +23,17 @@
 #                       harmonic drives after the actuator). 1.0 = direct drive.
 #   direction           +1 or -1. Flips the sign so +rad matches the URDF's
 #                       positive joint direction.
-#   limits.min_position / max_position   rad. Enforced by arm_slow_jog.py only.
+#   limits.min_position / max_position   rad. Enforced by arm_joy_teleop.py and
+#                       arm_slow_jog.py. null = none in ROS: a RoboClaw position joint
+#                       is limited by the unit's own MinPos/MaxPos (dashboard: Arm ·
+#                       RoboClaw setup), which the RoboClaw and its driver enforce.
 #                       See the guide §1.3 for drive-level soft limits.
 #   limits.max_velocity rad/s. Hard ceiling for any command.
-#   test_velocity       rad/s used for bring-up / jog tests. Keep it SLOW.
+#   test_velocity       rad/s used for bring-up / jog tests (full stick in arm_joy_teleop).
+#   jog_max_lag         rad, optional: how far arm_joy_teleop's position reference may run
+#                       ahead of the measured position (default: its max_lag parameter,
+#                       0.1). A RoboClaw's position PID needs a target well ahead of the
+#                       motor to push it at all.
 #   limit_switch        optional Jetson GPIO BOARD pin ID for this hardware
 #                       joint. Both PXX and RoboClaw hardware interfaces create
 #                       an input-only LimitSwitch for it; no motion policy is
@@ -136,13 +143,14 @@ axes:
     external_reduction: 1.0        # TODO: measure
     direction: 1                   # TODO
     limits:
-      min_position: -6.28          # TODO: find by jogging (exploration range)
-      max_position: 6.28
+      min_position: null           # the RoboClaw's MinPos/MaxPos (Arm · RoboClaw setup)
+      max_position: null
       max_velocity: 26.0           # rad/s: 80% of the 5203's 12 V no-load speed (312 rpm = 32.7
                                    # rad/s at the output) so a 19.5 V battery can't overspeed it.
                                    # Enforced by the RoboClaw driver. Divide by external_reduction.
       max_acceleration: 10.0       # rad/s^2: each position move's accel/decel
-    test_velocity: 0.3             # ~17 deg/s at full stick
+    test_velocity: 15.0            # rad/s at full stick (~143 rpm at the output)
+    jog_max_lag: 5.0               # rad (~430 counts): target this far ahead at most
     tuning:                        # read from the unit 2026-12-11 (position PID, x1 as
                                    # Motion Studio shows it; min/max_pos in counts)
       qpps: 3937
@@ -163,13 +171,14 @@ axes:
     external_reduction: 1.0        # TODO
     direction: 1                   # TODO
     limits:
-      min_position: -6.28          # TODO
-      max_position: 6.28
+      min_position: null           # the RoboClaw's MinPos/MaxPos (Arm · RoboClaw setup)
+      max_position: null
       max_velocity: 26.0           # rad/s: 80% of the 5203's 12 V no-load speed (312 rpm = 32.7
                                    # rad/s at the output) so a 19.5 V battery can't overspeed it.
                                    # Enforced by the RoboClaw driver. Divide by external_reduction.
       max_acceleration: 10.0       # rad/s^2: each position move's accel/decel
-    test_velocity: 0.3
+    test_velocity: 15.0            # rad/s at full stick (~143 rpm at the output)
+    jog_max_lag: 5.0               # rad (~430 counts): target this far ahead at most
     tuning:
       qpps: 4312
       velocity_pid: {p: null, i: null, d: null}
@@ -189,13 +198,14 @@ axes:
     external_reduction: 1.0        # TODO
     direction: 1                   # TODO
     limits:
-      min_position: -6.28          # TODO
-      max_position: 6.28
+      min_position: null           # the RoboClaw's MinPos/MaxPos (Arm · RoboClaw setup)
+      max_position: null
       max_velocity: 26.0           # rad/s: 80% of the 5203's 12 V no-load speed (312 rpm = 32.7
                                    # rad/s at the output) so a 19.5 V battery can't overspeed it.
                                    # Enforced by the RoboClaw driver. Divide by external_reduction.
       max_acceleration: 10.0       # rad/s^2: each position move's accel/decel
-    test_velocity: 0.3
+    test_velocity: 15.0            # rad/s at full stick (~143 rpm at the output)
+    jog_max_lag: 5.0               # rad (~430 counts): target this far ahead at most
     tuning:
       qpps: 5062
       velocity_pid: {p: null, i: null, d: null}
