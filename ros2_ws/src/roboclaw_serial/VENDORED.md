@@ -25,7 +25,12 @@ Changes so the library works over a real (TTL) UART, not just USB:
   `tcflush`) before every request, so a late reply can't corrupt the next one.
 - **ACK check** (`interface.hpp`). An empty read is treated as a missing ACK. Upstream
   compared against a stale buffer byte.
-- **Tests** (8 passing; not yet run against real RoboClaw hardware). The dummy device can
+- **Position control and settings reads** (`command.hpp`, 2026-12-11):
+  `DriveM1/M2SpeedAccelDecelPosition` (commands 65/66) and read-only `ReadVelocityPIDM1/M2`
+  (55/56) and `ReadPositionPIDM1/M2` (63/64). Read-only because the set commands send their
+  fields in a different order (D first). 3 tests check their bytes against the manual's
+  layouts.
+- **Tests** (11 passing now; originally 8; not yet run against real RoboClaw hardware). The dummy device can
   split replies across reads (`setMaxBytesPerRead`), and
   `flushInput()` is a no-op there. New tests cover 1- and 3-byte reads, the firmware string
   (whole and split), a reply that never arrives (throws instead of hanging), and baud

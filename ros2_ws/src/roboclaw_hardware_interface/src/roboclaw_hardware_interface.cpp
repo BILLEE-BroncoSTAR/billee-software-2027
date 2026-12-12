@@ -141,10 +141,11 @@ return_type RoboClawHardwareInterface::write(const rclcpp::Time &, const rclcpp:
     }
   }
 
+  const bool active = get_state().id() == lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE;
   bool ok = true;
   for (auto & roboclaw : roboclaw_units_) {
     try {
-      roboclaw.write();
+      roboclaw.write(active);
     } catch (const std::exception & e) {
       ok = false;
       RCLCPP_WARN(kLogger, "write to %s failed: %s", roboclaw.name().c_str(), e.what());
@@ -181,6 +182,38 @@ return_type RoboClawHardwareInterface::count_errors(bool ok, int & counter, cons
   return return_type::ERROR;
 }
 
+// BILLEE: before anything moves, check every unit answers and has the PID settings its
+// channels need (an untuned channel acknowledges every command and never moves: the failure
+// this check makes visible), then make position-mode channels hold where they are.
+// A channel that fails is disabled (never commanded) with an ERROR naming it; activation still
+// succeeds, because Humble's ros2_control_node aborts when a component fails to activate at
+// startup, which would take the arm's CAN axes down with it.
+CallbackReturn RoboClawHardwareInterface::on_activate(const rclcpp_lifecycle::State &)
+{
+  for (auto & roboclaw : roboclaw_units_) {
+    roboclaw.setEnabled(true);
+    try {
+      roboclaw.read();
+      const std::string problems = roboclaw.checkSettings();
+      if (!problems.empty()) {
+        RCLCPP_ERROR(
+          kLogger, "disabled, these channels won't be commanded:\n%s\nFix them in Motion "
+          "Studio, write the settings to the unit's EEPROM, then restart the arm.",
+          problems.c_str());
+      }
+    } catch (const std::exception & e) {
+      roboclaw.setEnabled(false);
+      RCLCPP_ERROR(
+        kLogger, "%s disabled (not answering at activation: %s); its channels won't be "
+        "commanded. Restart the arm once it answers.", roboclaw.name().c_str(), e.what());
+      continue;
+    }
+    roboclaw.holdPositions();
+  }
+  read_errors_ = write_errors_ = 0;
+  return CallbackReturn::SUCCESS;
+}
+
 // BILLEE: stop the motors when the hardware is deactivated / shut down.
 // Upstream left the last speed command running on the RoboClaws (until their
 // own serial timeout, if one is configured).
@@ -189,11 +222,11 @@ CallbackReturn RoboClawHardwareInterface::on_deactivate(const rclcpp_lifecycle::
   for (auto & roboclaw : roboclaw_units_) {
     for (auto & joint : roboclaw.joints) {
       if (joint) {
-        joint->zeroCommand();  // motors stop, duty outputs (solenoid) release
+        joint->zeroCommand();  // motors stop, duty outputs release, position channels hold
       }
     }
     try {
-      roboclaw.write();
+      roboclaw.write(true);
     } catch (const std::exception & e) {
       RCLCPP_ERROR(
         kLogger, "could not send zero speed to %s on deactivate: %s",
@@ -211,20 +244,25 @@ RoboClawConfiguration RoboClawHardwareInterface::parse_roboclaw_configuration(
 
   // Loop over all motors and associate them with their respective roboclaws
   for (auto joint : hardware_info.joints) {
-    // A motor: velocity command + position state (encoder). BILLEE: a duty output (e.g. a
-    // solenoid): duty command + duty state, no encoder.
+    // A motor: velocity command + position state (encoder). BILLEE: or a position command
+    // (the RoboClaw's position PID) + position state; or a duty output (e.g. a solenoid): duty
+    // command + duty state, no encoder.
     const bool one_each = joint.command_interfaces.size() == 1 &&
       joint.state_interfaces.size() == 1;
-    const bool motor = one_each && joint.command_interfaces[0].name == "velocity" &&
-      joint.state_interfaces[0].name == "position";
-    const bool duty_output = one_each && joint.command_interfaces[0].name == "duty" &&
-      joint.state_interfaces[0].name == "duty";
-    if (!motor && !duty_output) {
+    const std::string command = one_each ? joint.command_interfaces[0].name : "";
+    const std::string state = one_each ? joint.state_interfaces[0].name : "";
+    ControlMode mode;
+    if ((command == "velocity" || command == "position") && state == "position") {
+      mode = command == "position" ? ControlMode::Position : ControlMode::Velocity;
+    } else if (command == "duty" && state == "duty") {
+      mode = ControlMode::Duty;
+    } else {
       throw std::runtime_error(
               "Invalid interfaces for " + joint.name +
-              ": a motor has one velocity command and one position state, a duty output one "
-              "duty command and one duty state.");
+              ": a motor has one velocity or position command and one position state, a duty "
+              "output one duty command and one duty state.");
     }
+    const bool motor = mode != ControlMode::Duty;
 
     // Capture and validate parameters
     uint8_t roboclaw_address;
@@ -270,15 +308,25 @@ RoboClawConfiguration RoboClawHardwareInterface::parse_roboclaw_configuration(
               " provided).");
     }
 
-    // BILLEE: optional max_velocity (rad/s): velocity commands are clamped to it.
-    double max_velocity = 0.0;
-    const auto max_velocity_it = joint.parameters.find("max_velocity");
-    if (max_velocity_it != joint.parameters.end()) {
-      try {
-        max_velocity = std::stod(max_velocity_it->second);
-      } catch (const std::exception &) {
-        throw std::runtime_error("max_velocity is not numeric for " + joint.name);
-      }
+    // BILLEE: optional max_velocity (rad/s): velocity commands are clamped to it. Position
+    // mode: required, the speed of each move; max_acceleration (rad/s²) too, its accel/decel.
+    auto number_param = [&joint](const std::string & key) -> double {
+        const auto it = joint.parameters.find(key);
+        if (it == joint.parameters.end()) {
+          return 0.0;
+        }
+        try {
+          return std::stod(it->second);
+        } catch (const std::exception &) {
+          throw std::runtime_error(key + " is not numeric for " + joint.name);
+        }
+      };
+    const double max_velocity = number_param("max_velocity");
+    const double max_acceleration = number_param("max_acceleration");
+    if (mode == ControlMode::Position && (max_velocity <= 0.0 || max_acceleration <= 0.0)) {
+      throw std::runtime_error(
+              joint.name + ": a position-mode joint needs max_velocity (rad/s) and "
+              "max_acceleration (rad/s^2) parameters > 0");
     }
 
     std::optional<int> limit_switch_pin;
@@ -307,7 +355,7 @@ RoboClawConfiguration RoboClawHardwareInterface::parse_roboclaw_configuration(
       // Set configuration parameters for this motor
       roboclaw_config[roboclaw_address][motor_type] =
         std::make_shared<MotorJoint>(
-        joint.name, qppr, limit_switch_pin, duty_output, max_velocity);
+        joint.name, qppr, limit_switch_pin, mode, max_velocity, max_acceleration);
     } else {
       throw std::runtime_error(
               "Bad motor type " + motor_type + " specified for joint " + joint.name);

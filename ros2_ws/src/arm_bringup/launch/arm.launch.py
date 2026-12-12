@@ -191,6 +191,15 @@ def _load_axes(path):
             if (address, channel) in seen_channels:
                 raise RuntimeError(f"{where}: {address}/{channel} already used")
             seen_channels.add((address, channel))
+            # control: velocity (speed commands, the RoboClaw's velocity PID) or position (move
+            # to a target and hold it, the RoboClaw's position PID; needs max_acceleration).
+            axis["control"] = str(axis.get("control", "velocity"))
+            if axis["control"] not in ("velocity", "position"):
+                raise RuntimeError(f"{where}: control must be velocity or position")
+            if axis["control"] == "position" and \
+                    not float(axis["limits"].get("max_acceleration") or 0) > 0:
+                raise RuntimeError(f"{where}: control: position needs limits.max_acceleration "
+                                   "(rad/s^2) > 0")
             qppr = float(axis["encoder_cpr"]) * reduction
             if abs(qppr - round(qppr)) > 1e-6:
                 # The RoboClaw driver only accepts an integer counts-per-joint-rev.
@@ -207,6 +216,12 @@ def _load_axes(path):
             if limit_switch < 0:
                 raise RuntimeError(f"{where}: limit_switch must be non-negative")
             axis["limit_switch"] = limit_switch
+    # One controller drives every RoboClaw motor, so they share one control mode.
+    controls = {a["control"] for a in axes
+                if a["driver"] == "roboclaw" and a["output"] == "motor"}
+    if len(controls) > 1:
+        raise RuntimeError(f"{path}: every RoboClaw motor needs the same control "
+                           f"(velocity or position), got {sorted(controls)}")
     return axes
 
 
@@ -260,8 +275,10 @@ def _robot_description(can_axes, can_interface, rc_axes, roboclaw_port, roboclaw
             _joint_xml(a["joint"], {
                        "address": a["address"], "qppr": a["qppr"], "motor_type": a["channel"],
                        "max_velocity": float(a["limits"]["max_velocity"]),
+                       **({"max_acceleration": float(a["limits"]["max_acceleration"])}
+                          if a["control"] == "position" else {}),
                        **({"limit_switch": a["limit_switch"]} if "limit_switch" in a else {})},
-                       "velocity", ["position"])
+                       a["control"], ["position"])
             for a in on_port)
         systems.append(f"""  <ros2_control name="{name}" type="system">
     <hardware>
@@ -284,6 +301,18 @@ def _controllers_file(template_path, can_axes, rc_axes):
     cm = params["controller_manager"]["ros__parameters"]
     motors = [a for a in rc_axes if a["output"] == "motor"]
     duty = [a for a in rc_axes if a["output"] == "duty"]
+    if any(a["control"] == "position" for a in motors):
+        # Position-mode RoboClaws: trajectories, like the P17/P20 axes (arm_joy_teleop streams
+        # them; MoveIt can send them). The RoboClaw holds each target with its position PID.
+        cm["arm_roboclaw_controller"]["type"] = \
+            "joint_trajectory_controller/JointTrajectoryController"
+        params["arm_roboclaw_controller"]["ros__parameters"].update({
+            "command_interfaces": ["position"],
+            "state_interfaces": ["position"],
+            "allow_partial_joints_goal": True,
+            "state_publish_rate": 50.0,
+            "constraints": {"goal_time": 2.0},
+        })
     for controller, axes in (("arm_can_controller", can_axes),
                              ("arm_roboclaw_controller", motors),
                              ("arm_solenoid_controller", duty)):

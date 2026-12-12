@@ -98,20 +98,22 @@ for the procedure.
 
 #### Can we set soft limits in Motion Studio?
 
-**Partly, and not in a way that protects us today.**
+**Yes, for the `control: position` joints (axes 4 and 5, the gripper).**
 
 - Motion Studio's position settings have **Min / Max Position**. These clamp *position*
-  commands only. The ROS driver sends *velocity* commands, so **these limits are not
-  enforced** for the arm as it is driven now.
+  commands, which is what the driver sends to these joints; the driver also clamps its targets
+  into them and leaves out a channel whose count is outside them. They don't limit duty or
+  velocity commands. Set them in Motion Studio or from the dashboard (**Arm · RoboClaw setup**,
+  §2.1).
 - What does work at the RoboClaw level: **limit switches.** Configure S4 / S5 as limit
   (or home) inputs per motor in Motion Studio, so a switch stops that direction in hardware.
   Use them on any axis that can hit a hard stop or wrap cables.
 - The ROS-level limits in `arm_axes.yaml` (`limits.min_position / max_position /
   max_velocity`) are enforced by `arm_slow_jog.py` **only**. A raw topic or action command
   bypasses them.
-- **RoboClaw positions are relative.** The driver sets each RoboClaw joint to **0 rad at
-  launch**, wherever it is. Software limits only mean something if the arm starts from a
-  known pose, or once a homing step is added.
+- **RoboClaw positions are relative.** Quadrature counts are 0 at power-up, wherever the arm
+  is. Min / Max Position only mean something if the arm powers up at its home pose, or is
+  re-zeroed there (Arm · RoboClaw setup: **Zero here**).
 
 ### 1.3 Limits: what exists where
 
@@ -181,14 +183,39 @@ For each channel, over USB:
    Studio. The encoder count must **increase**. If it decreases, swap the motor leads or
    the encoder A/B (or the channel's encoder-reverse option). Fix this first: the PID can't
    work with reversed feedback.
-2. **QPPS.** Run the velocity auto-tune, or run the motor at 100 % duty and read the max
-   counts/s. Write the value into the velocity settings.
-3. **Velocity PID.** Auto-tune, then check with a slow speed step in Motion Studio's graph:
-   no oscillation, and it settles quickly.
-4. **Record** QPPS, P/I/D and max current into the axis's `tuning:` block in
-   `arm_axes.yaml`. The launch doesn't push them; the record is there so a replaced or reset
-   unit can be restored.
-5. **Device → Write Settings** (EEPROM).
+2. **QPPS.** Run the motor at 100 % duty and read the max counts/s (M1/M2 Speed), or, if the
+   joint can't spin freely, estimate it. Write it into the QPPS field. Position control needs
+   it too: the manual says position auto-tune can't measure it.
+3. **The PID for the axis's `control` in `arm_axes.yaml`:**
+   - `control: position` (axes 4 and 5 and the end effector): in **Position Settings**,
+     first set **MinPos/MaxPos** to a small range *around the joint's current encoder count*,
+     then auto-tune with **PID** (the I term holds against gravity). Leave the velocity
+     P/I/D at 0, as the manual says for plain position control.
+   - `control: velocity`: auto-tune the velocity PID, then check a slow speed step in the
+     graph: no oscillation, quick settling.
+4. **MinPos/MaxPos are a hardware limit, in absolute encoder counts**, which start at 0
+   when the RoboClaw powers up. Set them around the joint's travel *from its power-on
+   pose* (538 counts = one output turn of a 5203 19.2:1). The driver clamps every target into
+   them, and **doesn't command a channel whose encoder is outside them at activation**
+   (it logs which). Power-cycling the unit, or resetting its encoders, puts the count back
+   to 0.
+5. **Serial timeout** ≈ 0.5 s (§1.2), and the **max current**.
+6. **Record** QPPS, the PID values, MinPos/MaxPos and max current into the axis's `tuning:`
+   block in `arm_axes.yaml`. The launch doesn't push them; the record is there so a
+   replaced or reset unit can be restored.
+7. **Device → Write Settings** (EEPROM).
+
+**Zero and MinPos/MaxPos from the dashboard (no Motion Studio):** the mode **Arm · RoboClaw
+setup** (dashboard README) jogs one motor at a time by PWM (LT + left stick, at most 10 %), sets
+its count to 0 at home (**Zero here**), takes min / max from where it is, and saves them to that
+unit's EEPROM. It keeps the PID gains and puts both encoder counts back after the unit's reset.
+Counts are 0 at every power-up, so **power the arm on at its home pose** (or re-zero each
+motor in that mode) before Teleop · Arm.
+
+When the arm starts, the driver reads each channel's settings and **disables** (logs an
+ERROR and never commands) any channel with QPPS 0, a position channel with position P 0, a
+velocity channel with velocity P, I and D all 0, or a position channel outside its
+MinPos/MaxPos. The rest of the arm keeps running.
 
 ### 2.2 P17 / P20
 
@@ -385,9 +412,18 @@ axis is a YAML edit only.
     goals allowed:
     - action `/arm/arm_can_controller/follow_joint_trajectory`
     - topic `/arm/arm_can_controller/joint_trajectory`
-  - `arm_roboclaw_controller`, a `JointGroupVelocityController`: topic
-    `/arm/arm_roboclaw_controller/commands`, `Float64MultiArray` in rad/s, with one entry per
-    RoboClaw joint in `arm_axes.yaml` order.
+  - `arm_roboclaw_controller`, for the RoboClaw motors. Its type follows their `control` in
+    `arm_axes.yaml` (all the same):
+    - `position`: a `JointTrajectoryController` like `arm_can_controller` (action and topic
+      `/arm/arm_roboclaw_controller/follow_joint_trajectory` / `joint_trajectory`). The
+      driver sends each new target with command 65/66 (speed `limits.max_velocity`,
+      accel/decel `limits.max_acceleration`), and the RoboClaw holds it. Positions are
+      absolute encoder counts since the RoboClaw powered up.
+    - `velocity`: a `JointGroupVelocityController`: topic
+      `/arm/arm_roboclaw_controller/commands`, `Float64MultiArray` in rad/s, with one entry
+      per RoboClaw motor in `arm_axes.yaml` order.
+  - `arm_solenoid_controller`, a `ForwardCommandController` for the duty outputs (the
+    solenoid): topic `/arm/arm_solenoid_controller/commands`, duty in [-1, 1].
 
 There is no arm kinematic model yet, so there's no `robot_state_publisher` or TF. The
 generated URDF only carries the `<ros2_control>` blocks.
@@ -396,10 +432,11 @@ generated URDF only carries the `<ros2_control>` blocks.
 
 - **P17/P20:** torque is removed (the brake behaviour is still unverified; see the PXX guide
   §3.7), so **support the arm.**
-- **RoboClaw:** on a clean Ctrl-C, the hardware is deactivated and the driver commands zero
-  speed. If `ros2_control_node` dies instead (`kill -9`, a crash, Jetson power loss), the
-  RoboClaws keep the **last speed** until their own serial timeout trips. That's why every
-  unit needs one (§1.2).
+- **RoboClaw:** on a clean Ctrl-C, the hardware is deactivated: velocity channels get zero
+  speed, position channels keep holding where they are, and the solenoid is released. If
+  `ros2_control_node` dies instead (`kill -9`, a crash, Jetson power loss), the RoboClaws
+  keep their **last command** (a speed, or a held position) until their own serial timeout
+  trips. That's why every unit needs one (§1.2).
 
 ### 5.1 Joystick joint jog (`arm_teleop.launch.py`)
 
@@ -415,8 +452,10 @@ pixi run --environment l4t ros2 launch arm_bringup arm_teleop.launch.py speed_sc
 | Input (raw-joystick Xbox layout) | Action |
 |---|---|
 | hold **LT** (left trigger, axis 2) | deadman: nothing moves unless it is held past halfway |
-| **B** / **X** (buttons 1 / 2) | select the next / previous joint (it logs name, driver, position, limits) |
+| **X** (button 2) | select the next joint: axis 1 … axis 5, end effector, then axis 1 again (it logs name, driver, position, limits) |
+| **B** (button 1) | select the previous joint |
 | left stick vertical (axis 1) | jog the selected joint; full stick = `test_velocity` × `speed_scale` |
+| hold **LT** + **Y** (button 3) | energise the duty outputs (the solenoid); off as soon as either is released or `/joy` goes quiet |
 
 - **Source of truth:** joints, speeds and limits come from `arm_axes.yaml`, so a re-wire or
   rename is a YAML edit only. Commands never leave `limits.min/max_position`, and speed is
@@ -428,7 +467,8 @@ pixi run --environment l4t ros2 launch arm_bringup arm_teleop.launch.py speed_sc
   and stays locked out until LT is released and pressed again.
 - **Wrong direction or mapping:** for a stick that's backwards, pass
   `--ros-args -p invert_axis:=true` to the script. For a different controller, override
-  `deadman_button`, `next_button`, `prev_button` or `jog_axis` the same way. Run
+  `deadman_button`, `next_button`, `prev_button`, `solenoid_button` or `jog_axis` the same way
+  (`-1` turns a button off). Run
   `ros2 topic echo /joy` to find the indices.
 
 ---

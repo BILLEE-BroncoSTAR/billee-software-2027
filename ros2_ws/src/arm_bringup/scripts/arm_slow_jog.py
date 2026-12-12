@@ -10,7 +10,8 @@ default motion is the slow bring-up speed. Requires arm.launch.py to be running.
 
 pxx axes: sends a FollowJointTrajectory goal to arm_can_controller timed so the
           joint moves at a constant speed = |delta| / duration.
-roboclaw: streams a constant velocity to arm_roboclaw_controller for
+roboclaw, control: position: the same, to arm_roboclaw_controller.
+roboclaw, control: velocity: streams a constant velocity to arm_roboclaw_controller for
           |delta| / speed seconds, then zero (open loop on duration; it watches
           the position state and stops early if it would pass a limit).
 Ctrl-C cancels the goal / commands zero velocity.
@@ -41,7 +42,8 @@ def load_axes(path):
     with open(path) as f:
         axes = yaml.safe_load(f)["axes"]
     # arm.launch.py fills arm_roboclaw_controller's joints in file order.
-    # arm_roboclaw_controller holds the RoboClaw motors only (not duty outputs like the solenoid)
+    # arm_roboclaw_controller holds the RoboClaw motors only (not duty outputs like the solenoid);
+    # the list is only used for velocity-mode RoboClaws (their command array).
     return {a["joint"]: a for a in axes}, [
         a["joint"] for a in axes
         if a["driver"] == "roboclaw" and a.get("output", "motor") != "duty"]
@@ -64,11 +66,11 @@ class Jog(Node):
             raise RuntimeError(f"no {ARM_NS}/joint_states for '{joint}' (is arm.launch.py running?)")
         return self.positions[joint]
 
-    def move_pxx(self, joint, start, target, speed):
+    def move_trajectory(self, controller, joint, start, target, speed):
         client = ActionClient(self, FollowJointTrajectory,
-                              f"{ARM_NS}/arm_can_controller/follow_joint_trajectory")
+                              f"{ARM_NS}/{controller}/follow_joint_trajectory")
         if not client.wait_for_server(timeout_sec=5.0):
-            raise RuntimeError("arm_can_controller action server not available")
+            raise RuntimeError(f"{controller} action server not available")
         duration = max(abs(target - start) / speed, 0.5)
         goal = FollowJointTrajectory.Goal()
         goal.trajectory.joint_names = [joint]
@@ -162,7 +164,9 @@ def main():
         moves = [(start, target)] + ([(target, start)] if args.back else [])
         for a, b in moves:
             if axis["driver"] == "pxx":
-                node.move_pxx(args.joint, a, b, speed)
+                node.move_trajectory("arm_can_controller", args.joint, a, b, speed)
+            elif axis.get("control", "velocity") == "position":
+                node.move_trajectory("arm_roboclaw_controller", args.joint, a, b, speed)
             else:
                 node.move_roboclaw(args.joint, rc_joints, a, b, speed, limits)
     except KeyboardInterrupt:

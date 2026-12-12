@@ -42,6 +42,14 @@
 #   channel             M1 | M2
 #   encoder_cpr         encoder counts per MOTOR-shaft rev, as the RoboClaw
 #                       counts them (quadrature = 4 x the encoder's PPR / lines)
+#   control             velocity (default): speed commands through the RoboClaw's
+#                       velocity PID. position: move to a target and hold it with the
+#                       RoboClaw's position PID (commands 65/66); positions are absolute
+#                       encoder counts since the RoboClaw powered up. Every RoboClaw
+#                       motor uses the same control (one controller drives them all).
+#                       The arm doesn't activate a channel whose PID isn't tuned.
+#   limits.max_acceleration  rad/s^2, position control only: the accel/decel of each
+#                       move (limits.max_velocity is its speed)
 #   -> launch derives qppr = round(encoder_cpr * builtin_reduction *
 #      external_reduction) * direction  (counts per JOINT rev)
 #   tuning              record of the values saved in the RoboClaw's EEPROM via
@@ -110,8 +118,11 @@ axes:
   # The 5203s are 12 V motors on a ~19.5 V battery: a RoboClaw outputs PWM at battery voltage,
   # so limits.max_velocity (clamped in the driver) keeps them at or under their 12 V speed, and
   # Motion Studio's current limit (set it at or below the motor's rating) covers a stall.
-  # Velocity commands use the RoboClaw's velocity PID: set QPPS (~2800 counts/s at the motor
-  # encoder for a 5203 at 12 V: 6000 rpm x 28 / 60) and auto-tune in Motion Studio first.
+  # Position control (control: position): the RoboClaw's position PID holds each target. Set QPPS
+  # by hand (the manual: position auto-tune can't measure it) and auto-tune the position PID in
+  # Motion Studio, then write the settings to EEPROM. MinPos/MaxPos there are a hardware limit, in
+  # encoder counts since power-up. Axes 4 and 5 were tuned this way on 2026-12-11. Zero and
+# MinPos/MaxPos can also be set from the dashboard (Arm · RoboClaw setup, one motor at a time).
 
   - joint: joint_arm_4             # axis 4
     verified: false
@@ -119,6 +130,7 @@ axes:
     motor: goBILDA 5203 Yellow Jacket 19.2:1
     address: 129                   # RoboClaw 2, set in Motion Studio
     channel: M1
+    control: position
     encoder_cpr: 28                # quadrature counts per motor rev
     builtin_reduction: 19.2
     external_reduction: 1.0        # TODO: measure
@@ -129,10 +141,14 @@ axes:
       max_velocity: 26.0           # rad/s: 80% of the 5203's 12 V no-load speed (312 rpm = 32.7
                                    # rad/s at the output) so a 19.5 V battery can't overspeed it.
                                    # Enforced by the RoboClaw driver. Divide by external_reduction.
+      max_acceleration: 10.0       # rad/s^2: each position move's accel/decel
     test_velocity: 0.3             # ~17 deg/s at full stick
-    tuning:                        # copy from Motion Studio after auto-tune
-      qpps: null
+    tuning:                        # read from the unit 2026-12-11 (position PID, x1 as
+                                   # Motion Studio shows it; min/max_pos in counts)
+      qpps: 3937
       velocity_pid: {p: null, i: null, d: null}
+      position_pid: {p: 65.208, i: 1.711, d: 513.480, max_i: 39, deadzone: 0,
+                     min_pos: 47891, max_pos: 55786}   # TODO: min/max don't include 0; reset
       max_current_a: null
 
   - joint: joint_arm_5             # axis 5
@@ -141,6 +157,7 @@ axes:
     motor: goBILDA 5203 Yellow Jacket 19.2:1
     address: 129                   # RoboClaw 2 (M2: confirm it is axis 5)
     channel: M2
+    control: position
     encoder_cpr: 28
     builtin_reduction: 19.2
     external_reduction: 1.0        # TODO
@@ -151,10 +168,13 @@ axes:
       max_velocity: 26.0           # rad/s: 80% of the 5203's 12 V no-load speed (312 rpm = 32.7
                                    # rad/s at the output) so a 19.5 V battery can't overspeed it.
                                    # Enforced by the RoboClaw driver. Divide by external_reduction.
+      max_acceleration: 10.0       # rad/s^2: each position move's accel/decel
     test_velocity: 0.3
     tuning:
-      qpps: null
+      qpps: 4312
       velocity_pid: {p: null, i: null, d: null}
+      position_pid: {p: 63.790, i: 1.665, d: 499.677, max_i: 43, deadzone: 0,
+                     min_pos: -1927, max_pos: 1905}
       max_current_a: null
 
   - joint: end_effector            # the end effector's motor
@@ -163,6 +183,7 @@ axes:
     motor: goBILDA 5203 Yellow Jacket 19.2:1
     address: 128                   # RoboClaw 1, set in Motion Studio
     channel: M2
+    control: position
     encoder_cpr: 28
     builtin_reduction: 19.2
     external_reduction: 1.0        # TODO
@@ -173,13 +194,16 @@ axes:
       max_velocity: 26.0           # rad/s: 80% of the 5203's 12 V no-load speed (312 rpm = 32.7
                                    # rad/s at the output) so a 19.5 V battery can't overspeed it.
                                    # Enforced by the RoboClaw driver. Divide by external_reduction.
+      max_acceleration: 10.0       # rad/s^2: each position move's accel/decel
     test_velocity: 0.3
     tuning:
-      qpps: null
+      qpps: 5062
       velocity_pid: {p: null, i: null, d: null}
+      position_pid: {p: 54.633, i: 1.631, d: 489.387, max_i: 50, deadzone: 0,
+                     min_pos: -787, max_pos: 1072}
       max_current_a: null
 
-  - joint: solenoid                # 24 V solenoid, on while LT + A are held (arm_joy_teleop)
+  - joint: solenoid                # 24 V solenoid, on while LT + Y are held (arm_joy_teleop)
     verified: false
     driver: roboclaw
     output: duty                   # duty command in [-1, 1], no encoder

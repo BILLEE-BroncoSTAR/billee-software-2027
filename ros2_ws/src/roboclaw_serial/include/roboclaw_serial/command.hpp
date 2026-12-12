@@ -237,6 +237,33 @@ using DriveM2WithSignedDuty = Request<Command::NONE, Command::DRIVE_M2_SGN_DUTY_
 using DriveM1WithSignedSpeed = Request<Command::NONE, Command::DRIVE_M1_SGN_SPD, int32_t>;
 using DriveM2WithSignedSpeed = Request<Command::NONE, Command::DRIVE_M2_SGN_SPD, int32_t>;
 
+// BILLEE: position control (RoboClaw user manual, commands 65/66). Moves from the current
+// position to Position (encoder counts) with a trapezoidal profile: Accel and Decel in counts/s²,
+// Speed in counts/s, then holds there with the position PID. Buffer: 1 = run now (stops the
+// current move and clears the queue), 0 = queue after it.
+//   Send: [Address, 65, Accel(4), Speed(4), Decel(4), Position(4), Buffer(1), CRC16(2)]
+using DriveM1SpeedAccelDecelPosition = Request<
+  Command::NONE, Command::DRIVE_M1_SPD_ACCEL_DECEL_POS, uint32_t, uint32_t, uint32_t, int32_t,
+  uint8_t>;
+using DriveM2SpeedAccelDecelPosition = Request<
+  Command::NONE, Command::DRIVE_M2_SPD_ACCEL_DECEL_POS, uint32_t, uint32_t, uint32_t, int32_t,
+  uint8_t>;
+
+// BILLEE: read-only settings checks. The set commands (28/29, 61/62) send their fields in a
+// different order (D first) from the reads, so these types are read-only.
+// Velocity PID (55/56): P, I, D (fixed point x65536), QPPS.
+using ReadVelocityPIDM1 =
+  Request<Command::READ_M1_VEL_PID_CONST, Command::NONE, int32_t, int32_t, int32_t, int32_t>;
+using ReadVelocityPIDM2 =
+  Request<Command::READ_M2_VEL_PID_CONST, Command::NONE, int32_t, int32_t, int32_t, int32_t>;
+// Position PID (63/64): P, I, D (fixed point x1024), MaxI, Deadzone, MinPos, MaxPos.
+using ReadPositionPIDM1 = Request<
+  Command::READ_M1_POS_PID_CONST, Command::NONE, int32_t, int32_t, int32_t, int32_t, int32_t,
+  int32_t, int32_t>;
+using ReadPositionPIDM2 = Request<
+  Command::READ_M2_POS_PID_CONST, Command::NONE, int32_t, int32_t, int32_t, int32_t, int32_t,
+  int32_t, int32_t>;
+
 // Add additional commands here. See BasicMicro user manual for examples
 // https://downloads.basicmicro.com/docs/roboclaw_user_manual.pdf
 

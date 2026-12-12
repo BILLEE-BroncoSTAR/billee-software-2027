@@ -16,6 +16,7 @@
 #define ROBOCLAW_HARDWARE_INTERFACE__ROBOCLAW_UNIT_HPP_
 
 #include <map>
+#include <string>
 #include <roboclaw_serial/command.hpp>
 #include <roboclaw_serial/interface.hpp>
 
@@ -36,8 +37,22 @@ public:
   // Read the encoder counts from the roboclaw and update position state
   void read();
 
-  // Conver the velocity command to tick rate request and write to the roboclaw
-  void write();
+  // Convert the commands to RoboClaw requests and write them. BILLEE: active = false (the
+  // hardware isn't ACTIVE) sends nothing to position-mode channels: they keep holding their last
+  // target. Velocity and duty channels get whatever the caller left in their commands.
+  void write(bool active = true);
+
+  // BILLEE: read each channel's PID settings and disable every channel whose closed-loop
+  // commands can't move the motor (QPPS 0; velocity: P, I and D all 0; position: P 0). Returns
+  // one line per disabled channel (empty: all fine). Motion Studio's auto-tune sets them; they're
+  // in the unit's EEPROM. Throws on a serial error (the caller disables the whole unit).
+  std::string checkSettings();
+
+  // BILLEE: disable (enabled = false) or re-enable every channel of this unit.
+  void setEnabled(bool enabled);
+
+  // BILLEE: on activation, position-mode channels hold where they are (sent on the next write).
+  void holdPositions();
 
   // BILLEE: for log messages, e.g. "RoboClaw 128"
   std::string name() const {return "RoboClaw " + std::to_string(address_);}
@@ -53,6 +68,10 @@ private:
   roboclaw_serial::DriveM2WithSignedSpeed m2_speed_command_;
   roboclaw_serial::DriveM1WithSignedDuty m1_duty_command_;
   roboclaw_serial::DriveM2WithSignedDuty m2_duty_command_;
+  roboclaw_serial::DriveM1SpeedAccelDecelPosition m1_position_command_;
+  roboclaw_serial::DriveM2SpeedAccelDecelPosition m2_position_command_;
+
+  void writeChannel(int index, bool active);
   roboclaw_serial::EncoderCounters encoder_state_;
 };
 }  // namespace roboclaw_hardware_interface

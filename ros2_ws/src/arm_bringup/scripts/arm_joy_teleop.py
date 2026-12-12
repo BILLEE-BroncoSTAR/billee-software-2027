@@ -7,10 +7,11 @@ renaming axes is a YAML edit only. Requires arm.launch.py and a joy_node
 
 Controls (defaults, raw-joystick Xbox layout, same as teleop/config/joystick.yaml):
     hold LT (axis 2)        deadman: nothing moves unless it is held past halfway
-    B (button 1)            select next joint
-    X (button 2)            select previous joint
+    X (button 2)            select the next joint: axis 1 .. axis 5, end effector, then
+                            back to axis 1 (every non-duty axis of arm_axes.yaml, in order)
+    B (button 1)            select the previous joint
     left stick vertical     jog the selected joint (full stick = test_velocity)
-    hold LT + A (button 0)  energise the duty outputs (output: duty, e.g. the solenoid);
+    hold LT + Y (button 3)  energise the duty outputs (output: duty, e.g. the solenoid);
                             released, deadman released or /joy lost = off
 
 The drive teleop uses RT as its deadman, so arm and drive never share a trigger.
@@ -21,12 +22,13 @@ Safety behaviour:
   - Releasing the deadman, losing /joy for joy_timeout seconds or changing the
     selected joint stops the arm.
   - Commands never leave limits.min_position / max_position from arm_axes.yaml.
-  - pxx axes (arm_can_controller, position): a reference position is integrated
-    from the stick and streamed as short trajectories; it is re-synced to the
-    measured position whenever a jog starts and is not allowed to run more than
-    max_lag ahead of the measured position.
-  - roboclaw axes (arm_roboclaw_controller, velocity): the velocity is streamed
-    while jogging and zero is sent on every stop. Note that a
+  - pxx axes (arm_can_controller) and roboclaw axes with control: position
+    (arm_roboclaw_controller as a trajectory controller): a reference position is
+    integrated from the stick and streamed as short trajectories; it is re-synced to
+    the measured position whenever a jog starts and is not allowed to run more than
+    max_lag ahead of the measured position. Stopping holds the reference.
+  - roboclaw axes with control: velocity (arm_roboclaw_controller, velocity): the
+    velocity is streamed while jogging and zero is sent on every stop. Note that a
     JointGroupVelocityController holds its last command, which is why the /joy
     watchdog exists.
 
@@ -67,8 +69,8 @@ class ArmJoyTeleop(Node):
         # The drive teleop's deadman (RT). While it is held the arm ignores the sticks.
         self.drive_deadman_axis = p("drive_deadman_axis", 5).value
         self.drive_lock = False
-        self.next_btn = p("next_button", 1).value
-        self.prev_btn = p("prev_button", 2).value
+        self.next_btn = p("next_button", 2).value  # X (-1 = none)
+        self.prev_btn = p("prev_button", 1).value  # B (-1 = none)
         self.jog_axis = p("jog_axis", 1).value
         self.invert = p("invert_axis", False).value
         self.speed_scale = p("speed_scale", 1.0).value
@@ -84,10 +86,12 @@ class ArmJoyTeleop(Node):
         self.axes = [a for a in all_axes if a.get("output", "motor") != "duty"]
         if not self.axes:
             raise RuntimeError(f"{axes_file}: no axes")
-        # arm.launch.py fills arm_roboclaw_controller's joints in file order (motors only).
-        self.rc_joints = [a["joint"] for a in self.axes if a["driver"] == "roboclaw"]
+        # arm.launch.py fills arm_roboclaw_controller's joints in file order (motors only). Only
+        # velocity-mode RoboClaw joints take the velocity array; position ones take trajectories.
+        self.rc_joints = [a["joint"] for a in self.axes
+                          if a["driver"] == "roboclaw" and not self._positional(a)]
         # Held with the deadman (LT) to energise the duty outputs; released = off.
-        self.solenoid_btn = p("solenoid_button", 0).value  # A
+        self.solenoid_btn = p("solenoid_button", 3).value  # Y
         self.solenoid_on = False
 
         self.selected = 0
@@ -96,14 +100,17 @@ class ArmJoyTeleop(Node):
         self.joy_time = None
         self.prev_buttons = []
         self.active = False      # was jogging on the previous tick
-        self.reference = None    # pxx reference position while jogging
+        self.reference = None    # position reference while jogging (positional axes)
         self.dt = 1.0 / rate
 
         self.create_subscription(Joy, "/joy", self._on_joy, 10)
         ns = p("arm_namespace", "/arm").value.rstrip("/")  # arm.launch.py's namespace
         self.create_subscription(JointState, f"{ns}/joint_states", self._on_state, 10)
-        self.traj_pub = self.create_publisher(
-            JointTrajectory, f"{ns}/arm_can_controller/joint_trajectory", 10)
+        self.traj_pubs = {
+            driver: self.create_publisher(
+                JointTrajectory, f"{ns}/{controller}/joint_trajectory", 10)
+            for driver, controller in (("pxx", "arm_can_controller"),
+                                       ("roboclaw", "arm_roboclaw_controller"))}
         self.vel_pub = self.create_publisher(
             Float64MultiArray, f"{ns}/arm_roboclaw_controller/commands", 10)
         self.duty_pub = self.create_publisher(
@@ -201,10 +208,16 @@ class ArmJoyTeleop(Node):
         return 0.0 if abs(value) < self.deadzone else max(-1.0, min(1.0, value))
 
     # ----------------------------------------------------------------- output
-    def _send_pxx(self, joint, position):
+    @staticmethod
+    def _positional(a):
+        """Jogged by streaming position targets: P17/P20, or a RoboClaw with control: position."""
+        return a["driver"] == "pxx" or a.get("control", "velocity") == "position"
+
+    def _send_position(self, a, position):
         point = JointTrajectoryPoint(positions=[position])
         point.time_from_start = DurationMsg(sec=0, nanosec=int(LOOKAHEAD * 1e9))
-        self.traj_pub.publish(JointTrajectory(joint_names=[joint], points=[point]))
+        self.traj_pubs[a["driver"]].publish(
+            JointTrajectory(joint_names=[a["joint"]], points=[point]))
 
     def _send_rc(self, joint, velocity):
         # One entry per RoboClaw motor the controller actually has: arm.launch.py leaves out the
@@ -221,9 +234,9 @@ class ArmJoyTeleop(Node):
         if not self.active:
             return
         a = self.axes[self.selected]
-        if a["driver"] == "pxx":
+        if self._positional(a):
             if self.reference is not None:
-                self._send_pxx(a["joint"], self.reference)  # hold where we are
+                self._send_position(a, self.reference)  # hold where we are
         else:
             for _ in range(3):  # make sure the zero gets through
                 self._send_rc(None, 0.0)
@@ -274,13 +287,13 @@ class ArmJoyTeleop(Node):
             self.reference = pos
             self.get_logger().info(f"jogging {joint} from {pos:+.3f} rad")
 
-        if a["driver"] == "pxx":
+        if self._positional(a):
             ref = self.reference + velocity * self.dt
             # Don't let the reference run away from a drive that is lagging or stuck.
             ref = max(pos - self.max_lag, min(pos + self.max_lag, ref))
             self.reference = max(lo, min(hi, ref))
             target = max(lo, min(hi, self.reference + velocity * LOOKAHEAD))
-            self._send_pxx(joint, target)
+            self._send_position(a, target)
         else:
             if (velocity > 0 and pos >= hi) or (velocity < 0 and pos <= lo):
                 self.get_logger().warn(f"{joint} at limit ({pos:+.3f} rad)",

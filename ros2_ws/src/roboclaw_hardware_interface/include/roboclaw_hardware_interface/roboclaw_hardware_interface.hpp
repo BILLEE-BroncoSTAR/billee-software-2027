@@ -137,6 +137,9 @@ private:
   int write_errors_ = 0;
 
 public:
+  /// BILLEE: check each unit's PID settings, then hold position-mode channels where they are.
+  CallbackReturn on_activate(const rclcpp_lifecycle::State & previous_state) override;
+
   /// BILLEE: command zero speed to every motor when the hardware is deactivated.
   CallbackReturn on_deactivate(const rclcpp_lifecycle::State & previous_state) override;
 };

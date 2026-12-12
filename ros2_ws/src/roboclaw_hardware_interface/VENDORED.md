@@ -38,6 +38,23 @@ Local changes are marked `BILLEE:` in the source.
   plugin creates a `LimitSwitch` owned by that joint's `MotorJoint`; it is deliberately only an
   input at this layer, with no automatic change to RoboClaw commands.
 
+- **Position control** (2026-12-11). A joint whose `<command_interface>` is `position`
+  (not `velocity`) is driven with the RoboClaw's position PID: each new target goes out as
+  command 65/66 (speed `max_velocity`, accel/decel `max_acceleration`, both rad-based joint
+  parameters, required), "run now", only when the target in counts changes. Its position state
+  is **absolute** (encoder count / counts-per-rad), not relative to activation, so it matches
+  the RoboClaw's targets and MinPos/MaxPos and survives a restart of ROS. Before the first
+  read there is no target, so nothing is sent. Not ACTIVE: nothing is sent to position
+  channels (they keep holding). Deactivate: they hold where they are.
+- **Settings check on activation** (`on_activate`). Each unit is read; a channel is
+  **disabled** (logged as ERROR, never commanded) if its QPPS is 0, it's a position channel
+  with position P 0 or outside its MinPos/MaxPos, or a velocity channel with velocity P, I, D
+  all 0; a unit that doesn't answer has all its channels disabled. Activation still
+  succeeds: Humble's `ros2_control_node` aborts if a component fails to activate at startup,
+  which would take the arm's CAN axes down too. Position targets are clamped into
+  MinPos/MaxPos. (Found on the rover: untuned velocity PIDs acknowledged every speed command
+  and never moved, with no error anywhere.)
+
 ### Jetson GPIO deployment
 
 Configure actual pins only after verifying their wiring and polarity. `limit_switch` uses
@@ -66,6 +83,12 @@ Studio, or packet command 14) so they stop on their own.
   - A 0.1 rad jog moved exactly the expected 76 counts.
   - Dropping every 50th reply only produced warnings.
   - Ctrl-C and a lifecycle deactivate both stopped a running motor.
+- Position control and the settings check, 2026-12-11: the real plugin via `arm.launch.py`
+  (mock CAN half) against a fake RoboClaw pair on a pseudo-terminal that simulates the
+  encoders. Activation sent hold targets equal to the current counts (no jump). A 1 s
+  full-stick jog at 0.3 rad/s moved 0.30 rad. A 0.1 rad `arm_slow_jog.py` moved 8.6 counts
+  (538 counts/turn). A unit reading position P 0, or a channel outside MinPos/MaxPos, was
+  disabled and never sent a command, and the rest of the arm kept running.
 - **Not yet tested on real RoboClaw hardware.**
 
 Still as upstream: velocity command interface and position state only, with position

@@ -164,6 +164,49 @@ TEST_F(TestExecutor, ReadFirmwareVersionSplitReplyTest)
   this->executeTest(kFirmwareVersion, 4);
 }
 
+// ---- BILLEE: position control and settings checks (bytes from the RoboClaw user manual's
+// layouts, CRC16-CCITT computed independently) ----
+
+TEST_F(TestExecutor, WriteDriveM2SpeedAccelDecelPositionTest)
+{
+  // accel 856 counts/s², speed 2226 counts/s, decel 856, position -100 counts, run now
+  this->executeTest(
+    TestData<roboclaw_serial::DriveM2SpeedAccelDecelPosition>{
+    {856u, 2226u, 856u, -100, uint8_t{1}},
+    {"write",
+      {0x80, 0x42,
+        0x00, 0x00, 0x03, 0x58,  // accel
+        0x00, 0x00, 0x08, 0xb2,  // speed
+        0x00, 0x00, 0x03, 0x58,  // decel
+        0xff, 0xff, 0xff, 0x9c,  // position (signed)
+        0x01,                    // buffer: run now
+        0x7f, 0x24},
+      {0xff}}});
+}
+
+TEST_F(TestExecutor, ReadPositionPIDM1Test)
+{
+  // P 2.0 (x1024), I 10, D 0, MaxI 5000, Deadzone 2, MinPos -2000, MaxPos 2000
+  this->executeTest(
+    TestData<roboclaw_serial::ReadPositionPIDM1>{
+    {2048, 10, 0, 5000, 2, -2000, 2000},
+    {"read", {0x80, 0x3f},
+      {0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x13, 0x88, 0x00, 0x00, 0x00, 0x02, 0xff, 0xff, 0xf8, 0x30, 0x00, 0x00, 0x07, 0xd0,
+        0x5d, 0x88}}}, 5);
+}
+
+TEST_F(TestExecutor, ReadVelocityPIDM2Test)
+{
+  // P = I = D = 0 (untuned), QPPS 2800
+  this->executeTest(
+    TestData<roboclaw_serial::ReadVelocityPIDM2>{
+    {0, 0, 0, 2800},
+    {"read", {0x80, 0x38},
+      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x0a, 0xf0, 0x42, 0xd8}}});
+}
+
 TEST(InterfaceErrors, ReadWithNoReplyThrows)
 {
   // The dummy only answers a request matching writeBytes; 0x81 != 0x80, so

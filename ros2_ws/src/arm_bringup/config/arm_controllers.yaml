@@ -16,7 +16,9 @@ controller_manager:
     arm_can_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
-    # RoboClaw (velocity command; the driver only supports velocity).
+    # RoboClaw motors. control: velocity in arm_axes.yaml = this velocity controller; control:
+    # position = arm.launch.py turns it into a JointTrajectoryController (position command,
+    # position state), like arm_can_controller.
     arm_roboclaw_controller:
       type: velocity_controllers/JointGroupVelocityController
 
