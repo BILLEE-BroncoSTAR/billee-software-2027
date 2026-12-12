@@ -206,7 +206,7 @@ For each channel, over USB:
 7. **Device → Write Settings** (EEPROM).
 
 **Zero and MinPos/MaxPos from the dashboard (no Motion Studio):** the mode **Arm · RoboClaw
-setup** (dashboard README) jogs one motor at a time by PWM (LT + left stick, at most 10 %), sets
+setup** (dashboard README) jogs one motor at a time by PWM (LT + left stick; a jog-limit slider, up to 30 % on axes 4 and 5, 10 % on the gripper), sets
 its count to 0 at home (**Zero here**), takes min / max from where it is, and saves them to that
 unit's EEPROM. It keeps the PID gains and puts both encoder counts back after the unit's reset.
 Counts are 0 at every power-up, so **power the arm on at its home pose** (or re-zero each
