@@ -6,7 +6,8 @@
 
 Publishes
   video_topic  foxglove_msgs/CompressedVideo, H.264 (Annex B), one frame per message:
-               Foxglove's Image panel. About `bitrate` bits/s whatever the scene.
+               Foxglove's Image panel. Only the bits the scene needs at QP >= min_qp, at most
+               `bitrate` bits/s.
   jpeg_topic   sensor_msgs/CompressedImage, JPEG at jpeg_width x jpeg_height, jpeg_fps: RViz's
                Image display (a topic ending in /compressed selects that transport) and Foxglove.
                DDS sends it only while something subscribes.
@@ -47,6 +48,9 @@ except ImportError:  # warned about in __init__
     CompressedVideo = None
 
 GST_PLUGIN_DIR = "/usr/lib/aarch64-linux-gnu/gstreamer-1.0"
+# How long gst-launch-1.0 gets to close the camera before it's killed. csi_cameras.launch.py
+# gives the node longer than this before ros2 launch escalates to SIGTERM / SIGKILL.
+STOP_TIMEOUT_S = 10.0
 ARGUS_SOCKET = "/tmp/argus_socket"
 # nvarguscamerasrc, nvvidconv, nvv4l2h26xenc, nvjpegenc
 NVIDIA_PLUGINS = ("nvarguscamerasrc", "nvvidconv", "nvvideo4linux2", "nvjpeg")
@@ -130,7 +134,9 @@ class CSICompressedVideoPublisher(Node):
         self.height = int(p("height", 720).value)
         self.fps = int(p("fps", 30).value)
         self.encoding = str(p("encoding", "h264").value).lower()
-        self.bitrate = int(p("bitrate", 3_000_000).value)
+        self.bitrate = int(p("bitrate", 3_000_000).value)  # the cap, not a target (see _pipeline)
+        self.min_qp = int(p("min_qp", 22).value)
+        self.preset_level = int(p("preset_level", 4).value)
         self.gop = int(p("gop", 30).value)
         self.flip_method = int(p("flip_method", 0).value)
         self.jpeg_width = int(p("jpeg_width", 640).value)
@@ -139,6 +145,10 @@ class CSICompressedVideoPublisher(Node):
         self.jpeg_quality = int(p("jpeg_quality", 70).value)
         self.placeholder_fps = max(1, int(p("placeholder_fps", 2).value))
         self.recheck_s = float(p("recheck_s", 10.0).value)
+        # A pipeline that stops delivering frames is restarted: when nvargus-daemon crashes or
+        # is restarted, gst-launch-1.0 often doesn't exit, it just goes quiet forever.
+        self.stall_s = float(p("stall_s", 5.0).value)
+        self.start_timeout_s = float(p("start_timeout_s", 20.0).value)
         self.gst_launch = str(p("gst_launch", "/usr/bin/gst-launch-1.0").value)
 
         if self.encoding not in AUD:
@@ -147,6 +157,10 @@ class CSICompressedVideoPublisher(Node):
             raise ValueError(f"source must be argus or test, not {self.source!r}")
         if not 0 <= self.flip_method <= 7:
             raise ValueError(f"flip_method must be 0-7 (nvvidconv), not {self.flip_method}")
+        if not 0 <= self.min_qp <= 51:
+            raise ValueError(f"min_qp must be 0-51, not {self.min_qp}")
+        if not 1 <= self.preset_level <= 4:
+            raise ValueError(f"preset_level must be 1-4, not {self.preset_level}")
         self.label = f"cam{self.sensor_id} {self.cam_name}"
 
         # Best effort, newest frames only: a slow link drops frames instead of building latency.
@@ -170,6 +184,7 @@ class CSICompressedVideoPublisher(Node):
         self._proc: Optional[subprocess.Popen] = None
         self._proc_lock = threading.Lock()
         self._frames = 0
+        self._last_frame = 0.0
         self._supervisor = threading.Thread(target=self._supervise, daemon=True)
         self._supervisor.start()
 
@@ -231,15 +246,33 @@ class CSICompressedVideoPublisher(Node):
         else:
             src = ["nvarguscamerasrc", f"sensor-id={self.sensor_id}", "!",
                    f"video/x-raw(memory:NVMM),width={self.width},height={self.height},"
-                   f"framerate={self.fps}/1"]
-            if self.flip_method:
-                # In the Jetson's video hardware (VIC), before encoding: every viewer gets it.
-                src += ["!", "nvvidconv", f"flip-method={self.flip_method}", "!", nvmm_out]
-        enc = "nvv4l2h264enc" if self.encoding == "h264" else "nvv4l2h265enc"
+                   f"framerate={self.fps}/1",
+                   # Always through nvvidconv, even with flip_method 0: it copies each frame out
+                   # of Argus's small buffer pool. Teeing Argus's own buffers to two consumers
+                   # (H.264 + JPEG) stalls the capture session ("waitForIdle() timed out",
+                   # "buffers still pending") and hangs every camera on the daemon. The flip
+                   # runs here, in the Jetson's video hardware (VIC): every viewer gets it.
+                   "!", "nvvidconv", f"flip-method={self.flip_method}", "!",
+                   f"{nvmm_out},format=NV12"]
+        # Quality-capped VBR: the encoder never quantizes finer than min_qp (22 is close to
+        # visually lossless), so a calm scene uses only the bits it needs, and never sends more
+        # than `bitrate`, so a busy scene can't flood the link. Plain CBR pads every scene to
+        # `bitrate`; plain VBR on NVENC doesn't undershoot. High profile (CABAC, 8x8 transform),
+        # the Slow preset and 2 reference frames are ~35% smaller at the same QP than the
+        # encoder's defaults (Baseline, UltraFast, 1). Measured on the rover's IMX477s,
+        # 1280x720@30 indoors: 2954 -> 1564 kbit/s. min_qp:=0 removes the floor (always ~bitrate).
+        qp = f"{self.min_qp},51"
+        if self.encoding == "h264":
+            enc = ["nvv4l2h264enc", "profile=4"]  # High
+        else:
+            enc = ["nvv4l2h265enc"]  # Main is its default
+        enc += [f"bitrate={self.bitrate}", f"peak-bitrate={self.bitrate}", "control-rate=0",
+                f"preset-level={self.preset_level}", "num-Ref-Frames=2",
+                f"qp-range={qp}:{qp}:{qp}"]
         argv = src + [
             "!", "tee", "name=t",
             "t.", "!", "queue", "max-size-buffers=2", "leaky=downstream",
-            "!", enc, f"bitrate={self.bitrate}", "control-rate=1", f"iframeinterval={gop}",
+            "!", *enc, f"iframeinterval={gop}",
             f"idrinterval={gop}", "insert-sps-pps=true", "insert-aud=true", "num-B-Frames=0",
             "!", f"video/x-{self.encoding},stream-format=byte-stream",
             "!", "fdsink", "fd=1", "sync=false",
@@ -310,14 +343,20 @@ class CSICompressedVideoPublisher(Node):
         env = {k: v for k, v in os.environ.items()
                if k in ("HOME", "USER", "LANG", "LC_ALL", "XDG_RUNTIME_DIR")}
         env["PATH"] = "/usr/bin:/bin"
-        # setpriv --pdeathsig: gst-launch-1.0 dies with this node, even after a kill -9.
-        prefix = (["/usr/bin/setpriv", "--pdeathsig", "TERM", "--"]
+        # setpriv --pdeathsig INT: gst-launch-1.0 stops with this node even after a kill -9,
+        # and SIGINT (with -e) still closes the camera cleanly. SIGTERM would kill it outright
+        # and leave its capture session allocated in nvargus-daemon ("Device is in use").
+        prefix = (["/usr/bin/setpriv", "--pdeathsig", "INT", "--"]
                   if os.path.exists("/usr/bin/setpriv") else [])
         stderr_tail: collections.deque = collections.deque(maxlen=20)
         try:
             proc = subprocess.Popen(prefix + [self.gst_launch, "-q", "-e"] + argv,
                                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE, env=env,
+                                    # Its own process group: a Ctrl-C in the launch terminal
+                                    # signals the whole group, and gst-launch-1.0 dies on a
+                                    # second SIGINT. Only _terminate() may send it one.
+                                    start_new_session=True,
                                     pass_fds=(jpeg_w,) if jpeg_w is not None else ())
         except OSError as exc:
             if jpeg_r is not None:
@@ -340,16 +379,23 @@ class CSICompressedVideoPublisher(Node):
             self.get_logger().info(
                 f"{self.label}: {self.source} sensor-id={self.sensor_id}"
                 + (f" flip-method={self.flip_method}" if self.flip_method else "")
-                + f" -> {self.encoding} {out_w}x{out_h}@{self.fps} {self.bitrate // 1000} kbit/s "
-                f"on {self.video_topic}"
+                + f" -> {self.encoding} {out_w}x{out_h}@{self.fps} QP>={self.min_qp}, "
+                f"<={self.bitrate // 1000} kbit/s on {self.video_topic}"
                 + (f", JPEG {jpeg_w}x{jpeg_h}@{self.jpeg_fps} on {self.jpeg_topic}"
                    if self.jpeg_pub else ""))
-        next_check = time.monotonic() + 1.0
+        started = time.monotonic()
+        next_check = started + 1.0
+        stalled = ""
         while proc.poll() is None and not self._stop.is_set():
-            if stop_when is not None and time.monotonic() >= next_check:
-                if stop_when():
+            now = time.monotonic()
+            if now >= next_check:
+                next_check = now + 1.0
+                if stop_when is not None and stop_when():
                     break
-                next_check = time.monotonic() + 1.0
+                if not placeholder:
+                    stalled = self._stalled(now, started)
+                    if stalled:
+                        break
             time.sleep(0.2)
         self._terminate(proc)
         for t in readers:
@@ -361,18 +407,32 @@ class CSICompressedVideoPublisher(Node):
                 pass
         with self._proc_lock:
             self._proc = None
+        if stalled:
+            return stalled
         errors = [line.strip() for line in stderr_tail if line.strip()]
         return errors[-1] if errors else ""
+
+    def _stalled(self, now: float, started: float) -> str:
+        """Why a running camera pipeline counts as stuck, or "" while it's delivering."""
+        if self._frames == 0:
+            if now - started > self.start_timeout_s:
+                return f"no frame within {self.start_timeout_s:.0f} s of starting"
+        elif now - self._last_frame > self.stall_s:
+            return (f"no frame for {now - self._last_frame:.0f} s "
+                    "(nvargus-daemon restarted or the CSI link dropped)")
+        return ""
 
     @staticmethod
     def _terminate(proc: subprocess.Popen) -> None:
         if proc.poll() is not None:
             return
-        # SIGINT with -e: gst-launch-1.0 sends EOS and closes the camera cleanly. Killing it
-        # outright can leave the Argus daemon needing a restart.
+        # One SIGINT with -e: gst-launch-1.0 sends EOS and closes the camera cleanly. A second
+        # SIGINT, or killing it, mid-close leaves its session allocated in nvargus-daemon and
+        # every later launch gets "Device is in use" until the daemon restarts. Argus can take
+        # several seconds to close a session (longer with a flaky CSI link), so wait.
         proc.send_signal(signal.SIGINT)
         try:
-            proc.wait(timeout=3.0)
+            proc.wait(timeout=STOP_TIMEOUT_S)
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
@@ -394,6 +454,7 @@ class CSICompressedVideoPublisher(Node):
             buf += chunk
             for unit in split_access_units(buf, aud):
                 self._frames += 1
+                self._last_frame = time.monotonic()
                 if self.video_pub is None:
                     continue
                 msg = CompressedVideo()

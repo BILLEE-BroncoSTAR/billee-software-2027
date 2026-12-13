@@ -92,7 +92,7 @@ def generate_launch_description():
                 # cancel_goal service (/navigate_to_pose/_action/*), used by
                 # foxglove/navigation.json. Nothing is sent until a client subscribes.
                 "include_hidden": True,
-                "send_buffer_limit": 10000000,
+                "send_buffer_limit": 2000000,  # bytes queued per client before dropping: 10 MB held ~1 s of lag on a slow link
             }
         ],
         output="screen",

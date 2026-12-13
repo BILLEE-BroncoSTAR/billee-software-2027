@@ -10,9 +10,8 @@ Pick the configuration for your machine (VS Code: **Dev Containers: Reopen in Co
 
 | Machine | Container | Pixi env |
 |---|---|---|
-| x86 Linux with an NVIDIA GPU (dev box, ground station) | `desktop-roshumble_dev-x862` (`.devcontainer/devcontainer.json`) | `default` |
+| x86 Linux with an NVIDIA GPU (dev box, ground station) | `desktop-roshumble_dev-x86` (`.devcontainer/devcontainer.json`) | `default` |
 | Jetson Orin, JetPack 6.2 / L4T r36.4 (the rover) | `rover-roshumble_l4t-aarch64` (`.devcontainer/l4t/`) | `l4t` |
-| Apple-Silicon Mac (headless sim and viewer, no GPU) | `desktop-roshumble-mac-cpu` (`.devcontainer/mac/`) | `mac-cpu` |
 
 Host requirements:
 
@@ -34,7 +33,6 @@ Host requirements:
 
   Without this, the image builds but the container fails to start with
   `failed to discover GPU vendor from CDI: no known GPU vendor found`.
-- **Mac:** Docker Desktop.
 - **Jetson:** Docker with the `nvidia` runtime. Do this once, and again after every reflash:
 
   ```sh
@@ -61,7 +59,7 @@ commands:
 
 ```bash
 cd ros2_ws
-pixi shell -e default        # x86 ground station / dev box. Jetson: -e l4t. Mac: -e mac-cpu
+pixi shell -e default        # x86 ground station / dev box. Jetson: -e l4t
 pixi run build               # inside the shell: builds with the active env
 ```
 
@@ -74,6 +72,23 @@ On an 8 GB Jetson, a full build can run out of RAM. Use
 
 ## 3. Run
 
+### With the dashboard (ground station)
+
+The BILLEE dashboard ([`BILLEE-dashboard-tool/`](BILLEE-dashboard-tool), a submodule) runs everything below from one web
+page on the ground station: pick a mode (Teleop · Drive / Arm / Science, sim, bench test), press
+**Run**. It starts both dev containers, brings CAN up, clears ODESC faults, launches the rover and
+the ground station, and opens the F´ GDS and Foxglove. Its output panel shows both machines'
+terminals. On the ground station **host**, from this repo's root:
+
+```bash
+make setup-dash   # once: asks for the Jetson's IP, SSH key to the rover, checks
+make start        # the dashboard (http://localhost:7780) and the RCM GDS
+```
+
+Details: [BILLEE-dashboard-tool/README.md](BILLEE-dashboard-tool/README.md).
+
+### By hand
+
 The rover's real drivetrain on the **Jetson**, driven from the **ground station**. First-time
 setup of both machines (clone, container, build, OpenPose models) is in
 [docs/running.md → First-time setup](docs/running.md#first-time-setup).
@@ -81,14 +96,17 @@ setup of both machines (clone, container, build, OpenPose models) is in
 | Where | Command |
 |---|---|
 | Jetson host (not the container), once per boot | `cd ~/billee-software-2027 && tooling/can-up` |
-| Jetson container | `ros2 launch chassis_bringup rover.launch.py mode:=real camera:=<none\|cloud\|openpose\|both>` |
-| Ground-station container | `ros2 launch chassis_bringup ground_station.launch.py use_sim_time:=false view:=<drivetrain\|cloud\|openpose\|both>` |
+| Jetson container | `ros2 launch chassis_bringup rover.launch.py mode:=real camera:=<none\|video\|cloud\|openpose\|both>` |
+| Ground-station container | `ros2 launch chassis_bringup ground_station.launch.py use_sim_time:=false view:=<drivetrain\|video\|cloud\|openpose\|both>` |
 
-- `camera:=cloud` adds the ZED point cloud, `camera:=openpose` OpenPose, `camera:=both` both. Use
-  the ground station's `view:=` with the same name (`camera:=none` ↔ `view:=drivetrain`).
+- The ZED 2i: `camera:=video` is its video alone, `cloud` video + point cloud, `openpose` video +
+  OpenPose (the video then shows the skeletons), `both` video + point cloud + OpenPose. Use the
+  ground station's `view:=` with the same name (`camera:=none` ↔ `view:=drivetrain`).
 - No motors connected: use the virtual bus instead ([docs/running.md → CAN testing without motors](docs/running.md#can-testing-without-motors)).
 - On the ground-station **host**, open Foxglove Studio, connect to `ws://localhost:8765`, and
-  import the layout for the camera mode ([docs/running.md → Foxglove](docs/running.md#foxglove)).
+  import the two layouts in `ros2_ws/src/chassis_bringup/foxglove/`: `rover.json` (every mode
+  but Teleop · Arm) and `rover_arm.json` (Teleop · Arm: + the RealSense and the arm)
+  ([docs/running.md → Foxglove](docs/running.md#foxglove)).
 - To drive, hold **LB / L1** on the gamepad and move the two sticks up and down.
 
 Every combination written out (sim or real, with or without ODESCs, each camera mode), the
@@ -110,29 +128,38 @@ Everything the rover runs is documented in [`docs/`](docs):
 | [navigation.md](docs/navigation.md) | `navigation`: the EKFs and the Nav2 controller/planner servers |
 | [people-pose.md](docs/people-pose.md) | `zed_openpose`, `people`, `people_msgs`: ZED 2i point cloud, VIO, OpenPose and gestures (Jetson) |
 | [cameras.md](docs/cameras.md) | `camera_stream`: the five CSI cameras; vendored `foxglove_msgs` |
+| [arm-camera.md](docs/arm-camera.md) | `arm_vision`, `arm_vision_msgs`: the arm's RealSense D435i (driver, SDK, udev), the RGB-D CV pipeline, ArUco detection, keyboard localization; `arm_description`: the arm URDF with the camera on the rover (Jetson) |
 | [synthetic-vio.md](docs/synthetic-vio.md) | `zed2i`: synthetic VIO for the sim's EKF |
 | [gazebo.md](docs/gazebo.md) | Gazebo rendering, GPU, and model notes |
 | [containers.md](docs/containers.md) | Dev containers, Docker images, pixi environments, ZED calibration (`configs/zed/`) |
-| [tooling.md](docs/tooling.md) | `tooling/`: `can-up`, `can2.service`, `can-clear-faults`, `sim-up`, `desktop-ros2` / `rover-ros2` |
+| [tooling.md](docs/tooling.md) | `tooling/`: `can-up`, `can2.service`, `argus-watchdog` (restarts a wedged camera daemon), `can-clear-faults`, `sim-up`, `desktop-ros2` / `rover-ros2` |
 | [cheatsheet.md](docs/cheatsheet.md) | pixi and ROS 2 CLI commands |
+| [gnss-plan.md](docs/gnss-plan.md) | Plan (not built yet): ZED-F9P RTK base on the ground station + rover on the Jetson over USB, toward GNSS localization |
+| [URC_Rules_2027.pdf](docs/URC_Rules_2027.pdf) | The University Rover Challenge 2027 rules |
+| [BILLEE-dashboard-tool/README.md](BILLEE-dashboard-tool/README.md) | The BILLEE dashboard: modes, CAN panel, output, setup (`make setup-dash`, `make start`) |
 
 ## Repository layout
 
 ```
-.devcontainer/     dev container configs (x86 default, l4t/, mac/)          docs/containers.md
+.devcontainer/     dev container configs (x86 default, l4t/)               docs/containers.md
 docker/            Dockerfiles and container setup scripts                  docs/containers.md
 configs/odesc/     ODESC board configs (odrivetool backups)                 docs/odesc.md
 configs/zed/       ZED factory calibration                                  docs/containers.md
-tooling/           CAN bring-up and fault clearing, sim-up, image runners   docs/tooling.md
+Makefile           make setup-dash / make start: the dashboard              BILLEE-dashboard-tool/README.md
+BILLEE-dashboard-tool/ BILLEE dashboard (submodule)                       BILLEE-dashboard-tool/README.md
+tooling/           CAN bring-up and fault clearing, Argus watchdog, sim-up, image runners   docs/tooling.md
 ros2_ws/pixi.toml  dependencies, environments, `build` task, ROS_DOMAIN_ID
 ros2_ws/src/
   chassis_bringup/   launch files: sim, real, rover, ground station, viewers   docs/launch.md
   robot_description/ URDF/xacro, meshes, controllers.yaml                      docs/robot-model.md
+  arm_description/   arm URDF (placeholder) + RealSense mount, arm TF          docs/arm-camera.md
   odesc/             ros2_control plugin for the ODESC motor controllers       docs/odesc.md
   teleop/            gamepad → cmd_vel                                         docs/teleop.md
   navigation/        EKF pose estimate + Nav2 controller/planner servers       docs/navigation.md
   camera_stream/     CSI cameras → H.264 + JPEG                                docs/cameras.md
+  status_light/      blink(1) mode light (idle / teleop / autonomous / arrived) status_light/README.md
   perception/        zed_openpose, people, people_msgs                         docs/people-pose.md
+                     arm_vision, arm_vision_msgs (RealSense, ArUco, keyboard)  docs/arm-camera.md
                      zed2i (synthetic VIO)                                     docs/synthetic-vio.md
   third_party/       foxglove_msgs, vendored (VENDORED.md)                     docs/cameras.md
 ```

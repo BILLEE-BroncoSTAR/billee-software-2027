@@ -4,14 +4,14 @@
     ros2 launch camera_stream csi_cameras.launch.py cameras:=3      # cam0..cam2
     ros2 launch camera_stream csi_cameras.launch.py source:=test    # test pattern, no cameras
 
-rover.launch.py includes this (csi_cameras:=5 by default). Camera N is Argus sensor-id N and
-publishes
+rover.launch.py always includes this, with every camera in the config. Camera N is Argus
+sensor-id N and publishes
     /camN/video                     foxglove_msgs/CompressedVideo, H.264 (Foxglove Image panel)
     /camN/image_raw/compressed      sensor_msgs/CompressedImage, JPEG (RViz Image display)
 
 The camera list (name and flip for each camera) lives in config/cameras.yaml in this package.
 Index = Argus sensor-id = /camN: the first entry is cam0, the second cam1, and so on. Names
-match the Foxglove dashboard panels (chassis_bringup/foxglove/rover_dashboard.json) and the
+match the Foxglove layouts' panels (chassis_bringup/foxglove/rover.json, rover_arm.json) and the
 RViz displays. Change the file and relaunch; nothing to rebuild with a --symlink-install build.
 
 Argus numbers the cameras it found at boot 0, 1, 2... in device-tree port order, so a camera
@@ -60,13 +60,22 @@ declare_args = [
         "encoders (no cameras needed)."),
     DeclareLaunchArgument("width", default_value="1280", description="H.264 width."),
     DeclareLaunchArgument("height", default_value="720", description="H.264 height."),
-    DeclareLaunchArgument("fps", default_value="30", description="Camera and H.264 frame rate."),
+    # Defaults are for the long-range radio link: as few bits as a usable teleop view needs.
+    # On a LAN, e.g. fps:=30 bitrate:=3000000 min_qp:=22 for the old near-lossless streams.
+    DeclareLaunchArgument("fps", default_value="15", description="Camera and H.264 frame rate."),
     DeclareLaunchArgument(
-        "bitrate", default_value="3000000",
-        description="H.264 bits/s per camera (Foxglove). 5 x 3 Mbit/s fits on Wi-Fi."),
+        "bitrate", default_value="1000000",
+        description="H.264 cap per camera, bits/s (Foxglove). A calm scene uses far less "
+        "(min_qp); a busy one never more. 5 x 1 Mbit/s for the radio link."),
     DeclareLaunchArgument(
-        "jpeg_fps", default_value="10",
-        description="JPEG frame rate per camera (RViz); 0 = no JPEG topics."),
+        "min_qp", default_value="28",
+        description="H.264 quality floor (0-51, lower = finer): the encoder spends no bits "
+        "beyond this quality. 28 is clean for teleop at about half the bits of 22 (close to "
+        "visually lossless); 0 = no floor (always ~bitrate)."),
+    DeclareLaunchArgument(
+        "jpeg_fps", default_value="5",
+        description="JPEG frame rate per camera (RViz; JPEG costs ~5x the bits of H.264, so use "
+        "Foxglove over the radio); 0 = no JPEG topics."),
     DeclareLaunchArgument("jpeg_width", default_value="640", description="JPEG width."),
     DeclareLaunchArgument("jpeg_height", default_value="360", description="JPEG height."),
     DeclareLaunchArgument(
@@ -80,7 +89,8 @@ def _cameras(context):
     if not 0 <= count <= len(CAMERAS):
         raise RuntimeError(f"csi_cameras.launch.py: cameras:={count}, expected 0-{len(CAMERAS)}")
     shared = {key: LaunchConfiguration(key) for key in (
-        "source", "width", "height", "fps", "bitrate", "jpeg_fps", "jpeg_width", "jpeg_height")}
+        "source", "width", "height", "fps", "bitrate", "min_qp", "jpeg_fps", "jpeg_width",
+        "jpeg_height")}
     return [
         Node(
             package="camera_stream",
@@ -90,6 +100,10 @@ def _cameras(context):
             # A crash (a bug, not a missing camera: that's handled inside) restarts the node.
             respawn=True,
             respawn_delay=5.0,
+            # Ctrl-C: give the node time to close its camera (STOP_TIMEOUT_S = 10 s in the
+            # node) before launch escalates; the default 5 s cuts Argus off mid-close.
+            sigterm_timeout="15",
+            sigkill_timeout="5",
             parameters=[{
                 **shared,
                 "name": name,

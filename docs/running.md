@@ -7,6 +7,9 @@ There are two machines:
 | **Jetson** (the rover) | `.devcontainer/l4t/` | `l4t` | CAN bus, ZED 2i. No monitor. |
 | **Ground station** (x86 laptop) | `.devcontainer/devcontainer.json` | `default` | Gamepad, screen, Foxglove Studio |
 
+The [BILLEE dashboard](../BILLEE-dashboard-tool/README.md) (`make setup-dash`, then `make start` on the ground
+station host) runs these setups from a web page, with these commands as each mode's defaults.
+
 Every command below runs **inside the dev container, in `ros2_ws`, inside `pixi shell -e <env>`**,
 on the machine named above it. The only exceptions are marked **host** (outside the container).
 
@@ -35,8 +38,9 @@ on the machine named above it. The only exceptions are marked **host** (outside 
 
    Every process in the container, VS Code's terminals included, gets the GPU device groups
    (`--group-add` in `.devcontainer/l4t/devcontainer.json`). Every container start then runs
-   `postStartCommand` (about 1 min the first time): the ZED udev rule on the host
-   (`docker/zed_udev.sh`), the ZED's calibration from `configs/zed/`, and `pixi install`.
+   `postStartCommand` (about 1 min the first time): the ZED and RealSense udev rules on the host
+   (`docker/zed_udev.sh`, `docker/realsense_udev.sh`), the ZED's calibration from `configs/zed/`,
+   and `pixi install`.
 4. **Jetson container:**
    ```bash
    cd ros2_ws
@@ -48,20 +52,31 @@ on the machine named above it. The only exceptions are marked **host** (outside 
    checksum-verified). They aren't in git (`ros2_ws/models/` is ignored), so every new clone needs
    this, even on a Jetson where another clone already has them. Without them, `camera:=openpose`
    and `camera:=both` stop about 5 s after launch with `Prototxt file not found`, and the point
-   cloud goes down with them. `camera:=cloud` doesn't need the models.
+   cloud goes down with them. `camera:=video` and `camera:=cloud` don't need the models.
    ```bash
    src/perception/zed_openpose/scripts/get_openpose_models.sh   # in ros2_ws, inside pixi shell -e l4t
    ls models/openpose/pose/body_25/   # pose_deploy.prototxt  pose_iter_584000.caffemodel
    ```
 6. Plug the ZED 2i into a **USB 3** port. On the **host**, `lsusb | grep 2b03` must list
    `STEREOLABS ZED 2i`.
+7. **Host, once per JetPack flash: the Argus watchdog.** It restarts `nvargus-daemon` when a flaky
+   CSI camera wedges it, so the feeds come back without anyone running `sudo systemctl restart
+   nvargus-daemon` ([tooling.md](tooling.md#argus-watchdog)):
+   ```bash
+   cd ~/billee-software-2027
+   sudo install -m 755 tooling/argus-watchdog /usr/local/bin/argus-watchdog
+   sudo cp tooling/argus-watchdog.service /etc/systemd/system/
+   sudo systemctl daemon-reload && sudo systemctl enable --now argus-watchdog.service
+   ```
+   Run the `install` line again whenever `tooling/argus-watchdog` changes, then
+   `sudo systemctl restart argus-watchdog`.
 
 ### Ground station
 
 1. **Host:** the x86 requirements in [README §1](../README.md#1-open-the-dev-container), and
    [Foxglove Studio](https://foxglove.dev/download) (the desktop app; it is not in the container).
 2. **Host:** clone the repo as above, open it in VS Code, then **Dev Containers: Reopen in
-   Container** → `desktop-roshumble_dev-x862`.
+   Container** → `desktop-roshumble_dev-x86`.
 3. **Ground-station container:**
    ```bash
    cd ros2_ws
@@ -116,9 +131,10 @@ skeletons are drawn on the simulated rover.
 | Runs | Command |
 |---|---|
 | sim | `xvfb-run -a vglrun -d egl ros2 launch chassis_bringup rover.launch.py` |
-| sim + ZED point cloud | `xvfb-run -a vglrun -d egl ros2 launch chassis_bringup rover.launch.py camera:=cloud` |
-| sim + OpenPose | `xvfb-run -a vglrun -d egl ros2 launch chassis_bringup rover.launch.py camera:=openpose` |
-| sim + ZED point cloud + OpenPose | `xvfb-run -a vglrun -d egl ros2 launch chassis_bringup rover.launch.py camera:=both` |
+| sim + ZED video | `xvfb-run -a vglrun -d egl ros2 launch chassis_bringup rover.launch.py camera:=video` |
+| sim + ZED video + point cloud | `xvfb-run -a vglrun -d egl ros2 launch chassis_bringup rover.launch.py camera:=cloud` |
+| sim + ZED video + OpenPose | `xvfb-run -a vglrun -d egl ros2 launch chassis_bringup rover.launch.py camera:=openpose` |
+| sim + ZED video + point cloud + OpenPose | `xvfb-run -a vglrun -d egl ros2 launch chassis_bringup rover.launch.py camera:=both` |
 
 `xvfb-run` gives Gazebo the X display it needs without a monitor; `vglrun` renders on the GPU. The
 drivetrain is ready when the log shows `diff_drive_controller` active (about 30 s). The sim runs
@@ -129,6 +145,7 @@ at about 0.33× real time.
 | Jetson `camera:=` | Command |
 |---|---|
 | none (default) | `ros2 launch chassis_bringup ground_station.launch.py` |
+| `video` | `ros2 launch chassis_bringup ground_station.launch.py view:=video` |
 | `cloud` | `ros2 launch chassis_bringup ground_station.launch.py view:=cloud` |
 | `openpose` | `ros2 launch chassis_bringup ground_station.launch.py view:=openpose` |
 | `both` | `ros2 launch chassis_bringup ground_station.launch.py view:=both` |
@@ -148,10 +165,15 @@ tooling/can-up status
 tooling/can-clear-faults  # clear latched ODESC errors (e.g. after power-up); --status only reports
 ```
 
-The USB-CAN adapter's number can change when it is replugged or the Jetson reboots (it has been
-`can3`). `ip -br link | grep can` on the host lists the interfaces. If the drivetrain isn't on
-`can2`, pass its interface to both: `tooling/can-up can3` and `rover.launch.py mode:=real
-can_interface:=can3`. A launch on a missing or down interface stops and lists the ones that exist.
+The drivetrain and arm each have a USB-CAN dongle. The kernel numbers them in the order it finds
+them, so they're pinned: the l4t dev container installs a host udev rule at every start
+(`docker/can_udev.sh`; by hand: `sudo tooling/can-pin install`). The rule names them by
+USB serial on every plug-in and boot: the drivetrain is always `can2`, the arm always `can3`.
+`tooling/can-pin status` shows which dongle is which. `tooling/can-up can3` brings the arm bus up
+at 1 Mbit/s. Without the rule, the drivetrain can show up as `can3`; pass its interface to both
+`tooling/can-up` and `rover.launch.py mode:=real can_interface:=…`. On a missing or down interface, `real.launch.py` stops and lists the ones that
+exist; `rover.launch.py` logs the same error and skips only the drivetrain, so the CSI cameras keep
+running.
 
 To bring it up on every boot instead:
 `sudo cp tooling/can2.service /etc/systemd/system/ && sudo systemctl enable --now can2.service`.
@@ -161,9 +183,10 @@ To bring it up on every boot instead:
 | Drivetrain | Camera | Command |
 |---|---|---|
 | ODESCs on `can2` | none | `ros2 launch chassis_bringup rover.launch.py mode:=real` |
-| ODESCs on `can2` | point cloud | `ros2 launch chassis_bringup rover.launch.py mode:=real camera:=cloud` |
-| ODESCs on `can2` | OpenPose | `ros2 launch chassis_bringup rover.launch.py mode:=real camera:=openpose` |
-| ODESCs on `can2` | point cloud + OpenPose | `ros2 launch chassis_bringup rover.launch.py mode:=real camera:=both` |
+| ODESCs on `can2` | video | `ros2 launch chassis_bringup rover.launch.py mode:=real camera:=video` |
+| ODESCs on `can2` | video + point cloud | `ros2 launch chassis_bringup rover.launch.py mode:=real camera:=cloud` |
+| ODESCs on `can2` | video + OpenPose | `ros2 launch chassis_bringup rover.launch.py mode:=real camera:=openpose` |
+| ODESCs on `can2` | video + point cloud + OpenPose | `ros2 launch chassis_bringup rover.launch.py mode:=real camera:=both` |
 | ODESCs on `can2` | VIO + EKF | `ros2 launch chassis_bringup rover.launch.py mode:=real vio:=true` (combines with any `camera:=`) |
 
 Check the drivetrain in a second Jetson terminal: `ros2 control list_controllers` shows both
@@ -195,6 +218,7 @@ the ODESCs):
 | Jetson `camera:=` | Command |
 |---|---|
 | none (default) | `ros2 launch chassis_bringup ground_station.launch.py use_sim_time:=false` |
+| `video` | `ros2 launch chassis_bringup ground_station.launch.py use_sim_time:=false view:=video` |
 | `cloud` | `ros2 launch chassis_bringup ground_station.launch.py use_sim_time:=false view:=cloud` |
 | `openpose` | `ros2 launch chassis_bringup ground_station.launch.py use_sim_time:=false view:=openpose` |
 | `both` | `ros2 launch chassis_bringup ground_station.launch.py use_sim_time:=false view:=both` |
@@ -238,16 +262,16 @@ test the VIO alone: 1 m forward reads x ≈ 1, and a spin in place leaves x and 
 
 How the camera node works and its settings: [cameras.md](cameras.md).
 
-Five Arducam IMX477 CSI cameras start with every `rover.launch.py`, in both modes
-(`csi_cameras:=0` turns them off). Each publishes two streams:
+Five Arducam IMX477 CSI cameras start with every `rover.launch.py`, in both modes, whatever the
+arguments (there's no argument to turn them off). Each publishes two streams:
 
-| Camera | Where | Foxglove: H.264, 1280×720 @ 30, 3 Mbit/s | RViz: JPEG, 640×360 @ 10 Hz |
+| Camera | Where | Foxglove: H.264, 1280×720 @ 30, ≤ 3 Mbit/s | RViz: JPEG, 640×360 @ 10 Hz |
 |---|---|---|---|
-| cam0 | front (the ZED 2i also looks forward) | `/cam0/video` | `/cam0/image_raw/compressed` |
-| cam1 | rear left | `/cam1/video` | `/cam1/image_raw/compressed` |
+| cam0 | rear left | `/cam0/video` | `/cam0/image_raw/compressed` |
+| cam1 | top front | `/cam1/video` | `/cam1/image_raw/compressed` |
 | cam2 | rear right | `/cam2/video` | `/cam2/image_raw/compressed` |
-| cam3 | top front | `/cam3/video` | `/cam3/image_raw/compressed` |
-| cam4 | reverse | `/cam4/video` | `/cam4/image_raw/compressed` |
+| cam3 | reverse | `/cam3/video` | `/cam3/image_raw/compressed` |
+| cam4 | front (the ZED 2i also looks forward) | `/cam4/video` | `/cam4/image_raw/compressed` |
 
 - **Connect the cameras only with the Jetson powered off**, then boot. They're detected only at
   boot, and plugging a CSI cable in with the power on can damage the camera or the port. On the
@@ -262,9 +286,10 @@ Five Arducam IMX477 CSI cameras start with every `rover.launch.py`, in both mode
 - **H.264 needs `foxglove_msgs`**, which is built from `src/third_party/foxglove_msgs` with the rest
   of the workspace. Without it the node logs `foxglove_msgs isn't built` and publishes only JPEG,
   so the dashboard's camera panels stay empty. RViz still works.
-- **Viewing:** Foxglove's `rover_dashboard.json` shows all five, with the ZED 2i on a second tab of
+- **Viewing:** both Foxglove layouts (`rover.json`, `rover_arm.json`) show all five, with the ZED 2i on a second tab of
   the front view ([Foxglove](#foxglove)). In RViz, every `view:=` has an Image display per camera.
-- **Bandwidth:** 5 × 3 Mbit/s of H.264 while Foxglove shows the cameras. A JPEG stream crosses the
+- **Bandwidth:** at most 5 × 3 Mbit/s of H.264 while Foxglove shows the cameras, usually about a
+  third to half of that (quality-floored VBR, see [cameras.md](cameras.md)). A JPEG stream crosses the
   network only while RViz shows it.
 - **No cameras at hand:** `ros2 launch camera_stream csi_cameras.launch.py source:=test` sends a
   moving test pattern through the same encoders.
@@ -307,25 +332,29 @@ networking, so the host can reach their port 8765.
    | `ws://localhost:8765` | the ground station's own, started by `ground_station.launch.py` (setup 1: `sim_gz.launch.py foxglove:=true`) | normal case. It shows the Jetson's topics, received over DDS. |
    | `ws://<jetson-ip>:8765` | the Jetson's, started by `rover.launch.py` | DDS between the machines doesn't work, or you have no ground-station container. Get the IP with `hostname -I` on the Jetson. |
 
-2. **Layouts → Import from file**, and pick the layout for what is running:
+2. **Layouts → Import from file** (once each; Foxglove keeps them), from
+   `ros2_ws/src/chassis_bringup/foxglove/`. There are two, for every `camera:=`:
 
-   | Jetson runs | Layout |
-   |---|---|
-   | the rover, any `camera:=` | `ros2_ws/src/chassis_bringup/foxglove/rover_dashboard.json`: the five [CSI cameras](#csi-cameras) (front: tabs for cam0 and the ZED 2i, whose image needs `camera:=openpose` or `both`), GPS map, odometry |
-   | no `camera:=` | `ros2_ws/src/chassis_bringup/foxglove/drivetrain.json` (3D view, `/joy`, `/diff_drive_controller/cmd_vel_unstamped`) |
-   | `camera:=cloud` | `ros2_ws/src/perception/people/foxglove/zed_points.json` (`drivetrain.json` + `/zed/points`) |
-   | `camera:=openpose` or `camera:=both` | `ros2_ws/src/perception/people/foxglove/people_rover.json` (`drivetrain.json` + point cloud, skeletons, OpenPose image, `/people/gesture`) |
+   | Layout | Modes | Shows |
+   |---|---|---|
+   | `rover.json` | Teleop · Drive, Teleop · Science, Autonomous, Astronaut, the sim | the five [CSI cameras](#csi-cameras) (front: tabs for cam0 and the ZED 2i's video, with any `camera:=` but `none`; it shows the skeletons with `openpose` or `both`), the GPS map, and a 3D view that follows the rover (rover model, odometry, ZED point cloud, OpenPose skeletons). No arm. |
+   | `rover_arm.json` | Teleop · Arm | all of `rover.json`, plus the arm RealSense feed (ArUco markers and the keyboard drawn over it), the arm model with the D435i on the rover, and the ArUco markers and keyboard in 3D |
 
-**Mac:** run Foxglove on macOS and connect to `ws://localhost:8765`. The Mac container forwards
-the port. The Mac container has no GPU and no gamepad, so run the sim as
-`xvfb-run -a ros2 launch chassis_bringup sim_gz.launch.py gui:=false foxglove:=true joy_control:=false`
-and drive with the keyboard (below).
+   Both have four battery gauges across the top (DRIVE, LOGIC, SCIENCE, ARM, 0-100 %, from the
+   RCM's F´ GDS: `ros2_ws/src/rcm_telemetry/README.md`).
+
+   Panels whose topics aren't running read "waiting for messages". The BILLEE dashboard opens the
+   right one per mode once their IDs are in its config (its README, "Foxglove layouts").
+
+**Without the ground-station container** (e.g. a Mac): the
+[dashboard](../BILLEE-dashboard-tool/README.md#setup-make-setup-dash) runs every mode on the rover
+only, Foxglove connects to `ws://<jetson-ip>:8765`, and the browser reads the gamepad.
 
 ## Controls
 
 Xbox or PlayStation (PS5 DualSense tested) gamepad over USB, on the machine that runs teleop:
 
-- **Hold LB / L1** to drive. Release it and the rover stops.
+- **Hold RT / R2** (right trigger, past halfway) to drive. Release it and the rover stops.
 - **Left stick up/down** drives the left wheels, **right stick up/down** the right wheels.
 
 The deadman button, top speed (`max_vel`, m/s) and stick deadzone are in
@@ -351,11 +380,13 @@ ros2 topic pub -r 10 /diff_drive_controller/cmd_vel_unstamped geometry_msgs/msg/
 | | `odom_tf` | `true` | `mode:=real` only: publish `odom → base_footprint` from wheel odometry. `false` once an EKF on the rover publishes it. |
 | | `joy_control` | `false` | teleop on the Jetson. Only when no ground station runs it. |
 | | `rviz` / `gui` | `false` | RViz on the Jetson (needs a display) / the Gazebo window (`mode:=sim`) |
-| | `camera` | `none` | `cloud` (ZED point cloud), `openpose` (OpenPose) or `both`. Jetson container only. |
-| | `csi_cameras` | `5` | [CSI cameras](#csi-cameras) to start, cam0 upwards; `0` = none. Both modes. Jetson container only. |
+| | `camera` | `none` | The ZED 2i: `video` (its video, `/zed/image/compressed`), `cloud` (video + point cloud), `openpose` (video + OpenPose) or `both` (video + point cloud + OpenPose). Jetson container only. |
 | | `vio` | `false` | `mode:=real` only: ZED visual-inertial odometry (`/zed/vio/odom`) + the EKF, which then publishes `odom → base_footprint` (forces `odom_tf:=false`). Jetson container only. |
+| | `arm_camera` | `auto` | The arm's RealSense D435i + ArUco (`/arm_cam/*`, [arm-camera.md](arm-camera.md)): `auto` = if a RealSense is on USB at launch, `true` = always (waits for it), `false` = never. Both modes. |
+| | `arm_tf` | `auto` | The arm's TF (arm_description, [arm-camera.md](arm-camera.md#arm-urdf-the-camera-on-the-rover)): `base_link` → arm → `arm_cam_link` from `/arm/joint_states`. `auto` = `arm` (real) / `zero` (sim); `zero` = joints at 0; `gui` = sliders; `false` = none. |
+| | `status_light` | `none` | The blink(1) mode light ([status_light](../ros2_ws/src/status_light/README.md)): `teleop` solid blue, `autonomous` solid red, `idle` slow yellow pulse, `arrived` flashing green, `none` = not started. The dashboard sets it per mode. |
 | `ground_station.launch.py` | `use_sim_time` | `true` | `false` when the Jetson runs `mode:=real` |
-| | `view` | `drivetrain` | RViz layout: `drivetrain`, `cloud`, `openpose` or `both` (match the Jetson's `camera:=`) |
+| | `view` | `drivetrain` | RViz layout: `drivetrain`, `video`, `cloud`, `openpose` or `both` (match the Jetson's `camera:=`) |
 | | `fixed_frame` | `odom` | RViz fixed frame. `base_link` rides along with the rover. |
 | | `joystick` / `rviz` / `foxglove` | `true` | |
 | | `fprime_gds` | `false` | open the F' GDS web UI (`fprime_gds_url`) |
@@ -393,7 +424,7 @@ ros2 launch chassis_bringup real.launch.py can_interface:=vcan0
 | Build killed, or the Jetson hangs | Out of RAM: `pixi run build --parallel-workers 2 --executor sequential` |
 | Ground station sees no Jetson topics | Check `echo $ROS_DOMAIN_ID` is `42` on both, both are on the same subnet, and nothing blocks multicast or UDP. Foxglove to `ws://<jetson-ip>:8765` still works without DDS. |
 | Foxglove "connection refused" | No bridge on that machine, or wrong IP. On that machine, `ss -ltn \| grep 8765` should show it listening. |
-| Gamepad connected but the rover doesn't move | Hold LB. Check `ros2 topic echo /joy`, then `ros2 topic echo /diff_drive_controller/cmd_vel_unstamped`. |
+| Gamepad connected but the rover doesn't move | Hold RT (right trigger) past halfway. Check `ros2 topic echo /joy`, then `ros2 topic echo /diff_drive_controller/cmd_vel_unstamped`. |
 | `/joy` is silent | `ros2 run joy joy_enumerate_devices` lists the gamepads `joy_node` can open; set that `ID` as `device_id` in `teleop/config/joystick.yaml`. It is not the `N` of `/dev/input/jsN`. |
 | Every command seems doubled | Teleop runs on both machines. Use `rover.launch.py` (no teleop) on the Jetson, not `tooling/sim-up`. |
 | `vio:=true`: `ZED tracking <state>: not publishing /zed/vio/odom` | The ZED's tracking isn't `OK`, and the EKF runs on the wheels alone meanwhile. `FPS_TOO_LOW`: lower the load (`camera:=none`, or `depth_mode: NEURAL_LIGHT` in `zed_openpose.yaml`). Otherwise give the camera texture to track, not a blank wall or the sky. |
@@ -401,7 +432,7 @@ ros2 launch chassis_bringup real.launch.py can_interface:=vcan0
 | RViz/Foxglove: `Frame [odom] does not exist`, RobotModel errors, rover doesn't move in the view | Real drivetrain: `odom` comes from the Jetson's controllers (`odom_tf:=true`, the default) or its EKF (`vio:=true`). First, on the Jetson, `ros2 control list_controllers` must show both `active`. If not, see the CAN rows below. Then `ros2 run tf2_ros tf2_echo odom base_footprint` on the ground station must print a transform. If the controllers are fine and it doesn't, rebuild `chassis_bringup` on both machines and relaunch: an old install still opens RViz on a frame the rover doesn't publish. Sim: don't pass `navigation:=false`. |
 | Sim: `Switch controller timed out`, or `Couldn't open X display` | No usable display. On the Jetson, prefix the launch with `xvfb-run -a vglrun -d egl`. |
 | Real: controllers `inactive`, wheels dead | CAN down or wrong bitrate. Run `tooling/can-up` on the host and check `dmesg`. |
-| Real: `CAN interface 'can2' doesn't exist` (or `is down`), or `ros2_control_node` died with exit code -6 | The USB-CAN adapter's number changes when it is replugged or the Jetson reboots (it has been `can3`). The error lists the CAN interfaces that exist; pass the drivetrain's, e.g. `rover.launch.py mode:=real can_interface:=can3`, and bring it up with `tooling/can-up can3`. With no controllers there is no driving and no `odom` frame, so RViz also reports `Frame [odom] does not exist`. |
+| Real: `CAN interface 'can2' doesn't exist` (or `is down`), or `ros2_control_node` died with exit code -6 | The USB-CAN dongles aren't pinned, so the drivetrain came up as another number (start the l4t dev container once, or `sudo tooling/can-pin install`, to fix that for good; `tooling/can-pin status` shows which dongle is which). The error lists the CAN interfaces that exist; pass the drivetrain's, e.g. `rover.launch.py mode:=real can_interface:=can3`, and bring it up with `tooling/can-up can3`. With no controllers there is no driving and no `odom` frame, so RViz also reports `Frame [odom] does not exist`. |
 | Real: `/joint_states` positions stay 0, or `wheel … unhealthy: no encoder reply` errors | The bus or that node isn't answering. On the host, run `tooling/can-up status` (the interface must be UP), then check that node's power and CAN wiring. |
 | Real: the drivetrain stopped by itself (`fault_policy:=fault`) | Read the driver's last `wheel … (node N) unhealthy: …` error for the joint, node and reason. Fix that, then relaunch. |
 | Real: `wheel … (node N) unhealthy: axis_error 0x…` | A latched ODESC error. Run `tooling/can-clear-faults --nodes N` (host or container); it prints the error names. If it reports `error still present`, the fault is still there: check that board's power and wiring. The driver also clears errors each time it activates. |
@@ -416,7 +447,10 @@ ros2 launch chassis_bringup real.launch.py can_interface:=vcan0
 | Sim: Gazebo keeps running after the launch is stopped (`ps -eo pid,args \| grep "[i]gn gazebo"` lists it) | It ignores Ctrl-C and SIGTERM. In the Jetson container: `kill -9 <pid>`. A leftover Gazebo conflicts with the next sim. |
 | A camera view shows `camN …: NO CAMERA` (or colour bars) | That camera wasn't detected at boot, or its pipeline failed. The Jetson log has one warning per camera saying which. Power off, check its CSI cable, boot. On the host, `cat /sys/class/video4linux/video*/name` must list a `vi-output, imx477` for it. |
 | CSI camera: `no Argus socket (/tmp/argus_socket)` or `gst-launch-1.0 is missing` | The Jetson container predates the CSI cameras: **Rebuild Container**. |
-| CSI camera: `camera stopped` or `failed to start` with an Argus error | On the Jetson host, `sudo systemctl restart nvargus-daemon`, then relaunch. |
+| CSI camera: `camera stopped` or `failed to start` with an Argus error | Usually recovers by itself: the node retries every 10 s, and the [Argus watchdog](tooling.md#argus-watchdog) restarts `nvargus-daemon` when it wedges (`journalctl -u argus-watchdog` says what it did). Without the watchdog: on the Jetson host, `sudo systemctl restart nvargus-daemon`. If it keeps happening, look at the CSI cables (next row). |
+| CSI camera: low or unsteady frame rate, Argus log (`journalctl -u nvargus-daemon`) full of `PIXEL_SHORT_LINE`, `PD_CRC_ERR` or `Camera HwEvents wait … hardware timeout` | Corrupted data on that camera's CSI link: a badly seated, creased or too-long ribbon cable. It can also crash Argus (SEGV / BUS in `journalctl -b \| grep nvargus`), dropping **every** camera for ~30 s. Power off, reseat both ends, and swap the cable with a working camera's to see whether the fault follows the cable. |
+| CSI cameras show `NO CAMERA` after every relaunch, Argus logs `AlreadyAllocated: Device … is in use` | Argus still holds sessions from a camera process that was killed while closing. The watchdog restarts it after 3 of these; without it, `sudo systemctl restart nvargus-daemon` on the host. Stop launches with one Ctrl-C and give them the ~10 s they need; don't `kill -9` camera nodes. |
+| Build: `failed to create symbolic link … because existing path cannot be removed: Is a directory` | That package was once built without `--symlink-install` (a bare `colcon build`). `rm -rf build install log`, then `pixi run build`. Always build with `pixi run build`, never with `sudo`: a root build leaves files the next build can't overwrite, and its Python entry points use the system Python (`No module named 'rclpy._rclpy_pybind11'`). |
 | Foxglove camera panels stay empty, RViz shows the cameras, the Jetson logs `foxglove_msgs isn't built` | Jetson container: `pixi run colcon build --symlink-install --packages-select foxglove_msgs camera_stream`, then relaunch. The ground station's bridge needs it too: `pixi run colcon build --packages-select foxglove_msgs` there (or connect Foxglove to `ws://<jetson-ip>:8765`). |
 | `ZED open failed: CAMERA NOT DETECTED` | On the host, `lsusb \| grep 2b03` must list `ZED 2i`. Use a USB 3 port. |
 | `[ZED][MCU] Permissions denied`, then `NOT VALID SERIAL NUMBER FOR SENSORS MODULE MCU` | The host has no ZED udev rule. The container installs it at start: on the host, `ls /etc/udev/rules.d/99-slabs.rules`. If it's missing, the container was created before this was added: **Rebuild Container**. |

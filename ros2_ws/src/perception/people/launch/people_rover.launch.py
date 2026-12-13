@@ -6,16 +6,17 @@
     # next to a running drivetrain (real.launch.py foxglove:=true already has both)
     ros2 launch people people_rover.launch.py standalone:=false
 
-    # modes: OpenPose + point cloud (default), or the point cloud alone (no OpenPose, no gestures)
-    ros2 launch people people_rover.launch.py openpose:=false
+    # modes: video + OpenPose + point cloud (default); turn any part off, e.g.
+    ros2 launch people people_rover.launch.py openpose:=false                     # video + cloud
+    ros2 launch people people_rover.launch.py openpose:=false point_cloud:=false  # video only
 
     # + the ZED's visual-inertial odometry for the EKF (/zed/vio/odom); rover.launch.py vio:=true
     ros2 launch people people_rover.launch.py vio:=true
 
 Skeletons are placed in base_link, i.e. relative to the rover, using the URDF's
-base_link -> camera_link mount. Ground station layouts, one per mode:
-  Foxglove (ws://<rover>:8765): people/foxglove/people_rover.json | zed_points.json
-  RViz: people/rviz/people_rover.rviz | zed_points.rviz
+base_link -> camera_link mount. Ground station layouts:
+  Foxglove (ws://<rover>:8765): chassis_bringup/foxglove/rover.json (rover_arm.json with the arm)
+  RViz, one per mode: people/rviz/people_rover.rviz | zed_points.rviz
 """
 
 from launch import LaunchDescription
@@ -52,6 +53,8 @@ def generate_launch_description():
                               description="Run OpenPose + gestures. false = point cloud only."),
         DeclareLaunchArgument("point_cloud", default_value="true",
                               description="Publish the ZED point cloud on /zed/points."),
+        DeclareLaunchArgument("video", default_value="true",
+                              description="Publish the ZED's video on /zed/image/compressed."),
         DeclareLaunchArgument("vio", default_value="false",
                               description="Publish the ZED's visual-inertial odometry on "
                               "/zed/vio/odom for the EKF."),
@@ -68,6 +71,7 @@ def generate_launch_description():
                 "svo_path": LaunchConfiguration("svo_path"),
                 "openpose": openpose,
                 "point_cloud": LaunchConfiguration("point_cloud"),
+                "video": LaunchConfiguration("video"),
                 "vio": LaunchConfiguration("vio"),
                 "use_sim_time": LaunchConfiguration("use_sim_time"),
             }.items(),
@@ -100,7 +104,7 @@ def generate_launch_description():
                 "port": 8765,
                 "address": "0.0.0.0",
                 "topic_whitelist": [".*"],
-                "send_buffer_limit": 10000000,
+                "send_buffer_limit": 2000000,  # bytes queued per client before dropping: 10 MB held ~1 s of lag on a slow link
             }],
             condition=IfCondition(standalone),
         ),

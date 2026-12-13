@@ -1,0 +1,232 @@
+# arm_axes.yaml — physical constants for every BILLEE arm axis.
+#
+# SINGLE SOURCE OF TRUTH. arm.launch.py reads this file and generates the
+# ros2_control URDF and the controller joint lists from it, so there is
+# nothing to hand-copy anywhere else. arm_slow_jog.py reads it for speed and
+# limit checks.
+#
+# !!! EVERY VALUE BELOW IS A PLACEHOLDER !!!
+# Each axis has `verified: false` until someone has measured it on the bench
+# (docs/ARM_BRINGUP_GUIDE.md §6). arm.launch.py prints a warning for every
+# unverified axis. Flip it to true only after the measurement checks out.
+#
+# ---------------------------------------------------------------------------
+# Units: radians and radians/second, at the JOINT (after all gearing).
+#
+# Common fields
+#   joint               joint name used by ros2_control, the controllers and /joint_states
+#   driver              pxx (P17/P20 over CANopen) | roboclaw (BasicMicro over packet serial)
+#   motor               part number, for the record
+#   builtin_reduction   motor-shaft turns per actuator-output turn (the reducer
+#                       inside the actuator / the gearmotor's gearbox)
+#   external_reduction  actuator-output turns per joint turn (belts, gears,
+#                       harmonic drives after the actuator). 1.0 = direct drive.
+#   direction           +1 or -1. Flips the sign so +rad matches the URDF's
+#                       positive joint direction.
+#   limits.min_position / max_position   rad. Enforced by arm_joy_teleop.py and
+#                       arm_slow_jog.py. null = none in ROS: a RoboClaw position joint
+#                       is limited by the unit's own MinPos/MaxPos (dashboard: Arm ·
+#                       RoboClaw setup), which the RoboClaw and its driver enforce.
+#                       See the guide §1.3 for drive-level soft limits.
+#   limits.max_velocity rad/s. Hard ceiling for any command.
+#   test_velocity       rad/s used for bring-up / jog tests (full stick in arm_joy_teleop).
+#   jog_max_lag         rad, optional: how far arm_joy_teleop's position reference may run
+#                       ahead of the measured position (default: its max_lag parameter,
+#                       0.1). A RoboClaw's position PID needs a target well ahead of the
+#                       motor to push it at all.
+#   limit_switch        optional Jetson GPIO BOARD pin ID for this hardware
+#                       joint. Both PXX and RoboClaw hardware interfaces create
+#                       an input-only LimitSwitch for it; no motion policy is
+#                       imposed by the hardware interfaces.
+#
+# driver: pxx
+#   node_id             CANopen node ID 1-127 (stored on the drive in 2001h:01)
+#   -> launch derives gear_ratio = builtin_reduction * external_reduction * direction
+#      (pxx converts 6064h at 65536 counts per motor-shaft rev)
+#
+# driver: roboclaw
+#   address             packet-serial address 128-135 (set in Motion Studio)
+#   channel             M1 | M2
+#   encoder_cpr         encoder counts per MOTOR-shaft rev, as the RoboClaw
+#                       counts them (quadrature = 4 x the encoder's PPR / lines)
+#   control             velocity (default): speed commands through the RoboClaw's
+#                       velocity PID. position: move to a target and hold it with the
+#                       RoboClaw's position PID (commands 65/66); positions are absolute
+#                       encoder counts since the RoboClaw powered up. Every RoboClaw
+#                       motor uses the same control (one controller drives them all).
+#                       The arm doesn't activate a channel whose PID isn't tuned.
+#   limits.max_acceleration  rad/s^2, position control only: the accel/decel of each
+#                       move (limits.max_velocity is its speed)
+#   -> launch derives qppr = round(encoder_cpr * builtin_reduction *
+#      external_reduction) * direction  (counts per JOINT rev)
+#   tuning              record of the values saved in the RoboClaw's EEPROM via
+#                       Motion Studio. NOT pushed by the launch; kept here so a
+#                       replaced / factory-reset unit can be restored.
+# ---------------------------------------------------------------------------
+
+axes:
+  # P-series joints on can3 (1 Mbit/s). Node IDs set and checked on the bench 2026-11-21.
+  # builtin_reduction is what each drive reports in 6091h (65536 counts per motor rev x the
+  # reduction); the two P17s have different reducers. Verify each by a measured move before
+  # flipping verified: true.
+  # Limits are WIDE ON PURPOSE (exploration): jog slowly with arm_teleop.launch.py, note the
+  # positions where each joint should stop, and write them in here.
+
+  - joint: joint_arm_1             # axis 1
+    verified: false
+    driver: pxx
+    motor: P17 (101:1)             # product 0x00221701, serial 0x64EC7C
+    node_id: 1
+    builtin_reduction: 101.0       # drive 6091h = 101 x 65536
+    external_reduction: 1.0
+    direction: 1                   # TODO: check on the bench
+    limits:
+      min_position: -6.28          # TODO: find by jogging (exploration range)
+      max_position: 6.28           # TODO
+      max_velocity: 0.3
+    test_velocity: 0.1             # ~5.7 deg/s at full stick
+
+  - joint: joint_arm_2             # axis 2
+    verified: false
+    driver: pxx
+    motor: P20-90-PRO-121-B        # product 0x00222001, serial 0x1747B7
+    node_id: 2
+    builtin_reduction: 121.0       # drive 6091h = 121 x 65536
+    external_reduction: 1.0
+    direction: 1                   # TODO
+    limits:
+      min_position: -6.28          # TODO
+      max_position: 6.28           # TODO
+      max_velocity: 0.3
+    test_velocity: 0.1
+
+  - joint: joint_arm_3             # axis 3
+    verified: false
+    driver: pxx
+    motor: P17 (51:1)              # product 0x00221701, serial 0x404176
+    node_id: 3
+    builtin_reduction: 51.0        # drive 6091h = 51 x 65536
+    external_reduction: 1.0
+    direction: 1                   # TODO
+    limits:
+      min_position: -6.28          # TODO
+      max_position: 6.28           # TODO
+      max_velocity: 0.3
+    test_velocity: 0.1
+
+  # RoboClaw joints: two USB RoboClaw 2x7A (addresses 128 and 129, found by address at launch,
+  # roboclaw_port:=auto). goBILDA 5203 Yellow Jacket 19.2:1 gearmotors: 28 quadrature counts
+  # per motor rev x 19.2 = 537.6 counts per output rev (the driver rounds to 538).
+  # Mapping from Motion Studio (both units 115200 baud; baud is ignored over USB):
+  #   RoboClaw 1 = address 128: M1 solenoid, M2 end effector
+  #   RoboClaw 2 = address 129: M1 axis 4,   M2 axis 5
+  # Directions are still unchecked (verified: false) until each is jogged slowly.
+  # Positions are relative: 0 rad is wherever the joint sits when the arm starts.
+  # The 5203s are 12 V motors on a ~19.5 V battery: a RoboClaw outputs PWM at battery voltage,
+  # so limits.max_velocity (clamped in the driver) keeps them at or under their 12 V speed, and
+  # Motion Studio's current limit (set it at or below the motor's rating) covers a stall.
+  # Position control (control: position): the RoboClaw's position PID holds each target. Set QPPS
+  # by hand (the manual: position auto-tune can't measure it) and auto-tune the position PID in
+  # Motion Studio, then write the settings to EEPROM. MinPos/MaxPos there are a hardware limit, in
+  # encoder counts since power-up. Axes 4 and 5 were tuned this way on 2026-12-11. Zero and
+# MinPos/MaxPos can also be set from the dashboard (Arm · RoboClaw setup, one motor at a time).
+
+  - joint: joint_arm_4             # axis 4
+    verified: false
+    driver: roboclaw
+    motor: goBILDA 5203 Yellow Jacket 19.2:1
+    address: 129                   # RoboClaw 2, set in Motion Studio
+    channel: M1
+    control: position
+    encoder_cpr: 28                # quadrature counts per motor rev
+    builtin_reduction: 19.2
+    external_reduction: 1.0        # TODO: measure
+    direction: 1                   # TODO
+    limits:
+      min_position: null           # the RoboClaw's MinPos/MaxPos (Arm · RoboClaw setup)
+      max_position: null
+      max_velocity: 9.5            # rad/s: the speed of each RoboClaw move (~810 counts/s): a
+                                   # jog at ~35 % above the speed tested on 2026-12-12 (well under
+                                   # the 5203's 32.7 rad/s no-load at 12 V)
+      max_acceleration: 35.0       # rad/s^2 (~3000 counts/s^2): accel/decel of each move; stops
+                                   # ~80 counts after LT is released
+    test_velocity: 8.1             # rad/s at full stick (~690 counts/s, ~77 rpm at the output)
+    jog_max_lag: 1.35              # rad (~115 counts): target this far ahead at most
+    tuning:                        # read from the unit 2026-12-11 (position PID, x1 as
+                                   # Motion Studio shows it; min/max_pos in counts)
+      qpps: 3937
+      velocity_pid: {p: null, i: null, d: null}
+      position_pid: {p: 65.208, i: 1.711, d: 513.480, max_i: 39, deadzone: 0,
+                     min_pos: 47891, max_pos: 55786}   # TODO: min/max don't include 0; reset
+      max_current_a: null
+
+  - joint: joint_arm_5             # axis 5
+    verified: false
+    driver: roboclaw
+    motor: goBILDA 5203 Yellow Jacket 19.2:1
+    address: 129                   # RoboClaw 2 (M2: confirm it is axis 5)
+    channel: M2
+    control: position
+    encoder_cpr: 28
+    builtin_reduction: 19.2
+    external_reduction: 1.0        # TODO
+    direction: 1                   # TODO
+    limits:
+      min_position: null           # the RoboClaw's MinPos/MaxPos (Arm · RoboClaw setup)
+      max_position: null
+      max_velocity: 9.5            # rad/s: the speed of each RoboClaw move (~810 counts/s): a
+                                   # jog at ~35 % above the speed tested on 2026-12-12 (well under
+                                   # the 5203's 32.7 rad/s no-load at 12 V)
+      max_acceleration: 35.0       # rad/s^2 (~3000 counts/s^2): accel/decel of each move; stops
+                                   # ~80 counts after LT is released
+    test_velocity: 8.1             # rad/s at full stick (~690 counts/s, ~77 rpm at the output)
+    jog_max_lag: 1.35              # rad (~115 counts): target this far ahead at most
+    tuning:
+      qpps: 4312
+      velocity_pid: {p: null, i: null, d: null}
+      position_pid: {p: 63.790, i: 1.665, d: 499.677, max_i: 43, deadzone: 0,
+                     min_pos: -1927, max_pos: 1905}
+      max_current_a: null
+
+  - joint: end_effector            # the end effector's motor
+    verified: false
+    driver: roboclaw
+    motor: goBILDA 5203 Yellow Jacket 19.2:1
+    address: 128                   # RoboClaw 1, set in Motion Studio
+    channel: M2
+    control: position
+    encoder_cpr: 28
+    builtin_reduction: 19.2
+    external_reduction: 1.0        # TODO
+    direction: 1                   # TODO
+    limits:
+      min_position: null           # the RoboClaw's MinPos/MaxPos (Arm · RoboClaw setup)
+      max_position: null
+      max_velocity: 9.5            # rad/s: the speed of each RoboClaw move (~810 counts/s): a
+                                   # jog at ~35 % above the speed tested on 2026-12-12 (well under
+                                   # the 5203's 32.7 rad/s no-load at 12 V)
+      max_acceleration: 35.0       # rad/s^2 (~3000 counts/s^2): accel/decel of each move; stops
+                                   # ~80 counts after LT is released
+    test_velocity: 8.1             # rad/s at full stick (~690 counts/s, ~77 rpm at the output)
+    jog_max_lag: 1.35              # rad (~115 counts): target this far ahead at most
+    tuning:
+      qpps: 5062
+      velocity_pid: {p: null, i: null, d: null}
+      position_pid: {p: 54.633, i: 1.631, d: 489.387, max_i: 50, deadzone: 0,
+                     min_pos: -787, max_pos: 1072}
+      max_current_a: null
+
+  - joint: solenoid                # 24 V solenoid, on while LT + Y are held (arm_joy_teleop)
+    verified: false
+    driver: roboclaw
+    output: duty                   # duty command in [-1, 1], no encoder
+    address: 128                   # RoboClaw 1, set in Motion Studio
+    channel: M1
+    duty: 1.0                      # duty while held; 1.0 = full battery (~19.5 V), under its 24 V rating
+
+  # A second RoboClaw on the same UART just uses the next address, e.g.:
+  # - joint: gripper
+  #   driver: roboclaw
+  #   address: 129
+  #   channel: M1
+  #   ...

@@ -1,0 +1,466 @@
+{
+  "configById": {
+    "Image!cam0": {
+      "foxglovePanelTitle": "Rear left (cam0)",
+      "imageMode": {
+        "imageTopic": "/cam0/video"
+      }
+    },
+    "Image!cam3": {
+      "foxglovePanelTitle": "Reverse (cam3)",
+      "imageMode": {
+        "imageTopic": "/cam3/video"
+      }
+    },
+    "Image!cam1": {
+      "foxglovePanelTitle": "Top front (cam1)",
+      "imageMode": {
+        "imageTopic": "/cam1/video"
+      }
+    },
+    "Image!cam4": {
+      "foxglovePanelTitle": "Front (cam4)",
+      "imageMode": {
+        "imageTopic": "/cam4/video"
+      }
+    },
+    "Image!cam2": {
+      "foxglovePanelTitle": "Rear right (cam2)",
+      "imageMode": {
+        "imageTopic": "/cam2/video"
+      }
+    },
+    "Image!zed": {
+      "foxglovePanelTitle": "Front ZED 2i (any camera:=; skeletons drawn with OpenPose)",
+      "imageMode": {
+        "imageTopic": "/zed/image/compressed"
+      }
+    },
+    "3D!odometry": {
+      "foxglovePanelTitle": "3D: rover + arm, odometry, ZED point cloud, OpenPose skeletons, ArUco markers, keyboard",
+      "cameraState": {
+        "perspective": true,
+        "distance": 12,
+        "phi": 45,
+        "thetaOffset": 46,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.01,
+        "far": 5000
+      },
+      "followMode": "follow-position",
+      "followTf": "base_footprint",
+      "scene": {
+        "transforms": {
+          "showLabel": true,
+          "labelSize": 0.06,
+          "axisScale": 0.3
+        },
+        "backgroundColor": "#303030",
+        "meshUpAxis": "z_up"
+      },
+      "transforms": {},
+      "topics": {
+        "/diff_drive_controller/odom": {
+          "visible": true,
+          "type": "axis",
+          "axisScale": 0.2,
+          "historySize": 100
+        },
+        "/odometry/filtered": {
+          "visible": true,
+          "type": "arrow",
+          "color": "#4a90e2ff",
+          "arrowScale": [
+            0.6,
+            0.12,
+            0.12
+          ],
+          "historySize": 100
+        },
+        "/odometry/global": {
+          "visible": true,
+          "type": "arrow",
+          "color": "#7ed321ff",
+          "arrowScale": [
+            0.6,
+            0.12,
+            0.12
+          ],
+          "historySize": 100
+        },
+        "/zed/points": {
+          "visible": true,
+          "pointSize": 2,
+          "colorMode": "rgb",
+          "colorField": "rgb"
+        },
+        "/people/markers": {
+          "visible": true
+        },
+        "/people/gesture_marker": {
+          "visible": true
+        },
+        "/arm_cam/aruco/visualization": {
+          "visible": true
+        },
+        "/arm_cam/keyboard/visualization": {
+          "visible": true
+        }
+      },
+      "layers": {
+        "grid": {
+          "layerId": "foxglove.Grid",
+          "instanceId": "grid",
+          "label": "Grid",
+          "visible": true,
+          "frameId": "odom",
+          "frameLocked": true,
+          "order": 1,
+          "size": 100,
+          "divisions": 100,
+          "lineWidth": 1,
+          "color": "#a0a0a4ff",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "urdf": {
+          "layerId": "foxglove.Urdf",
+          "instanceId": "urdf",
+          "label": "Robot Model",
+          "visible": true,
+          "frameLocked": false,
+          "order": 2,
+          "sourceType": "topic",
+          "topic": "/robot_description"
+        },
+        "urdf_arm": {
+          "layerId": "foxglove.Urdf",
+          "instanceId": "urdf_arm",
+          "label": "Arm Model (arm_description)",
+          "visible": true,
+          "frameLocked": false,
+          "order": 3,
+          "sourceType": "topic",
+          "topic": "/arm/robot_description"
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26
+      }
+    },
+    "map!gps": {
+      "foxglovePanelTitle": "GPS Map",
+      "center": {
+        "lat": 38.418,
+        "lon": -110.777
+      },
+      "zoomLevel": 18,
+      "customTileUrl": "",
+      "disabledTopics": [],
+      "followTopic": "/gps",
+      "layer": "map",
+      "topicColors": {
+        "/gps": "#f5a623",
+        "/gps/filtered": "#4a90e2"
+      }
+    },
+    "Image!arm_cam": {
+      "foxglovePanelTitle": "Arm RealSense D435i (H.264) + ArUco + keyboard overlay",
+      "imageMode": {
+        "imageTopic": "/arm_cam/color/video",
+        "calibrationTopic": "/arm_cam/color/camera_info",
+        "synchronize": false,
+        "annotations": {
+          "/arm_cam/aruco/annotations": {
+            "visible": true
+          }
+        }
+      },
+      "topics": {
+        "/arm_cam/keyboard/visualization": {
+          "visible": true
+        }
+      }
+    },
+    "3D!arm": {
+      "foxglovePanelTitle": "3D: arm, RealSense, ArUco markers, keyboard (base_link)",
+      "cameraState": {
+        "perspective": true,
+        "distance": 2.0,
+        "phi": 55,
+        "thetaOffset": 135,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.01,
+        "far": 100
+      },
+      "followMode": "follow-pose",
+      "followTf": "base_link",
+      "scene": {
+        "transforms": {
+          "showLabel": true,
+          "labelSize": 0.02,
+          "axisScale": 0.08
+        },
+        "backgroundColor": "#303030",
+        "meshUpAxis": "z_up"
+      },
+      "transforms": {},
+      "topics": {
+        "/arm_cam/aruco/visualization": {
+          "visible": true
+        },
+        "/arm_cam/keyboard/visualization": {
+          "visible": true
+        },
+        "/arm_cam/keyboard/pose": {
+          "visible": true,
+          "type": "axis",
+          "axisScale": 0.1
+        }
+      },
+      "layers": {
+        "grid": {
+          "layerId": "foxglove.Grid",
+          "instanceId": "grid",
+          "label": "Grid",
+          "visible": true,
+          "frameId": "base_link",
+          "frameLocked": true,
+          "order": 1,
+          "size": 4,
+          "divisions": 40,
+          "lineWidth": 1,
+          "color": "#a0a0a4ff",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "urdf": {
+          "layerId": "foxglove.Urdf",
+          "instanceId": "urdf",
+          "label": "Robot Model",
+          "visible": true,
+          "frameLocked": false,
+          "order": 2,
+          "sourceType": "topic",
+          "topic": "/robot_description"
+        },
+        "urdf_arm": {
+          "layerId": "foxglove.Urdf",
+          "instanceId": "urdf_arm",
+          "label": "Arm Model (arm_description)",
+          "visible": true,
+          "frameLocked": false,
+          "order": 3,
+          "sourceType": "topic",
+          "topic": "/arm/robot_description"
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26
+      }
+    },
+    "Gauge!battery_drive": {
+      "foxglovePanelTitle": "DRIVE battery: V above F´ undervoltage (tick = 0)",
+      "path": "/battery/drive/gauge.data",
+      "minValue": -2.0,
+      "maxValue": 4.0,
+      "colorMode": "colormap",
+      "colorMap": "red-yellow-green",
+      "gradient": [
+        "#0000ff",
+        "#ff00ff"
+      ],
+      "reverse": false,
+      "reverseDirection": false,
+      "showTicks": true,
+      "tickInterval": 1,
+      "origin": 0,
+      "mirrorColorAtOrigin": false
+    },
+    "Gauge!battery_logic": {
+      "foxglovePanelTitle": "LOGIC battery: V above F´ undervoltage (tick = 0)",
+      "path": "/battery/logic/gauge.data",
+      "minValue": -3.0,
+      "maxValue": 7.0,
+      "colorMode": "colormap",
+      "colorMap": "red-yellow-green",
+      "gradient": [
+        "#0000ff",
+        "#ff00ff"
+      ],
+      "reverse": false,
+      "reverseDirection": false,
+      "showTicks": true,
+      "tickInterval": 1,
+      "origin": 0,
+      "mirrorColorAtOrigin": false
+    },
+    "Gauge!battery_science": {
+      "foxglovePanelTitle": "SCIENCE battery: V above F´ undervoltage (tick = 0)",
+      "path": "/battery/science/gauge.data",
+      "minValue": -3.0,
+      "maxValue": 7.0,
+      "colorMode": "colormap",
+      "colorMap": "red-yellow-green",
+      "gradient": [
+        "#0000ff",
+        "#ff00ff"
+      ],
+      "reverse": false,
+      "reverseDirection": false,
+      "showTicks": true,
+      "tickInterval": 1,
+      "origin": 0,
+      "mirrorColorAtOrigin": false
+    },
+    "Gauge!battery_arm": {
+      "foxglovePanelTitle": "ARM battery: V above F´ undervoltage (tick = 0)",
+      "path": "/battery/arm/gauge.data",
+      "minValue": -3.0,
+      "maxValue": 7.0,
+      "colorMode": "colormap",
+      "colorMap": "red-yellow-green",
+      "gradient": [
+        "#0000ff",
+        "#ff00ff"
+      ],
+      "reverse": false,
+      "reverseDirection": false,
+      "showTicks": true,
+      "tickInterval": 1,
+      "origin": 0,
+      "mirrorColorAtOrigin": false
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "first": {
+      "direction": "column",
+      "first": {
+        "direction": "row",
+        "first": "Image!cam4",
+        "second": {
+          "direction": "row",
+          "first": "Image!zed",
+          "second": "Image!cam1",
+          "splitPercentage": 50
+        },
+        "splitPercentage": 33.3
+      },
+      "second": {
+        "direction": "row",
+        "first": "Image!cam0",
+        "second": {
+          "direction": "row",
+          "first": "Image!cam3",
+          "second": "Image!cam2",
+          "splitPercentage": 50
+        },
+        "splitPercentage": 33.3
+      },
+      "splitPercentage": 50
+    },
+    "second": {
+      "direction": "column",
+      "first": {
+        "direction": "row",
+        "first": {
+          "direction": "row",
+          "first": "Gauge!battery_drive",
+          "second": "Gauge!battery_logic",
+          "splitPercentage": 50
+        },
+        "second": {
+          "direction": "row",
+          "first": "Gauge!battery_science",
+          "second": "Gauge!battery_arm",
+          "splitPercentage": 50
+        },
+        "splitPercentage": 50
+      },
+      "second": {
+        "direction": "column",
+        "first": "3D!odometry",
+        "second": {
+          "direction": "column",
+          "first": {
+            "direction": "row",
+            "first": "Image!arm_cam",
+            "second": "3D!arm",
+            "splitPercentage": 50
+          },
+          "second": "map!gps",
+          "splitPercentage": 55
+        },
+        "splitPercentage": 45
+      },
+      "splitPercentage": 14
+    },
+    "splitPercentage": 62
+  }
+}
