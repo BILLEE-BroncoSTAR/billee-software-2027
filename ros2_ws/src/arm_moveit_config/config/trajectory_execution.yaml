@@ -1,0 +1,9 @@
+# How move_group runs a plan through arm_bringup's JointTrajectoryControllers (the controller
+# list itself is generated from arm_axes.yaml: launch/moveit_common.py).
+moveit_manage_controllers: false   # arm.launch.py spawns and activates them
+trajectory_execution:
+  allowed_execution_duration_scaling: 1.2
+  allowed_goal_duration_margin: 0.5
+  # rad: a plan only starts if the arm is within this of the plan's first point
+  allowed_start_tolerance: 0.01
+  execution_duration_monitoring: true

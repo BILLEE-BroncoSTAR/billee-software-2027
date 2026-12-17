@@ -395,6 +395,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/uncrustify-0.83.0-h54a6638_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/unicodedata2-18.0.0-py312h5cc1888_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/urdfdom-5.1.2-h8631160_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/urdfdom-py-1.2.1-py312hc4472d2_7.conda
       - conda: https://prefix.dev/conda-forge/linux-64/urdfdom_headers-2.1.2-hb700be7_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/utfcpp-5.0.0-ha770c72_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/viskores-1.1.1-cuda12.9_h14fae2a_1.conda
@@ -633,6 +634,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-dwb-msgs-1.1.20-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-dwb-plugins-1.1.20-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-effort-controllers-2.53.1-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-eigen-stl-containers-1.1.0-np2py312h3ba0a76_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-eigen3-cmake-module-0.1.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-example-interfaces-0.9.3-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-examples-rclcpp-minimal-action-client-0.15.5-np2py312h2ed9cc7_18.conda
@@ -662,6 +664,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-generate-parameter-library-0.7.1-np2py312h2c89a96_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-generate-parameter-library-py-0.7.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-geographic-msgs-1.0.6-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-geometric-shapes-2.3.2-np2py312h23d4cca_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-geometry-msgs-4.9.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-geometry2-0.25.20-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-gmock-vendor-1.10.9006-np2py312h2ed9cc7_18.conda
@@ -695,6 +698,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-kinematics-interface-0.4.2-np2py312h3ba0a76_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-laser-geometry-2.4.1-np2py312h3ba0a76_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-launch-1.0.14-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-launch-param-builder-0.1.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-launch-ros-0.19.13-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-launch-testing-1.0.14-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-launch-testing-ament-cmake-1.0.14-np2py312h2ed9cc7_18.conda
@@ -711,6 +715,26 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-map-msgs-2.1.0-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-mecanum-drive-controller-2.53.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-message-filters-4.3.16-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-common-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-configs-utils-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-core-2.5.9-np2py312h23d4cca_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-kinematics-2.5.9-np2py312h3ba0a76_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-msgs-2.2.1-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-planners-ompl-2.5.9-np2py312h3ba0a76_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-move-group-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-occupancy-map-monitor-2.5.9-np2py312h3ba0a76_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-planning-2.5.9-np2py312h3ba0a76_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-planning-interface-2.5.9-np2py312h3ba0a76_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-robot-interaction-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-visualization-2.5.9-np2py312h3ba0a76_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-warehouse-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-app-plugins-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-assistant-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-controllers-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-core-plugins-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-framework-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-srdf-plugins-2.5.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-simple-controller-manager-2.5.9-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nav-2d-msgs-1.1.20-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nav-2d-utils-1.1.20-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nav-msgs-4.9.1-np2py312h2ed9cc7_18.conda
@@ -745,6 +769,9 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nav2-voxel-grid-1.1.20-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nav2-waypoint-follower-1.1.20-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-navigation2-1.1.20-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-object-recognition-msgs-2.0.0-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-octomap-1.10.0-py312h24bf083_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-octomap-msgs-2.0.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-ompl-1.7.0-py312hb794ff0_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-orocos-kdl-vendor-0.2.5-np2py312h3ba0a76_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-osrf-pycommon-2.1.6-np2py312h2ed9cc7_18.conda
@@ -767,6 +794,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-qt-gui-py-common-2.2.5-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-quality-of-service-demo-cpp-0.20.9-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-quality-of-service-demo-py-0.20.9-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-random-numbers-2.0.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-range-sensor-broadcaster-2.53.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-rcl-5.3.13-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-rcl-action-5.3.13-np2py312h2ed9cc7_18.conda
@@ -885,6 +913,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-rsl-1.3.0-np2py312hef36e0a_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-rti-connext-dds-cmake-module-0.11.6-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-rttest-0.13.0-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-ruckig-0.9.2-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-rviz-assimp-vendor-11.2.26-np2py312h34c21d4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-rviz-common-11.2.26-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-rviz-default-plugins-11.2.26-np2py312h2ed9cc7_18.conda
@@ -901,6 +930,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-smclib-4.1.4-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-spdlog-vendor-1.3.1-np2py312h918b84f_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-sqlite3-vendor-0.15.16-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-srdfdom-2.0.7-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-sros2-0.10.9-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-sros2-cmake-0.10.9-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-statistics-msgs-1.2.2-np2py312h2ed9cc7_18.conda
@@ -942,9 +972,11 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-urdf-parser-plugin-2.6.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-urdfdom-5.1.2-py312h24bf083_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-urdfdom-headers-2.1.2-py312h24bf083_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-urdfdom-py-1.2.1-py312h24bf083_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-velocity-controllers-2.53.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-vision-msgs-4.1.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-visualization-msgs-4.9.1-np2py312h2ed9cc7_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-warehouse-ros-2.0.5-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-xacro-2.1.1-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-yaml-cpp-vendor-8.0.2-np2py312h2ed9cc7_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-zstd-vendor-0.15.16-np2py312h2ed9cc7_18.conda
@@ -1317,6 +1349,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/uncrustify-0.83.0-h7ac5ae9_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/unicodedata2-18.0.0-py312h84d9e0c_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/urdfdom-5.1.2-hcc88bc6_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/urdfdom-py-1.2.1-py312h37cd786_7.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/urdfdom_headers-2.1.2-hfefdfc9_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/utfcpp-5.0.0-h8af1aa0_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/viskores-1.1.1-cpu_hb695247_1.conda
@@ -1552,6 +1585,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-dwb-msgs-1.1.20-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-dwb-plugins-1.1.20-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-effort-controllers-2.53.1-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-eigen-stl-containers-1.1.0-np2py312h78fd680_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-eigen3-cmake-module-0.1.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-example-interfaces-0.9.3-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-examples-rclcpp-minimal-action-client-0.15.5-np2py312h61f2ce4_18.conda
@@ -1581,6 +1615,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-generate-parameter-library-0.7.1-np2py312h8b5252a_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-generate-parameter-library-py-0.7.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-geographic-msgs-1.0.6-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-geometric-shapes-2.3.2-np2py312habea45e_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-geometry-msgs-4.9.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-geometry2-0.25.20-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-gmock-vendor-1.10.9006-np2py312h61f2ce4_18.conda
@@ -1614,6 +1649,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-kinematics-interface-0.4.2-np2py312h78fd680_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-laser-geometry-2.4.1-np2py312h78fd680_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-launch-1.0.14-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-launch-param-builder-0.1.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-launch-ros-0.19.13-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-launch-testing-1.0.14-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-launch-testing-ament-cmake-1.0.14-np2py312h61f2ce4_18.conda
@@ -1630,6 +1666,26 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-map-msgs-2.1.0-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-mecanum-drive-controller-2.53.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-message-filters-4.3.16-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-common-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-configs-utils-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-core-2.5.9-np2py312habea45e_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-kinematics-2.5.9-np2py312h78fd680_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-msgs-2.2.1-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-planners-ompl-2.5.9-np2py312h78fd680_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-move-group-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-occupancy-map-monitor-2.5.9-np2py312h78fd680_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-planning-2.5.9-np2py312h78fd680_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-planning-interface-2.5.9-np2py312h78fd680_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-robot-interaction-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-visualization-2.5.9-np2py312h78fd680_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-warehouse-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-app-plugins-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-assistant-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-controllers-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-core-plugins-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-framework-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-srdf-plugins-2.5.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-simple-controller-manager-2.5.9-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nav-2d-msgs-1.1.20-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nav-2d-utils-1.1.20-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nav-msgs-4.9.1-np2py312h61f2ce4_18.conda
@@ -1664,6 +1720,9 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nav2-voxel-grid-1.1.20-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nav2-waypoint-follower-1.1.20-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-navigation2-1.1.20-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-object-recognition-msgs-2.0.0-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-octomap-1.10.0-py312h9804fc4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-octomap-msgs-2.0.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-ompl-1.7.0-py312h7056948_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-orocos-kdl-vendor-0.2.5-np2py312h78fd680_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-osrf-pycommon-2.1.6-np2py312h61f2ce4_18.conda
@@ -1686,6 +1745,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-qt-gui-py-common-2.2.5-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-quality-of-service-demo-cpp-0.20.9-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-quality-of-service-demo-py-0.20.9-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-random-numbers-2.0.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-range-sensor-broadcaster-2.53.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-rcl-5.3.13-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-rcl-action-5.3.13-np2py312h61f2ce4_18.conda
@@ -1804,6 +1864,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-rsl-1.3.0-np2py312h8c6fb72_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-rti-connext-dds-cmake-module-0.11.6-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-rttest-0.13.0-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-ruckig-0.9.2-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-rviz-assimp-vendor-11.2.26-np2py312h9023004_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-rviz-common-11.2.26-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-rviz-default-plugins-11.2.26-np2py312h61f2ce4_18.conda
@@ -1820,6 +1881,7 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-smclib-4.1.4-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-spdlog-vendor-1.3.1-np2py312ha677571_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-sqlite3-vendor-0.15.16-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-srdfdom-2.0.7-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-sros2-0.10.9-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-sros2-cmake-0.10.9-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-statistics-msgs-1.2.2-np2py312h61f2ce4_18.conda
@@ -1861,9 +1923,11 @@ environments:
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-urdf-parser-plugin-2.6.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-urdfdom-5.1.2-py312h9804fc4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-urdfdom-headers-2.1.2-py312h9804fc4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-urdfdom-py-1.2.1-py312h9804fc4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-velocity-controllers-2.53.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-vision-msgs-4.1.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-visualization-msgs-4.9.1-np2py312h61f2ce4_18.conda
+      - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-warehouse-ros-2.0.5-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-xacro-2.1.1-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-yaml-cpp-vendor-8.0.2-np2py312h61f2ce4_18.conda
       - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-zstd-vendor-0.15.16-np2py312h61f2ce4_18.conda
@@ -2895,7 +2959,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/fonttools?source=compressed-mapping
+  - pkg:pypi/fonttools?source=hash-mapping
   run_exports: {}
   size: 3234738
   timestamp: 1793164688563
@@ -7000,7 +7064,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/msgpack?source=compressed-mapping
+  - pkg:pypi/msgpack?source=hash-mapping
   run_exports: {}
   size: 121408
   timestamp: 1793105655215
@@ -7685,7 +7749,7 @@ packages:
   - python_abi 3.12.* *_cp312
   license: LGPL-2.1-only OR MPL-1.1
   purls:
-  - pkg:pypi/pycairo?source=compressed-mapping
+  - pkg:pypi/pycairo?source=hash-mapping
   run_exports: {}
   size: 122097
   timestamp: 1791296118521
@@ -8424,6 +8488,21 @@ packages:
     - urdfdom >=5.1.2,<5.2.0a0
   size: 104677
   timestamp: 1776667511930
+- conda: https://prefix.dev/conda-forge/linux-64/urdfdom-py-1.2.1-py312hc4472d2_7.conda
+  sha256: 3a7537544c392d5a0b5d57af3f3f5ca5436153ce730ebb3be907f3c7d9ce414a
+  md5: cb768c71bc346ff071d9470af5ce5dca
+  depends:
+  - lxml
+  - python >=3.12,<3.13.0a0
+  - pyyaml
+  - setuptools
+  license: BSD-3-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/urdfdom-py?source=hash-mapping
+  run_exports: {}
+  size: 48657
+  timestamp: 1788634631140
 - conda: https://prefix.dev/conda-forge/linux-64/urdfdom_headers-2.1.2-hb700be7_0.conda
   sha256: 2b68f0c4bca718a15f6828caeba80af183429233043c86dd971b2a10716ba648
   md5: 67a4a724845050e19ace8ddf3322c6e4
@@ -9774,7 +9853,7 @@ packages:
   - python_abi 3.12.* *_cp312
   license: BSD-3-Clause
   purls:
-  - pkg:pypi/contourpy?source=compressed-mapping
+  - pkg:pypi/contourpy?source=hash-mapping
   run_exports: {}
   size: 347296
   timestamp: 1794831525392
@@ -9788,7 +9867,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/coverage?source=compressed-mapping
+  - pkg:pypi/coverage?source=hash-mapping
   run_exports: {}
   size: 424151
   timestamp: 1794494106769
@@ -9849,7 +9928,7 @@ packages:
   - __glibc >=2.17
   license: Apache-2.0 AND BSD-3-Clause AND PSF-2.0 AND MIT
   purls:
-  - pkg:pypi/cryptography?source=compressed-mapping
+  - pkg:pypi/cryptography?source=hash-mapping
   run_exports: {}
   size: 1803580
   timestamp: 1794790427142
@@ -10309,7 +10388,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/frozenlist?source=compressed-mapping
+  - pkg:pypi/frozenlist?source=hash-mapping
   run_exports: {}
   size: 62633
   timestamp: 1792669202246
@@ -14385,7 +14464,7 @@ packages:
   - zlib-ng >=2.3.3,<2.4.0a0
   license: HPND
   purls:
-  - pkg:pypi/pillow?source=compressed-mapping
+  - pkg:pypi/pillow?source=hash-mapping
   run_exports: {}
   size: 1026437
   timestamp: 1792416402851
@@ -14446,7 +14525,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/propcache?source=compressed-mapping
+  - pkg:pypi/propcache?source=hash-mapping
   run_exports: {}
   size: 61738
   timestamp: 1793703434181
@@ -14697,7 +14776,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/pyyaml?source=compressed-mapping
+  - pkg:pypi/pyyaml?source=hash-mapping
   run_exports: {}
   size: 217345
   timestamp: 1793655094997
@@ -15252,6 +15331,21 @@ packages:
     - urdfdom >=5.1.2,<5.2.0a0
   size: 117565
   timestamp: 1776667521583
+- conda: https://prefix.dev/conda-forge/linux-aarch64/urdfdom-py-1.2.1-py312h37cd786_7.conda
+  sha256: 384dfaca71660f49b5186a450062b1259ed5016750c25559de23ded7d4730c3c
+  md5: 3a8333017b32177cea147367d81a8407
+  depends:
+  - lxml
+  - python >=3.12,<3.13.0a0
+  - pyyaml
+  - setuptools
+  license: BSD-3-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/urdfdom-py?source=hash-mapping
+  run_exports: {}
+  size: 49136
+  timestamp: 1788634598178
 - conda: https://prefix.dev/conda-forge/linux-aarch64/urdfdom_headers-2.1.2-hfefdfc9_0.conda
   sha256: 963dc0b309bb13864bc849badb04bfcb38bd4556bdddef99c3ff2ff8e9feb869
   md5: c25d41cb2ea8bb3da8b9416b3bad9144
@@ -16504,7 +16598,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/distlib?source=compressed-mapping
+  - pkg:pypi/distlib?source=hash-mapping
   run_exports: {}
   size: 305245
   timestamp: 1792175759072
@@ -17107,7 +17201,7 @@ packages:
   license: MPL-2.0
   license_family: OTHER
   purls:
-  - pkg:pypi/pytest-rerunfailures?source=compressed-mapping
+  - pkg:pypi/pytest-rerunfailures?source=hash-mapping
   run_exports: {}
   size: 26527
   timestamp: 1788434181061
@@ -17329,7 +17423,7 @@ packages:
   license: BSD-3-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/wslink?source=compressed-mapping
+  - pkg:pypi/wslink?source=hash-mapping
   run_exports: {}
   size: 37316
   timestamp: 1791494709196
@@ -19218,6 +19312,26 @@ packages:
   license: Apache-2.0
   size: 66442
   timestamp: 1778999947803
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-eigen-stl-containers-1.1.0-np2py312h3ba0a76_18.conda
+  sha256: c5bb484b0628e263ed585332adfce01fb3265f2a212e8576afe6036e1715dc18
+  md5: 7ab481b5bc4f155121453e8b570c3a97
+  depends:
+  - eigen
+  - eigen-abi-devel
+  - python
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - __glibc >=2.17,<3.0.a0
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 27217
+  timestamp: 1778813173499
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-eigen3-cmake-module-0.1.1-np2py312h2ed9cc7_18.conda
   sha256: 8a6673ccd806c0c5fbad8f003d6fa2514f3e1fa052db59be338b2b069bc5d190
   md5: 3ed5b42afe4dce40dc57debea7efd9de
@@ -19780,6 +19894,46 @@ packages:
   license: BSD-3-Clause
   size: 311838
   timestamp: 1778997118413
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-geometric-shapes-2.3.2-np2py312h23d4cca_18.conda
+  sha256: 18317ed658b33dcd5ada0f1805e3312eb6f809613fab5611a7b1cc06db34aae6
+  md5: 6d8c301349e241e4cf9cd3c4508d5020
+  depends:
+  - assimp
+  - eigen
+  - eigen-abi-devel
+  - fcl
+  - libboost
+  - libboost-devel
+  - python
+  - qhull
+  - ros-humble-console-bridge-vendor
+  - ros-humble-eigen-stl-containers
+  - ros-humble-eigen3-cmake-module
+  - ros-humble-geometry-msgs
+  - ros-humble-random-numbers
+  - ros-humble-rclcpp
+  - ros-humble-resource-retriever
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-shape-msgs
+  - ros-humble-visualization-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.12.* *_cp312
+  - octomap >=1.10.0,<1.11.0a0
+  - assimp >=6.0.5,<7.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libboost >=1.88.0,<1.89.0a0
+  - numpy >=1.23,<3
+  - fcl >=0.7.0,<0.8.0a0
+  - qhull >=2020.2,<2020.3.0a0
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 153674
+  timestamp: 1778998028008
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-geometry-msgs-4.9.1-np2py312h2ed9cc7_18.conda
   sha256: 50e5fe1ef6c30187977a9e2bf0d7c0c7b2707fed727551bd6e5397d27acc3b29
   md5: bdd10a5abd5596d2f239505efe183fd6
@@ -20481,6 +20635,27 @@ packages:
   license: Apache-2.0
   size: 227046
   timestamp: 1778813138811
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-launch-param-builder-0.1.1-np2py312h2ed9cc7_18.conda
+  sha256: df1512b3f22470352eddb22ed4c8a8e90210c914aa385215defe72a36f798977
+  md5: 05a7ada2dca235a8889905127b1f402f
+  depends:
+  - python
+  - pyyaml
+  - ros-humble-ament-index-python
+  - ros-humble-rclpy
+  - ros-humble-ros-workspace
+  - ros-humble-xacro
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=14
+  - libgcc >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 26356
+  timestamp: 1778998052563
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-launch-ros-0.19.13-np2py312h2ed9cc7_18.conda
   sha256: 700657ac4196987d37b4cdffa71953357f740e5a519fc96da3dcf989aa04efaf
   md5: 9fb738b3dbbb9bb12665aa4bdb90148a
@@ -20813,6 +20988,579 @@ packages:
   license: BSD-3-Clause
   size: 83062
   timestamp: 1778998204360
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-common-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: 5d53dbf8923d73760b1fe0d044a63e5192f759c6ff4c41f7b1ba44a94f18c638
+  md5: ded5fdc989d75ecce781a801151e5403
+  depends:
+  - python
+  - ros-humble-backward-ros
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 29525
+  timestamp: 1778995634340
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-configs-utils-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: f72485757b9008bf0bdabe908ca58d22edecd57d5b8751a6529692415c518ab2
+  md5: 01e298fe30b213f1896f9431d63d772c
+  depends:
+  - python
+  - ros-humble-ament-index-python
+  - ros-humble-launch
+  - ros-humble-launch-param-builder
+  - ros-humble-launch-ros
+  - ros-humble-ros-workspace
+  - ros-humble-srdfdom
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - __glibc >=2.17,<3.0.a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 45474
+  timestamp: 1778998608503
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-core-2.5.9-np2py312h23d4cca_18.conda
+  sha256: 40c6f537d47719a4bea107f2cb6788c587a35f7e420266c583ef5ca5032a3280
+  md5: ac3579ff42a00b7101f6d9dbd97d80d1
+  depends:
+  - assimp
+  - bullet
+  - eigen
+  - eigen-abi-devel
+  - fcl
+  - libboost-devel
+  - libboost-python-devel
+  - python
+  - ros-humble-angles
+  - ros-humble-common-interfaces
+  - ros-humble-eigen-stl-containers
+  - ros-humble-eigen3-cmake-module
+  - ros-humble-generate-parameter-library
+  - ros-humble-geometric-shapes
+  - ros-humble-geometry-msgs
+  - ros-humble-kdl-parser
+  - ros-humble-moveit-common
+  - ros-humble-moveit-msgs
+  - ros-humble-octomap
+  - ros-humble-octomap-msgs
+  - ros-humble-pluginlib
+  - ros-humble-pybind11-vendor
+  - ros-humble-random-numbers
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-ruckig
+  - ros-humble-sensor-msgs
+  - ros-humble-shape-msgs
+  - ros-humble-srdfdom
+  - ros-humble-std-msgs
+  - ros-humble-tf2
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-kdl
+  - ros-humble-trajectory-msgs
+  - ros-humble-urdf
+  - ros-humble-urdfdom
+  - ros-humble-urdfdom-headers
+  - ros-humble-visualization-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - numpy >=1.23,<3
+  - fcl >=0.7.0,<0.8.0a0
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libboost >=1.88.0,<1.89.0a0
+  - libboost-python >=1.88.0,<1.89.0a0
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - assimp >=6.0.5,<7.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 1642287
+  timestamp: 1778999847752
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-kinematics-2.5.9-np2py312h3ba0a76_18.conda
+  sha256: 58edcf85616495a34d54772b6812d832396a9504518688de6935deb089d41357
+  md5: 8f9c7afd3cb1607a8ce2956efd7416ef
+  depends:
+  - eigen
+  - eigen-abi-devel
+  - lxml
+  - python
+  - ros-humble-class-loader
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-orocos-kdl-vendor
+  - ros-humble-pluginlib
+  - ros-humble-ros-workspace
+  - ros-humble-tf2
+  - ros-humble-tf2-kdl
+  - ros-humble-urdfdom
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 350772
+  timestamp: 1779001507572
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-msgs-2.2.1-np2py312h2ed9cc7_18.conda
+  sha256: d396edfe246bda8e29edc7f78ae6acbf3e6118e2059bcb7cac5202516c352343
+  md5: 89d211907ce956290649ab297cd0aa69
+  depends:
+  - python
+  - ros-humble-action-msgs
+  - ros-humble-geometry-msgs
+  - ros-humble-object-recognition-msgs
+  - ros-humble-octomap-msgs
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-sensor-msgs
+  - ros-humble-shape-msgs
+  - ros-humble-std-msgs
+  - ros-humble-trajectory-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=14
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 1627543
+  timestamp: 1778997542800
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-planners-ompl-2.5.9-np2py312h3ba0a76_18.conda
+  sha256: 4debfa884015a42997bb1d6902a98d6c30d481b3d0a26220468dd98e6eb2e839
+  md5: e2dabeca6d33ee4bb833390858a3d6c2
+  depends:
+  - libgomp
+  - python
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-moveit-ros-planning
+  - ros-humble-ompl
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=14
+  - _openmp_mutex >=4.5
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 508348
+  timestamp: 1779001633257
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-move-group-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: a362e39e00ac9d055e0f6f579f13930164b9f920d59169c7e4986cb77ce800f0
+  md5: 7d9dc14cb571441bf9ea055d3fd82461
+  depends:
+  - python
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-kinematics
+  - ros-humble-moveit-ros-occupancy-map-monitor
+  - ros-humble-moveit-ros-planning
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-rclcpp-action
+  - ros-humble-ros-workspace
+  - ros-humble-std-srvs
+  - ros-humble-tf2
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=14
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 533764
+  timestamp: 1779001855676
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-occupancy-map-monitor-2.5.9-np2py312h3ba0a76_18.conda
+  sha256: 2ec8995d51fdcb8538572fb5888d00553f9b7dfca7a2a7e174c5439034fffa7d
+  md5: aceb2b2e593c415bef9cf71b413dd3e6
+  depends:
+  - eigen
+  - eigen-abi-devel
+  - python
+  - ros-humble-eigen3-cmake-module
+  - ros-humble-geometric-shapes
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-octomap
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.23,<3
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 375065
+  timestamp: 1779000705505
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-planning-2.5.9-np2py312h3ba0a76_18.conda
+  sha256: e74fae35b79995b594c4d609d47ddcb94417a0022c5e8fb94fd35ff75aa1a3e8
+  md5: 43c09592aa19f50c7cc6a41a254fcced
+  depends:
+  - eigen
+  - eigen-abi-devel
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-eigen3-cmake-module
+  - ros-humble-message-filters
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-moveit-ros-occupancy-map-monitor
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-rclcpp-action
+  - ros-humble-ros-workspace
+  - ros-humble-srdfdom
+  - ros-humble-tf2
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-msgs
+  - ros-humble-tf2-ros
+  - ros-humble-urdf
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.12.* *_cp312
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 1556642
+  timestamp: 1779001023006
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-planning-interface-2.5.9-np2py312h3ba0a76_18.conda
+  sha256: 54d320c367109f62b28e6348458b0ade3e5f43d0ea7c4afbd08b7f9de5a1f9af
+  md5: 6686818921694db1ea7fe67875704066
+  depends:
+  - python
+  - ros-humble-geometry-msgs
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-moveit-ros-move-group
+  - ros-humble-moveit-ros-planning
+  - ros-humble-moveit-ros-warehouse
+  - ros-humble-rclcpp
+  - ros-humble-rclcpp-action
+  - ros-humble-rclpy
+  - ros-humble-ros-workspace
+  - ros-humble-tf2
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 379629
+  timestamp: 1779002253642
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-robot-interaction-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: 5591870809866783a1aa294893b9a41ceaa40f3f6b764626e231b2eb78776d83
+  md5: 51b0d304dfbe5c94aa4b5fb6da5919e7
+  depends:
+  - python
+  - ros-humble-interactive-markers
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-ros-planning
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-tf2
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 275125
+  timestamp: 1779001723920
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-visualization-2.5.9-np2py312h3ba0a76_18.conda
+  sha256: d96811a88b99686cfeb2f92dd56a0d39237a7ddb40d0fb909a2b4ac05eec3564
+  md5: 92a9c2cdb82b0f4af3e11ae0da404f1a
+  depends:
+  - python
+  - ros-humble-geometric-shapes
+  - ros-humble-interactive-markers
+  - ros-humble-moveit-common
+  - ros-humble-moveit-ros-planning-interface
+  - ros-humble-moveit-ros-robot-interaction
+  - ros-humble-moveit-ros-warehouse
+  - ros-humble-object-recognition-msgs
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-rclpy
+  - ros-humble-ros-workspace
+  - ros-humble-rviz2
+  - ros-humble-tf2-eigen
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=14
+  - libgcc >=14
+  - qt-main >=5.15.15,<5.16.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - libgl >=1.7.0,<2.0a0
+  - numpy >=1.23,<3
+  - libopengl >=1.7.0,<2.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 1014817
+  timestamp: 1779002489328
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-ros-warehouse-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: f14113cc3daa04d4c752679e7b0f2b1382120d4955a73174fc58e6a9736387a9
+  md5: c58222d01edea5b43024ff6259108f85
+  depends:
+  - python
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-ros-planning
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-ros
+  - ros-humble-warehouse-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=14
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 672303
+  timestamp: 1779001565724
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-app-plugins-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: 178e0cee748d80eaa1b1f48c44d4a63747b9d81b0f45cd1c38354d91cdcf6a03
+  md5: 5db6d091d5ceb230c05ec9efcea1c84a
+  depends:
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-configs-utils
+  - ros-humble-moveit-ros-visualization
+  - ros-humble-moveit-setup-framework
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  - libopengl >=1.7.0,<2.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - libgl >=1.7.0,<2.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 172483
+  timestamp: 1779003209392
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-assistant-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: dbc7810bf12676d447ea01d6dcd8efadb0ba43ad35c6cc00c9985d88cc46bfda
+  md5: e4e12b5f6594d195752ac8153aace3b9
+  depends:
+  - libgl-devel
+  - libopengl-devel
+  - python
+  - qt-main
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-setup-app-plugins
+  - ros-humble-moveit-setup-controllers
+  - ros-humble-moveit-setup-core-plugins
+  - ros-humble-moveit-setup-framework
+  - ros-humble-moveit-setup-srdf-plugins
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  - libopengl >=1.7.0,<2.0a0
+  - libgl >=1.7.0,<2.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - qt-main >=5.15.15,<5.16.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 401895
+  timestamp: 1779003410545
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-controllers-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: 5a3f12bcbe52f3cd537386b196c411d35aac983263a74b29e489f2476349271e
+  md5: 1adca0e29ec6adfa76cd13810f86f46d
+  depends:
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-setup-framework
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=14
+  - libgcc >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libopengl >=1.7.0,<2.0a0
+  - libgl >=1.7.0,<2.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 311218
+  timestamp: 1779003131960
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-core-plugins-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: b105ba7d0edb70d842a75d8e3f541cbb0127328bc2747dbbbe4e9e3ac96e4917
+  md5: 21bc3116b9a433ef200a7bc2c9b2bd08
+  depends:
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-ros-visualization
+  - ros-humble-moveit-setup-framework
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-srdfdom
+  - ros-humble-urdf
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - libopengl >=1.7.0,<2.0a0
+  - numpy >=1.23,<3
+  - libgl >=1.7.0,<2.0a0
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 143325
+  timestamp: 1779003056921
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-framework-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: dba86fe3c92b0d7ced1fa06f5816a4248f310ef9e12da236bfb74ad4fff44b84
+  md5: 6a2cb0bdea1f068a0fe4cc197b4b365e
+  depends:
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-ros-planning
+  - ros-humble-moveit-ros-visualization
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-rviz-common
+  - ros-humble-rviz-rendering
+  - ros-humble-srdfdom
+  - ros-humble-urdf
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.12.* *_cp312
+  - libgl >=1.7.0,<2.0a0
+  - numpy >=1.23,<3
+  - libopengl >=1.7.0,<2.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 329570
+  timestamp: 1779002851754
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-setup-srdf-plugins-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: 139a455d36c259b4dfc0a182b51f371e1bdd6cd2549809b972d62b121437b88d
+  md5: efccd999d5158daeac99bd0533db4837
+  depends:
+  - python
+  - ros-humble-moveit-setup-framework
+  - ros-humble-pluginlib
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  - libopengl >=1.7.0,<2.0a0
+  - libgl >=1.7.0,<2.0a0
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 498958
+  timestamp: 1779003250784
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-moveit-simple-controller-manager-2.5.9-np2py312h2ed9cc7_18.conda
+  sha256: 9bc40944dd907964e57d6fc59cb178bea62f5e9e4b113dd31c4a7bf9c5e818ee
+  md5: 78668d68d8946a61c0774c5ea9beddf4
+  depends:
+  - python
+  - ros-humble-control-msgs
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-rclcpp-action
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=14
+  - libgcc >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 178470
+  timestamp: 1779000775517
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-nav-2d-msgs-1.1.20-np2py312h2ed9cc7_18.conda
   sha256: cc6a40046aa6c5288aa7adc65658066d5813f1b368d0b2b87bb536780de7ecb5
   md5: d10a4b222092efa1e861db9967300092
@@ -21751,6 +22499,63 @@ packages:
   license: Apache-2.0
   size: 23223
   timestamp: 1779002327667
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-object-recognition-msgs-2.0.0-np2py312h2ed9cc7_18.conda
+  sha256: 1da1630d3093cb611375283d7410f87293a0bd2fcd4f9d9f0fe209023af57d74
+  md5: b30620d31b6437c23b1a502b6bc82d96
+  depends:
+  - python
+  - ros-humble-action-msgs
+  - ros-humble-geometry-msgs
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-sensor-msgs
+  - ros-humble-shape-msgs
+  - ros-humble-std-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 237043
+  timestamp: 1778997275160
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-octomap-1.10.0-py312h24bf083_18.conda
+  sha256: c80acfe020f50021c3e5a834e3f6e60f45a51a6c1a99dd1d4b36bce9036e95fc
+  md5: adaef6c08cd585833a230b16a19e6e18
+  depends:
+  - octomap >=1.10.0,<1.11.0a0
+  - python
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 7276
+  timestamp: 1778812631662
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-octomap-msgs-2.0.1-np2py312h2ed9cc7_18.conda
+  sha256: f92cc31ddf7adfb587cb0925dda9506d3702542b6fbf9fc4c04b9853a060928f
+  md5: acafe2ea9e16ed4deaa844a043b21110
+  depends:
+  - python
+  - ros-humble-geometry-msgs
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-std-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 126873
+  timestamp: 1778997115779
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-ompl-1.7.0-py312hb794ff0_18.conda
   sha256: 525e9cdbc6b9644eb4c251fe045e163c465e7506d6c6c5e7be2fa0b465eb8d8d
   md5: 10f06ccc3ba5c5b98effb384460b103e
@@ -22220,6 +23025,26 @@ packages:
   license: Apache-2.0
   size: 33454
   timestamp: 1778998025559
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-random-numbers-2.0.1-np2py312h2ed9cc7_18.conda
+  sha256: 2e1fd94341ae1644371d26dc64e28bebf8d1d71245e5f88c6ae52ba1ab7552b4
+  md5: 95eb3d6ce31fc471d05c4f6fd0faa165
+  depends:
+  - libboost
+  - libboost-devel
+  - python
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - libboost >=1.88.0,<1.89.0a0
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 49092
+  timestamp: 1778813160350
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-range-sensor-broadcaster-2.53.1-np2py312h2ed9cc7_18.conda
   sha256: 40fc1291e4bf2cd08b33688abe92c48573366ef732c1ee46802b37c9af7ff730
   md5: 88df63959a480fecc95581658d202962
@@ -24931,6 +25756,23 @@ packages:
   license: Apache-2.0
   size: 54043
   timestamp: 1778995640986
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-ruckig-0.9.2-np2py312h2ed9cc7_18.conda
+  sha256: a882592b55057749c909627add40e903c743d598b29bffabc688fa03ff381e63
+  md5: a29c0fe39c7a70abdfb8b9ecc48ab521
+  depends:
+  - python
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  license: MIT
+  run_exports: {}
+  size: 129878
+  timestamp: 1778812596517
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-rviz-assimp-vendor-11.2.26-np2py312h34c21d4_18.conda
   sha256: 3a69e26580c3050b0ae5a3fa5b04f749277aacfffc4fe7dfe10d5d36569a7cab
   md5: 411a4434f3d3578187747c5d463cc32b
@@ -25362,6 +26204,30 @@ packages:
   license: Apache-2.0
   size: 24207
   timestamp: 1778813148089
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-srdfdom-2.0.7-np2py312h2ed9cc7_18.conda
+  sha256: 77a0b48ee3ace9ff141347d2bf64cc3350fd9376b3fe7b5de1c6ec9638bba1d4
+  md5: 0b8d5b2582c5ae8752d9848b2c4f2dd5
+  depends:
+  - console_bridge
+  - python
+  - ros-humble-console-bridge-vendor
+  - ros-humble-ros-workspace
+  - ros-humble-tinyxml2-vendor
+  - ros-humble-urdf
+  - ros-humble-urdfdom-py
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - console_bridge >=1.0.2,<1.1.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - libboost >=1.88.0,<1.89.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 113231
+  timestamp: 1778998235915
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-sros2-0.10.9-np2py312h2ed9cc7_18.conda
   sha256: d6c4d77b6184d02677b988bf0ecd7c5ffed123d51f5f0c16e25ec77298fcddb3
   md5: 56a17dcf49865baadb1d8c55f7c0a72b
@@ -26219,6 +27085,23 @@ packages:
   license: BSD-3-Clause
   size: 7181
   timestamp: 1778812626219
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-urdfdom-py-1.2.1-py312h24bf083_18.conda
+  sha256: 188667fdc200b0fb2dfb493293868ae04452d4a29e33dd9bc55bd0c19b7e1e69
+  md5: 9b09d47fe9ac1afc642a650a16618df0
+  depends:
+  - lxml
+  - python
+  - pyyaml
+  - ros-humble-rclpy
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - urdfdom-py >=1.2.1,<1.3.0a0
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 7254
+  timestamp: 1778998025830
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-velocity-controllers-2.53.1-np2py312h2ed9cc7_18.conda
   sha256: 843292dcf9dd7ac871043b912144604e486281406c6f7090365de5bab4c8c151
   md5: 494e1d3857cfeeac685508fdc277eb40
@@ -26279,6 +27162,36 @@ packages:
   license: Apache-2.0
   size: 299267
   timestamp: 1778997295446
+- conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-warehouse-ros-2.0.5-np2py312h2ed9cc7_18.conda
+  sha256: 34ca242ab7b7b08ac4d3ada356c5f00ac33a747aac966120257e4f2392259a0f
+  md5: 49ff3ba9b908fc91a3f5bfbdac13bf9b
+  depends:
+  - libboost-devel
+  - libboost-python-devel
+  - openssl
+  - python
+  - ros-humble-geometry-msgs
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-std-msgs
+  - ros-humble-tf2
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libboost-python >=1.88.0,<1.89.0a0
+  - python_abi 3.12.* *_cp312
+  - libboost >=1.88.0,<1.89.0a0
+  - openssl >=3.6.2,<4.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 233028
+  timestamp: 1778999044657
 - conda: https://prefix.dev/robostack-humble/linux-64/ros-humble-xacro-2.1.1-np2py312h2ed9cc7_18.conda
   sha256: fe3aa34aa8f1f1ed11319487b4d868d6f3646c378842b272b182a93835ca562c
   md5: 0b0dfc63e6d842a9d05a8a2c1024324d
@@ -28128,6 +29041,25 @@ packages:
   license: Apache-2.0
   size: 67512
   timestamp: 1778995750129
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-eigen-stl-containers-1.1.0-np2py312h78fd680_18.conda
+  sha256: e5f054b822bdf7cbbf82303a2d813381554d6d7328df804811be536b2048c5d6
+  md5: 28651ef3aa3ef1b43a76fc58e9538b64
+  depends:
+  - eigen
+  - eigen-abi-devel
+  - python
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 27251
+  timestamp: 1778813485305
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-eigen3-cmake-module-0.1.1-np2py312h61f2ce4_18.conda
   sha256: 714aa044dd73e7c7ec44f01a73ace290043029586bc8fe0bd76376eba3c2618f
   md5: 19e17a80fff444fb8ed1d25799c94144
@@ -28661,6 +29593,45 @@ packages:
   license: BSD-3-Clause
   size: 318947
   timestamp: 1778824092448
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-geometric-shapes-2.3.2-np2py312habea45e_18.conda
+  sha256: b2d34d836153011a40123d3f77a40a2775714540f885b9178bccd0dffe872d77
+  md5: 0fac578d566f934ee9cf6d296521716c
+  depends:
+  - assimp
+  - eigen
+  - eigen-abi-devel
+  - fcl
+  - libboost
+  - libboost-devel
+  - python
+  - qhull
+  - ros-humble-console-bridge-vendor
+  - ros-humble-eigen-stl-containers
+  - ros-humble-eigen3-cmake-module
+  - ros-humble-geometry-msgs
+  - ros-humble-random-numbers
+  - ros-humble-rclcpp
+  - ros-humble-resource-retriever
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-shape-msgs
+  - ros-humble-visualization-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - fcl >=0.7.0,<0.8.0a0
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - python_abi 3.12.* *_cp312
+  - qhull >=2020.2,<2020.3.0a0
+  - octomap >=1.10.0,<1.11.0a0
+  - assimp >=6.0.5,<7.0a0
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libboost >=1.88.0,<1.89.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 153390
+  timestamp: 1778824873962
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-geometry-msgs-4.9.1-np2py312h61f2ce4_18.conda
   sha256: 7a8773f81413c1af52805e40a12dd669e61a2ac06a4d09b2a219995603133f19
   md5: ad9dae6e0ca9ad8785fb27fc23b21672
@@ -29329,6 +30300,26 @@ packages:
   license: Apache-2.0
   size: 227107
   timestamp: 1778813470492
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-launch-param-builder-0.1.1-np2py312h61f2ce4_18.conda
+  sha256: 980dd0e6302f359cc98de8f4627b737525d7ba71bf1044b17e99df6249144cd0
+  md5: 301d57e6ace083618cb308d72321ded7
+  depends:
+  - python
+  - pyyaml
+  - ros-humble-ament-index-python
+  - ros-humble-rclpy
+  - ros-humble-ros-workspace
+  - ros-humble-xacro
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 26474
+  timestamp: 1778824897276
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-launch-ros-0.19.13-np2py312h61f2ce4_18.conda
   sha256: fe77b2e44d79ce8b2c03aea83bcd7207377a874d016e7102e914e085a504ea95
   md5: dc07e89141a561776f073874bb109afb
@@ -29646,6 +30637,559 @@ packages:
   license: BSD-3-Clause
   size: 83307
   timestamp: 1778825046444
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-common-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: 888351ddcd61973a8a4918f719a47a8a2ebbbd2ffbfa9724ce5d8f266621c8ed
+  md5: 7eb4d8106462ba7644a5d9b522e807ef
+  depends:
+  - python
+  - ros-humble-backward-ros
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 29443
+  timestamp: 1778822589038
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-configs-utils-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: c4dcea118fecbe4dbd05abc21422bfe91cb83922e456fbd908f54d753f7a0169
+  md5: ea4472e74e113c89f0ecc7d3582ae6d0
+  depends:
+  - python
+  - ros-humble-ament-index-python
+  - ros-humble-launch
+  - ros-humble-launch-param-builder
+  - ros-humble-launch-ros
+  - ros-humble-ros-workspace
+  - ros-humble-srdfdom
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 45376
+  timestamp: 1778825421286
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-core-2.5.9-np2py312habea45e_18.conda
+  sha256: 09392e20597f670e9d0f0593d274371e4e8e426dcf8de2315a4391b0559314ff
+  md5: 91e29f3655853928ec39ad20884fc7d6
+  depends:
+  - assimp
+  - bullet
+  - eigen
+  - eigen-abi-devel
+  - fcl
+  - libboost-devel
+  - libboost-python-devel
+  - python
+  - ros-humble-angles
+  - ros-humble-common-interfaces
+  - ros-humble-eigen-stl-containers
+  - ros-humble-eigen3-cmake-module
+  - ros-humble-generate-parameter-library
+  - ros-humble-geometric-shapes
+  - ros-humble-geometry-msgs
+  - ros-humble-kdl-parser
+  - ros-humble-moveit-common
+  - ros-humble-moveit-msgs
+  - ros-humble-octomap
+  - ros-humble-octomap-msgs
+  - ros-humble-pluginlib
+  - ros-humble-pybind11-vendor
+  - ros-humble-random-numbers
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-ruckig
+  - ros-humble-sensor-msgs
+  - ros-humble-shape-msgs
+  - ros-humble-srdfdom
+  - ros-humble-std-msgs
+  - ros-humble-tf2
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-kdl
+  - ros-humble-trajectory-msgs
+  - ros-humble-urdf
+  - ros-humble-urdfdom
+  - ros-humble-urdfdom-headers
+  - ros-humble-visualization-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - python_abi 3.12.* *_cp312
+  - assimp >=6.0.5,<7.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - fcl >=0.7.0,<0.8.0a0
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - libboost >=1.88.0,<1.89.0a0
+  - numpy >=1.23,<3
+  - libboost-python >=1.88.0,<1.89.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 1615938
+  timestamp: 1778995641972
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-kinematics-2.5.9-np2py312h78fd680_18.conda
+  sha256: e9e1768375873181b7e4e71fa9d51b3dbd5ecf24197e41609ab9041524c9f586
+  md5: 10ccb7279f6df3f0ec4bd6ab381c238d
+  depends:
+  - eigen
+  - eigen-abi-devel
+  - lxml
+  - python
+  - ros-humble-class-loader
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-orocos-kdl-vendor
+  - ros-humble-pluginlib
+  - ros-humble-ros-workspace
+  - ros-humble-tf2
+  - ros-humble-tf2-kdl
+  - ros-humble-urdfdom
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 349600
+  timestamp: 1778996901052
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-msgs-2.2.1-np2py312h61f2ce4_18.conda
+  sha256: 70f0b9794479fb882a7b3b7863b77061b30d1ce949405e2b7375a1f19b0a5122
+  md5: 56390ee1e16d8720c74b00f17cf766f8
+  depends:
+  - python
+  - ros-humble-action-msgs
+  - ros-humble-geometry-msgs
+  - ros-humble-object-recognition-msgs
+  - ros-humble-octomap-msgs
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-sensor-msgs
+  - ros-humble-shape-msgs
+  - ros-humble-std-msgs
+  - ros-humble-trajectory-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 1635851
+  timestamp: 1778824442739
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-planners-ompl-2.5.9-np2py312h78fd680_18.conda
+  sha256: 511b8ed337d439c3ae7406f90aa5b299880c1d235846ccfa153dbd74a5ca7240
+  md5: e1996d462b6fee804647aa9d054ad2c8
+  depends:
+  - libgomp
+  - python
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-moveit-ros-planning
+  - ros-humble-ompl
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - _openmp_mutex >=4.5
+  - numpy >=1.23,<3
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 497608
+  timestamp: 1778997034978
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-move-group-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: 23b48f6cddef5ebbc2cb4accaa35c0e8cea236a7475264ba0ac0a8bf973589e1
+  md5: dc2463ef51222072ff397e1ab104e01e
+  depends:
+  - python
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-kinematics
+  - ros-humble-moveit-ros-occupancy-map-monitor
+  - ros-humble-moveit-ros-planning
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-rclcpp-action
+  - ros-humble-ros-workspace
+  - ros-humble-std-srvs
+  - ros-humble-tf2
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 534094
+  timestamp: 1778997269296
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-occupancy-map-monitor-2.5.9-np2py312h78fd680_18.conda
+  sha256: 7119cb70f4932b0eed29cfa906dc2268beba2f419fce5fa39ac24ad2c157c8d6
+  md5: c6caedf68afef273840805b4e9e03111
+  depends:
+  - eigen
+  - eigen-abi-devel
+  - python
+  - ros-humble-eigen3-cmake-module
+  - ros-humble-geometric-shapes
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-octomap
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 371154
+  timestamp: 1778996277269
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-planning-2.5.9-np2py312h78fd680_18.conda
+  sha256: 564576cfb442f107ccde5c0575d611792503dc821a3748142275ae75445b291c
+  md5: 58ca27f2d53950ca73647649e37732b3
+  depends:
+  - eigen
+  - eigen-abi-devel
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-eigen3-cmake-module
+  - ros-humble-message-filters
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-moveit-ros-occupancy-map-monitor
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-rclcpp-action
+  - ros-humble-ros-workspace
+  - ros-humble-srdfdom
+  - ros-humble-tf2
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-msgs
+  - ros-humble-tf2-ros
+  - ros-humble-urdf
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - python_abi 3.12.* *_cp312
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 1550018
+  timestamp: 1778996611132
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-planning-interface-2.5.9-np2py312h78fd680_18.conda
+  sha256: bf2e6a8dafbd87f3ea0c369e1d29e52d48a6548a68cd1a2bb1e372bd93cc9a56
+  md5: e41d12949f55a3e74df2be7dc9830852
+  depends:
+  - python
+  - ros-humble-geometry-msgs
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-msgs
+  - ros-humble-moveit-ros-move-group
+  - ros-humble-moveit-ros-planning
+  - ros-humble-moveit-ros-warehouse
+  - ros-humble-rclcpp
+  - ros-humble-rclcpp-action
+  - ros-humble-rclpy
+  - ros-humble-ros-workspace
+  - ros-humble-tf2
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 378421
+  timestamp: 1778997697539
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-robot-interaction-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: 85e3492479dae87a9721aa16ad31aab8ec7f384346d338a33497f068a7ee99ed
+  md5: 4754e526d77e4a96d60d605bc8f26d61
+  depends:
+  - python
+  - ros-humble-interactive-markers
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-ros-planning
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-tf2
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 266645
+  timestamp: 1778997108653
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-visualization-2.5.9-np2py312h78fd680_18.conda
+  sha256: e3202dde66a7a401c44c48d7449802054ef1e533df1d84476ba4845700982302
+  md5: dc011f258511569e195430c01e6977aa
+  depends:
+  - python
+  - ros-humble-geometric-shapes
+  - ros-humble-interactive-markers
+  - ros-humble-moveit-common
+  - ros-humble-moveit-ros-planning-interface
+  - ros-humble-moveit-ros-robot-interaction
+  - ros-humble-moveit-ros-warehouse
+  - ros-humble-object-recognition-msgs
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-rclpy
+  - ros-humble-ros-workspace
+  - ros-humble-rviz2
+  - ros-humble-tf2-eigen
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - libgl >=1.7.0,<2.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  - libopengl >=1.7.0,<2.0a0
+  - eigen-abi >=3.4.0.100,<3.4.0.101.0a0
+  - qt-main >=5.15.15,<5.16.0a0
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 991873
+  timestamp: 1778997939524
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-ros-warehouse-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: 6c041a23b3d5039b6e5bc979af895ab086fedc4a58f0ad63c02af03bb2acf9ff
+  md5: 70055388b4d95f06b627b7522bfacd5c
+  depends:
+  - python
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-ros-planning
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-tf2-eigen
+  - ros-humble-tf2-ros
+  - ros-humble-warehouse-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 671948
+  timestamp: 1778996974346
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-app-plugins-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: bfc76a88ac95ae64e7eb3738604156ec65f7eea0186e07569215aa08598537e4
+  md5: c1bddd1fd16336de70782d4f34d1d9c3
+  depends:
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-configs-utils
+  - ros-humble-moveit-ros-visualization
+  - ros-humble-moveit-setup-framework
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libopengl >=1.7.0,<2.0a0
+  - libgl >=1.7.0,<2.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 170430
+  timestamp: 1778998630644
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-assistant-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: 38f68f16ce0058e2468e9c4e96ca84eced2990d7231a741d0b4257c161ece853
+  md5: eec3ff25310214d863c97fd935eb379a
+  depends:
+  - libgl-devel
+  - libopengl-devel
+  - python
+  - qt-main
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-setup-app-plugins
+  - ros-humble-moveit-setup-controllers
+  - ros-humble-moveit-setup-core-plugins
+  - ros-humble-moveit-setup-framework
+  - ros-humble-moveit-setup-srdf-plugins
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - libopengl >=1.7.0,<2.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - qt-main >=5.15.15,<5.16.0a0
+  - libgl >=1.7.0,<2.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 415520
+  timestamp: 1778998791882
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-controllers-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: fbb09bf1453f74df8cd33263d5e876fc23102db70f7ec40f63e0473701133fbb
+  md5: 8f837d90fa71291f03d9297a317ffc5c
+  depends:
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-setup-framework
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - libopengl >=1.7.0,<2.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libgl >=1.7.0,<2.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 309365
+  timestamp: 1778998568801
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-core-plugins-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: 532c78fe422f8d247776c08031358cb1e1e01d9eee358120df30af960dc863fa
+  md5: 745a5caf35145254575d7283bc801744
+  depends:
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-ros-visualization
+  - ros-humble-moveit-setup-framework
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-srdfdom
+  - ros-humble-urdf
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - libopengl >=1.7.0,<2.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libgl >=1.7.0,<2.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 143233
+  timestamp: 1778998487744
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-framework-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: 489e0791f585b087c96952cb89a4839c4f135619eecb23a0f4dfa100dbc9fae1
+  md5: 695515ed26346b63b48678a34d0623ea
+  depends:
+  - python
+  - ros-humble-ament-index-cpp
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-moveit-ros-planning
+  - ros-humble-moveit-ros-visualization
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-rviz-common
+  - ros-humble-rviz-rendering
+  - ros-humble-srdfdom
+  - ros-humble-urdf
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libgl >=1.7.0,<2.0a0
+  - libopengl >=1.7.0,<2.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 328490
+  timestamp: 1778998280474
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-setup-srdf-plugins-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: 6e61fc13738fd3bbe3292f105e3b1494545102d37fb221a796a4d566f0ab9d86
+  md5: 982d6b0c2fcb9202cb32e087abcee427
+  depends:
+  - python
+  - ros-humble-moveit-setup-framework
+  - ros-humble-pluginlib
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - libgl >=1.7.0,<2.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - libopengl >=1.7.0,<2.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 488736
+  timestamp: 1778998668804
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-moveit-simple-controller-manager-2.5.9-np2py312h61f2ce4_18.conda
+  sha256: a91ead4732d7f84f5b7dd30f7677df7ecf11e9e3a4ccf9a5d1cb5a73dfdf03f1
+  md5: 8c6fb9efd9dde1512ec1fd4d2f6ea821
+  depends:
+  - python
+  - ros-humble-control-msgs
+  - ros-humble-moveit-common
+  - ros-humble-moveit-core
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-rclcpp-action
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 178543
+  timestamp: 1778996346505
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-nav-2d-msgs-1.1.20-np2py312h61f2ce4_18.conda
   sha256: e23d0e3d6571334ba0b494879d96a12a79ac7bbe45f588de1d9a37a64f2532cc
   md5: 5e72e93430ba82be726f3511b92c1a45
@@ -30550,6 +32094,61 @@ packages:
   license: Apache-2.0
   size: 23278
   timestamp: 1778997813297
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-object-recognition-msgs-2.0.0-np2py312h61f2ce4_18.conda
+  sha256: 258cb3b89b2856afc18f1766211a4344422c1d27387208a88d432d37041f11d6
+  md5: e5f3145bfe0c933833ab70664d93601b
+  depends:
+  - python
+  - ros-humble-action-msgs
+  - ros-humble-geometry-msgs
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-sensor-msgs
+  - ros-humble-shape-msgs
+  - ros-humble-std-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.23,<3
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 242884
+  timestamp: 1778824240951
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-octomap-1.10.0-py312h9804fc4_18.conda
+  sha256: 0b47167a72a7e072bd5aea4e9b9629b212349484a7ab91a13c4902b18c46842d
+  md5: 45ed50e51212fbc86b3798de0975592f
+  depends:
+  - octomap >=1.10.0,<1.11.0a0
+  - python
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 7281
+  timestamp: 1778812927736
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-octomap-msgs-2.0.1-np2py312h61f2ce4_18.conda
+  sha256: acb2120dd3b59c5a49b31993eee9517016b26ee2fc5bfb608a99f3dfcecc11b3
+  md5: bc31750dad5d3f986223c92437658dbd
+  depends:
+  - python
+  - ros-humble-geometry-msgs
+  - ros-humble-ros-workspace
+  - ros-humble-rosidl-default-runtime
+  - ros-humble-std-msgs
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 131617
+  timestamp: 1778824093234
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-ompl-1.7.0-py312h7056948_18.conda
   sha256: a9fc6adb7e47cedadda8cb3ff3f58ddad7aab847fbca3956a7425b3f07cbd0ca
   md5: 43c8ddcbbff2127cfe5c2a7dccf14bb2
@@ -30998,6 +32597,25 @@ packages:
   license: Apache-2.0
   size: 33528
   timestamp: 1778824859463
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-random-numbers-2.0.1-np2py312h61f2ce4_18.conda
+  sha256: 7f0f00e219288c6a2264cbac24c73dc37a5ac6406ab8e85c6ca2127c6cae3f18
+  md5: d9d4edd6a3cb70f79cbe590cf06ae49f
+  depends:
+  - libboost
+  - libboost-devel
+  - python
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libgcc >=14
+  - libstdcxx >=14
+  - numpy >=1.23,<3
+  - libboost >=1.88.0,<1.89.0a0
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 48365
+  timestamp: 1778813476850
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-range-sensor-broadcaster-2.53.1-np2py312h61f2ce4_18.conda
   sha256: e42378ee05db2745e2002b5bcd4dbdc771d52f68593cf1dfb7b565b011c7dd11
   md5: eba8eace2e89a673cf78d0d1c0b49fdc
@@ -33591,6 +35209,22 @@ packages:
   license: Apache-2.0
   size: 54823
   timestamp: 1778822600274
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-ruckig-0.9.2-np2py312h61f2ce4_18.conda
+  sha256: ac8b5d287ed57579357c785d2ad9a2baa7c7a48e57544e4dfe46e2e550d61029
+  md5: c11c41f99ff7fddfa0241b2d9a3bfd8a
+  depends:
+  - python
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  license: MIT
+  run_exports: {}
+  size: 121080
+  timestamp: 1778812894976
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-rviz-assimp-vendor-11.2.26-np2py312h9023004_18.conda
   sha256: 849e7e81bd3a76b4ecce45224b731cc6ac3e2371bdf4fc4ea11ee70a245d78c8
   md5: 4d99c9ab958586bdcdc7400960707fef
@@ -34006,6 +35640,29 @@ packages:
   license: Apache-2.0
   size: 24270
   timestamp: 1778813480417
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-srdfdom-2.0.7-np2py312h61f2ce4_18.conda
+  sha256: 222c37fba31bbc2f224a4c6b156491022c7308eda42f11c0061a7f53764d066c
+  md5: 79ec498ef0d68cceccb97a3c0cd0ef29
+  depends:
+  - console_bridge
+  - python
+  - ros-humble-console-bridge-vendor
+  - ros-humble-ros-workspace
+  - ros-humble-tinyxml2-vendor
+  - ros-humble-urdf
+  - ros-humble-urdfdom-py
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - console_bridge >=1.0.2,<1.1.0a0
+  - libboost >=1.88.0,<1.89.0a0
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 109150
+  timestamp: 1778825079047
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-sros2-0.10.9-np2py312h61f2ce4_18.conda
   sha256: fbc9f3bdc863ee5857bc380cd139b4572b831e8c914168cfe19020b14a9f3384
   md5: 2849c0d81ee10f13d782d62bf37ae618
@@ -34824,6 +36481,23 @@ packages:
   license: BSD-3-Clause
   size: 7173
   timestamp: 1778812928898
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-urdfdom-py-1.2.1-py312h9804fc4_18.conda
+  sha256: f9f78b92d26ca39a6cbcb52ff5a7bdae4fb65f19c946b4e772d23c1a67d28feb
+  md5: 827f591f7da173a8749db9c9fc50cd89
+  depends:
+  - lxml
+  - python
+  - pyyaml
+  - ros-humble-rclpy
+  - ros-humble-ros-workspace
+  - ros2-distro-mutex 0.9.* humble_*
+  - urdfdom-py >=1.2.1,<1.3.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 7254
+  timestamp: 1778824870729
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-velocity-controllers-2.53.1-np2py312h61f2ce4_18.conda
   sha256: d6a0285a8b5e7c0f86e34b778f71f268327e88b6008c535ac3a6d4324716084e
   md5: 3a3a127fc75b58de6e58e0281afaeacf
@@ -34881,6 +36555,35 @@ packages:
   license: Apache-2.0
   size: 304269
   timestamp: 1778824258651
+- conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-warehouse-ros-2.0.5-np2py312h61f2ce4_18.conda
+  sha256: 1fd7fcb9ca9497f721d0be521b9f296123ba43b1b63c75f843d48e7a10724392
+  md5: e4ff7ec144ed228578cab9c0009894e6
+  depends:
+  - libboost-devel
+  - libboost-python-devel
+  - openssl
+  - python
+  - ros-humble-geometry-msgs
+  - ros-humble-pluginlib
+  - ros-humble-rclcpp
+  - ros-humble-ros-workspace
+  - ros-humble-std-msgs
+  - ros-humble-tf2
+  - ros-humble-tf2-geometry-msgs
+  - ros-humble-tf2-ros
+  - ros2-distro-mutex 0.9.* humble_*
+  - libstdcxx >=14
+  - libgcc >=14
+  - openssl >=3.6.2,<4.0a0
+  - libboost >=1.88.0,<1.89.0a0
+  - ros2-distro-mutex >=0.9.0,<0.10.0a0
+  - libboost-python >=1.88.0,<1.89.0a0
+  - numpy >=1.23,<3
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  run_exports: {}
+  size: 237517
+  timestamp: 1778994877662
 - conda: https://prefix.dev/robostack-humble/linux-aarch64/ros-humble-xacro-2.1.1-np2py312h61f2ce4_18.conda
   sha256: 305f81e5197fb160518c8b7bfda6bd162fd1750947c73d39e33f06e94a0a3379
   md5: b4c40da79c7330c7008b393cc905c6e7

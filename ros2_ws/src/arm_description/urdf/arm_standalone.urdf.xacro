@@ -5,26 +5,33 @@
      TF without either URDF containing the other (and without touching robot_description, which
      the Gazebo sim builds from).
 
-       xacro arm_standalone.urdf.xacro mount_xyz:="0.25 0 0.329" camera_xyz:="-0.09 0 0.045"
+       xacro arm_standalone.urdf.xacro mount_xyz:="0.352 0 0.319" camera_xyz:="0.076 0 0.055"
 
-     Every default below is a PLACEHOLDER until the new arm is measured: mount_* is where the
-     arm's base sits on the rover (base_link: midway between the centre wheel axles, x forward,
-     z up; 0.329 m is the top of the chassis mesh), camera_* where the D435i sits on the end
-     effector (see arm.urdf.xacro). -->
+     Every default below is a PLACEHOLDER until the arm is measured on the rover: mount_* is
+     where the arm's base_link origin sits in the rover's base_link (midway between the centre
+     wheel axles, x forward, z up). 0.352 0 0.319 is ESTIMATED from the first Fusion export,
+     which still had the chassis: the arm's origin was 10 mm behind the chassis box's front face
+     and 10 mm below its top, on its centreline, and that box is lined up here with the front
+     and top of the rover's chassis mesh (front 0.3624, top 0.329). camera_* is where the D435i
+     sits on the grabber, tcp_xyz the grabber's tip (see arm.urdf.xacro).
+     The MoveIt model (arm_moveit_config/urdf/billee_arm_moveit.urdf.xacro) includes this file:
+     the same arguments, so it plans with the TF this publishes. -->
 <robot name="billee_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="parent" default="base_link"/>
   <xacro:arg name="prefix" default="arm_"/>
-  <xacro:arg name="mount_xyz" default="0.25 0 0.329"/>
+  <xacro:arg name="mount_xyz" default="0.352 0 0.319"/>
   <xacro:arg name="mount_rpy" default="0 0 0"/>
   <xacro:arg name="camera" default="true"/>
-  <xacro:arg name="camera_xyz" default="-0.09 0 0.045"/>
-  <xacro:arg name="camera_rpy" default="0 0 3.14159265"/>
+  <xacro:arg name="camera_xyz" default="0.076 0 0.055"/>
+  <xacro:arg name="camera_rpy" default="0 0 0"/>
+  <xacro:arg name="tcp_xyz" default="0.153 0 0"/>
 
   <xacro:include filename="$(find arm_description)/urdf/arm.urdf.xacro"/>
 
   <link name="$(arg parent)"/>
   <xacro:billee_arm parent="$(arg parent)" prefix="$(arg prefix)" camera="$(arg camera)"
-                    camera_xyz="$(arg camera_xyz)" camera_rpy="$(arg camera_rpy)">
+                    camera_xyz="$(arg camera_xyz)" camera_rpy="$(arg camera_rpy)"
+                    tcp_xyz="$(arg tcp_xyz)">
     <origin xyz="$(arg mount_xyz)" rpy="$(arg mount_rpy)"/>
   </xacro:billee_arm>
 </robot>

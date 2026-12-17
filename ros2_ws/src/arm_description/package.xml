@@ -3,7 +3,7 @@
 <package format="3">
   <name>arm_description</name>
   <version>0.0.0</version>
-  <description>The BILLEE arm's URDF on the rover, with the RealSense D435i on its end effector, and the robot_state_publisher that turns /arm/joint_states into TF. The arm model is a placeholder (the B-004 arm) until the new arm's URDF is imported with import_urdf.</description>
+  <description>The BILLEE arm's URDF on the rover, with the RealSense D435i on its end effector, and the robot_state_publisher that turns /arm/joint_states into TF. The arm model is generated from the Fusion export by import_urdf.</description>
   <maintainer email="adpoitras@gmail.com">ros_user</maintainer>
   <license>Apache-2.0</license>
 
