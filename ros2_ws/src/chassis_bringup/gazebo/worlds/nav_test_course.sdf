@@ -1,0 +1,191 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="nav_test_course">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <gravity>0 0 -3.71</gravity>
+    <scene>
+      <ambient>0.45 0.38 0.33 1</ambient>
+      <background>0.78 0.63 0.50 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>1.0 0.93 0.82 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <direction>-0.5 0.25 -0.85</direction>
+    </light>
+
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>300 300</size></plane></geometry>
+          <surface><friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>300 300</size></plane></geometry>
+          <material>
+            <ambient>0.50 0.31 0.21 1</ambient>
+            <diffuse>0.50 0.31 0.21 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <include>
+      <uri>model://mars_rock_boulder_S_1</uri>
+      <name>laneS_boulder</name>
+      <pose>6.000 -4.500 0.000 0.000 0.000 2.219</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_angular_S_1</uri>
+      <name>laneS_angular</name>
+      <pose>11.000 -4.500 0.000 0.000 0.000 -1.170</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_slab_S_1</uri>
+      <name>laneS_slab</name>
+      <pose>16.000 -4.500 0.000 0.000 0.000 0.563</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_vesicular_S_1</uri>
+      <name>laneS_vesicular</name>
+      <pose>21.000 -4.500 0.000 0.000 0.000 -2.889</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_cobble_S_1</uri>
+      <name>laneS_cobble</name>
+      <pose>26.000 -4.500 0.000 0.000 0.000 -1.422</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_M_1</uri>
+      <name>laneM_boulder</name>
+      <pose>6.000 -1.500 0.000 0.000 0.000 -1.030</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_angular_M_1</uri>
+      <name>laneM_angular</name>
+      <pose>11.000 -1.500 0.000 0.000 0.000 -2.998</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_slab_M_1</uri>
+      <name>laneM_slab</name>
+      <pose>16.000 -1.500 0.000 0.000 0.000 1.210</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_vesicular_M_1</uri>
+      <name>laneM_vesicular</name>
+      <pose>21.000 -1.500 0.000 0.000 0.000 -0.426</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_cobble_M_1</uri>
+      <name>laneM_cobble</name>
+      <pose>26.000 -1.500 0.000 0.000 0.000 2.733</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_L_1</uri>
+      <name>laneL_boulder</name>
+      <pose>6.000 1.500 0.000 0.000 0.000 -0.201</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_angular_L_1</uri>
+      <name>laneL_angular</name>
+      <pose>11.000 1.500 0.000 0.000 0.000 -2.685</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_slab_L_1</uri>
+      <name>laneL_slab</name>
+      <pose>16.000 1.500 0.000 0.000 0.000 2.159</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_vesicular_L_1</uri>
+      <name>laneL_vesicular</name>
+      <pose>21.000 1.500 0.000 0.000 0.000 1.756</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_cobble_L_1</uri>
+      <name>laneL_cobble</name>
+      <pose>26.000 1.500 0.000 0.000 0.000 1.489</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>laneXL_boulder</name>
+      <pose>6.000 4.500 0.000 0.000 0.000 -2.458</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_angular_XL_1</uri>
+      <name>laneXL_angular</name>
+      <pose>11.000 4.500 0.000 0.000 0.000 1.840</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_slab_XL_1</uri>
+      <name>laneXL_slab</name>
+      <pose>16.000 4.500 0.000 0.000 0.000 -2.287</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_vesicular_XL_1</uri>
+      <name>laneXL_vesicular</name>
+      <pose>21.000 4.500 0.000 0.000 0.000 0.558</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_cobble_XL_1</uri>
+      <name>laneXL_cobble</name>
+      <pose>26.000 4.500 0.000 0.000 0.000 0.326</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>wall_0</name>
+      <pose>45.000 -5.744 0.000 0.000 0.000 0.000</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>wall_1</name>
+      <pose>45.000 -4.893 0.000 0.000 0.000 0.000</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>wall_2</name>
+      <pose>45.000 -4.043 0.000 0.000 0.000 0.000</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>wall_3</name>
+      <pose>45.000 -1.542 0.000 0.000 0.000 0.000</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>wall_4</name>
+      <pose>45.000 0.559 0.000 0.000 0.000 0.000</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>wall_5</name>
+      <pose>45.000 2.410 0.000 0.000 0.000 0.000</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>wall_6</name>
+      <pose>45.000 4.060 0.000 0.000 0.000 0.000</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>wall_7</name>
+      <pose>45.000 4.911 0.000 0.000 0.000 0.000</pose>
+    </include>
+    <include>
+      <uri>model://mars_rock_boulder_XL_1</uri>
+      <name>wall_8</name>
+      <pose>45.000 5.762 0.000 0.000 0.000 0.000</pose>
+    </include>
+  </world>
+</sdf>

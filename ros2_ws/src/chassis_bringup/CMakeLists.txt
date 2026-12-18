@@ -23,7 +23,7 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
-install(DIRECTORY launch config rviz foxglove
+install(DIRECTORY launch config rviz foxglove gazebo
   DESTINATION share/${PROJECT_NAME}
 )
 

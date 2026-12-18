@@ -83,6 +83,7 @@ ros-humble-teleop-twist-keyboard = "*"
 ros-humble-navigation2 = ">=1.1.20,<2"
 ros-humble-nav2-bringup = ">=1.1.20,<2"
 ros-humble-robot-localization = ">=3.5.4,<4"
+ros-humble-twist-mux = ">=4.3.0,<5"
 # Keeps ROS on the lock's RoboStack build (0.9 = build 18, Python 3.12). Without it, adding any
 # package lets the solver move all of ROS to a newer build (Python 3.14) in the same `pixi lock`.
 ros2-distro-mutex = "0.9.*"

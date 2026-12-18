@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="mars_rock_cobble_S_1">
+    <static>true</static>
+    <link name="link">
+      <inertial>
+        <pose>-0.00023 0.00012 0.01748 0 0 0</pose>
+        <mass>0.3294</mass>
+        <inertia>
+          <ixx>0.000100916</ixx><ixy>-1.28521e-07</ixy><ixz>-1.06736e-06</ixz>
+          <iyy>0.000131882</iyy><iyz>2.22404e-06</iyz><izz>0.000170773</izz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry>
+          <mesh><uri>meshes/rock_collision.obj</uri></mesh>
+        </geometry>
+        <surface>
+          <friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <mesh><uri>meshes/rock.obj</uri></mesh>
+        </geometry>
+        <material>
+          <ambient>0.330 0.250 0.200 1</ambient>
+          <diffuse>0.330 0.250 0.200 1</diffuse>
+          <pbr>
+            <metal>
+              <albedo_map>materials/textures/rock_albedo.png</albedo_map>
+              <normal_map>materials/textures/rock_normal.png</normal_map>
+              <roughness_map>materials/textures/rock_roughness.png</roughness_map>
+              <metalness>0.0</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

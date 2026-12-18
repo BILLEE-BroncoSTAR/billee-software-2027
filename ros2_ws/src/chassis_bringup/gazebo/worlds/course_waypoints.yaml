@@ -1,0 +1,42 @@
+# World-frame coordinates in metres. Rover spawns at 'start' facing +x (yaw 0).
+# Lanes: one obstacle per shape, centred in the lane, 5 m apart. Heights are the pass/fail variable.
+lanes:
+  - name: lane_S
+    obstacle_height_m: 0.04
+    start: {x: 0.00, y: -4.50}
+    goal:  {x: 32.00, y: -4.50}
+    obstacles: [{shape: boulder, x: 6.0}, {shape: angular, x: 11.0}, {shape: slab, x: 16.0}, {shape: vesicular, x: 21.0}, {shape: cobble, x: 26.0}]
+  - name: lane_M
+    obstacle_height_m: 0.09
+    start: {x: 0.00, y: -1.50}
+    goal:  {x: 32.00, y: -1.50}
+    obstacles: [{shape: boulder, x: 6.0}, {shape: angular, x: 11.0}, {shape: slab, x: 16.0}, {shape: vesicular, x: 21.0}, {shape: cobble, x: 26.0}]
+  - name: lane_L
+    obstacle_height_m: 0.2
+    start: {x: 0.00, y: 1.50}
+    goal:  {x: 32.00, y: 1.50}
+    obstacles: [{shape: boulder, x: 6.0}, {shape: angular, x: 11.0}, {shape: slab, x: 16.0}, {shape: vesicular, x: 21.0}, {shape: cobble, x: 26.0}]
+  - name: lane_XL
+    obstacle_height_m: 0.45
+    start: {x: 0.00, y: 4.50}
+    goal:  {x: 32.00, y: 4.50}
+    obstacles: [{shape: boulder, x: 6.0}, {shape: angular, x: 11.0}, {shape: slab, x: 16.0}, {shape: vesicular, x: 21.0}, {shape: cobble, x: 26.0}]
+# Gate wall: gap is measured between the facing bounding-box edges of the two rocks
+# (the real surface gap can be a few cm wider because the rocks are lumpy).
+gates:
+  - name: gate_1
+    gap_m: 1.60
+    start: {x: 38.00, y: -2.80}
+    goal:  {x: 52.00, y: -2.80}
+  - name: gate_2
+    gap_m: 1.20
+    start: {x: 38.00, y: -0.50}
+    goal:  {x: 52.00, y: -0.50}
+  - name: gate_3
+    gap_m: 0.95
+    start: {x: 38.00, y: 1.48}
+    goal:  {x: 52.00, y: 1.48}
+  - name: gate_4
+    gap_m: 0.75
+    start: {x: 38.00, y: 3.23}
+    goal:  {x: 52.00, y: 3.23}

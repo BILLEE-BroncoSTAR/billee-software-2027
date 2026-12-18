@@ -39,9 +39,12 @@ flowchart TB
     RM --- REALB
 
     JSB -->|"/joint_states"| RSP["robot_state_publisher"] --> TF["/tf, /tf_static"]
-    VIO["synthetic VIO (zed2i pkg)<br/>/depth_cam/vio/odom"] -->|"pose x, y, yaw"| EKF["robot_localization EKF<br/>(sim: navigation:=true, real: vio:=true)"]
+    VIO["synthetic VIO (zed2i pkg)<br/>/depth_cam/vio/odom"] -->|"pose x, y, yaw"| EKF["robot_localization local EKF<br/>(sim: navigation:=true, real: vio:=true)"]
     DDC -->|"/diff_drive_controller/odom<br/>vx, vyaw"| EKF
     EKF -->|"odom → base_footprint"| TF
+    GPS["GPS /gps → navsat_transform<br/>(sim only)"] -->|"/odometry/gps x, y"| GEKF["global EKF<br/>(sim only)"]
+    DDC -->|"vx, vy, vyaw"| GEKF
+    GEKF -->|"map → odom"| TF
     TF --> FB["foxglove_bridge :8765"] <--> FGS
 ```
 
@@ -71,14 +74,25 @@ The CAN node ID ↔ wheel map has two copies, kept in sync by hand: `odesc/confi
 
 ## Odometry and TF
 
-The TF tree is `odom → base_footprint → base_link → …`. `base_footprint` is the URDF root, on
-the ground directly below `base_link` (the turning centre), and `robot_state_publisher` publishes everything below it. `diff_drive_controller`
-publishes `/diff_drive_controller/odom` but, in `controllers.yaml`, no TF (`enable_odom_tf: false`). In sim the
-`odom → base_footprint` TF comes from the EKF in `navigation/launch/pose_estim.launch.py`
-(`sim_gz.launch.py navigation:=true`, the default). The EKF
-(`navigation/config/ekf_sim.yaml`, `two_d_mode: true`) fuses wheel odometry
-(`/diff_drive_controller/odom`) as velocity only (`vx`, `vyaw`) and the synthetic VIO
-(`/depth_cam/vio/odom`) as pose only (`x`, `y`, `yaw`), so position isn't counted twice.
+The TF tree is `map → odom → base_footprint → base_link → …` in the sim, and
+`odom → base_footprint → base_link → …` on the rover, which has no `map` frame yet.
+`base_footprint` is the URDF root, on the ground directly below `base_link` (the turning centre),
+and `robot_state_publisher` publishes everything below it, including `gps_link`.
+`diff_drive_controller` publishes `/diff_drive_controller/odom` but, in `controllers.yaml`, no TF
+(`enable_odom_tf: false`).
+
+| Transform | Sim publisher | Rover publisher |
+|---|---|---|
+| `map → odom` | global EKF `ekf_filter_node_map` | none |
+| `odom → base_footprint` | local EKF `ekf_filter_node_odom` | `diff_drive_controller` (`vio:=false`) or EKF `ekf_filter_node` (`vio:=true`) |
+
+**Sim.** Both EKFs and `navsat_transform_node` start from `navigation/launch/pose_estim.launch.py`
+(`sim_gz.launch.py navigation:=true`, the default), configured by `navigation/config/ekf_sim.yaml`
+(`two_d_mode: true`). The local filter fuses wheel odometry (`/diff_drive_controller/odom`) as
+velocity only (`vx`, `vy`, `vyaw`) and the synthetic VIO (`/depth_cam/vio/odom`) as pose only (`x`,
+`y`, `yaw`), so position isn't counted twice. The global filter fuses the Gazebo GPS, converted by
+navsat into `/odometry/gps`, plus the same wheel velocities, and publishes `map → odom`. Details
+and its limits (heading from wheels only, start heading must be east): [navigation.md](navigation.md#ekf-robot_localization).
 
 On the real path, `odom → base_footprint` has one of two publishers, chosen by
 `rover.launch.py vio:=`:

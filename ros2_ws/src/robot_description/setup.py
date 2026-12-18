@@ -21,6 +21,7 @@ setup(
         (os.path.join('share', package_name, 'urdf'), files('urdf/*')),
         (os.path.join('share', package_name, 'config'), files('config/*')),
         (os.path.join('share', package_name, 'meshes'), files('meshes/*')),
+        (os.path.join('share', package_name, 'worlds'), files('worlds/*')),
         ('share/' + package_name, ['package.xml']),
     ],
     install_requires=['setuptools'],

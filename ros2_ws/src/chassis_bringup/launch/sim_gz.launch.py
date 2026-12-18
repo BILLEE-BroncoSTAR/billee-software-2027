@@ -5,7 +5,8 @@ from launch_ros.parameter_descriptions import ParameterValue
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
-from launch.actions import OpaqueFunction
+from launch.actions import LogInfo, OpaqueFunction, RegisterEventHandler
+from launch.event_handlers import OnProcessExit
 from launch_ros.substitutions import FindPackageShare
 
 import glob
@@ -30,12 +31,25 @@ _gui_plugin_dirs = sorted(
 )
 _gui_plugin_path = _gui_plugin_dirs[-1] if _gui_plugin_dirs else ""
 
+world_pkg = LaunchConfiguration("world_pkg")
+world_models_path = PathJoinSubstitution([
+    FindPackageShare(world_pkg), "gazebo", "models"
+])
+
 # environment variables required for GZ to render models properly
 set_env = [
-    SetEnvironmentVariable("IGN_GAZEBO_MODEL_PATH", share_root),
-    SetEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", share_root),
-    SetEnvironmentVariable("GZ_SIM_MODEL_PATH", share_root),
-    SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", share_root),
+    SetEnvironmentVariable(
+        "IGN_GAZEBO_MODEL_PATH", [share_root, os.pathsep, world_models_path]
+    ),
+    SetEnvironmentVariable(
+        "IGN_GAZEBO_RESOURCE_PATH", [share_root, os.pathsep, world_models_path]
+    ),
+    SetEnvironmentVariable(
+        "GZ_SIM_MODEL_PATH", [share_root, os.pathsep, world_models_path]
+    ),
+    SetEnvironmentVariable(
+        "GZ_SIM_RESOURCE_PATH", [share_root, os.pathsep, world_models_path]
+    ),
     # Ignition Gazebo loads model system plugins from this path.  The control
     # plugin is supplied by the Pixi / ROS environment, not this workspace.
     SetEnvironmentVariable(
@@ -66,8 +80,16 @@ declare_args = [
 
         DeclareLaunchArgument(
             "world_file",
-            default_value="empty.sdf",
-            description="Path to the robot world file (relative to the description package share).",
+            default_value="worlds/gps_world.sdf",
+            description="Path to the Gazebo world file (relative to the world package share).",
+        ),
+        DeclareLaunchArgument(
+            "world_pkg",
+            default_value="robot_description",
+            description=(
+                "Package that contains world_file and optional gazebo/models assets. "
+                "Use chassis_bringup for the Mars worlds."
+            ),
         ),
         DeclareLaunchArgument(
             "gui",
@@ -99,9 +121,29 @@ declare_args = [
             "navigation",
             default_value="true",
             description=(
-                "Start the simulation pose estimator (synthetic VIO + EKF) and the Nav2 "
-                "controller/planner servers. The EKF is the only odom -> base_footprint TF "
-                "source, so the viewers' odom fixed frame needs this."
+                "Start the simulation localization (synthetic VIO, local + global EKF, navsat). "
+                "The local EKF is the only odom -> base_footprint TF source and the global EKF "
+                "the only map -> odom source, so the viewers' fixed frames need this. "
+                "nav_mode needs it."
+            ),
+        ),
+        DeclareLaunchArgument(
+            "nav_mode",
+            default_value="debug",
+            choices=["off", "debug", "full"],
+            description=(
+                "Nav2 (navigation/launch/nav2.launch.py). debug = planner/controller servers "
+                "and both costmaps, no goals (teleop debugging); full = the whole Nav2 stack, "
+                "goals via NavigateToPose or /goal_pose; off = none. Needs navigation:=true."
+            ),
+        ),
+        DeclareLaunchArgument(
+            "cmd_mux",
+            default_value="true",
+            description=(
+                "Route drive commands through twist_mux (config/twist_mux.yaml): joystick "
+                "/cmd_vel_joy overrides Nav2 /cmd_vel. false = teleop drives "
+                "diff_drive_controller directly (Nav2 then also does, and the two compete)."
             ),
         ),
         DeclareLaunchArgument(
@@ -119,6 +161,7 @@ declare_args = [
 def _launch_description(ctx):
     description_pkg = LaunchConfiguration("description_pkg")
     xacro_file = LaunchConfiguration("xacro_file")
+    world_pkg = LaunchConfiguration("world_pkg")
     world_file = LaunchConfiguration("world_file")
     # gui:=false -> server only, no Gazebo window. The server still renders the camera
     # sensor through GLX, so it still needs an X display (real or xvfb-run): the pixi
@@ -139,7 +182,7 @@ def _launch_description(ctx):
     ])
 
     world_path = PathJoinSubstitution([
-        FindPackageShare(description_pkg),
+        FindPackageShare(world_pkg),
         world_file,
     ])
     robot_description = ParameterValue(
@@ -165,8 +208,9 @@ def _launch_description(ctx):
         # gz launch always declares gz_args as a string and PathJoinSubstiution is lazily 
         # evaluated at runtime so  we must eval here to pass as a gz_arg
         launch_arguments={
-            #"gz_args": f"-r -v 4 {world_path.perform(ctx)}",
-            "gz_args": "-r -v 4 empty.sdf" if gui else "-s -r -v 4 empty.sdf",
+            # world_file (default the GPS world) instead of main's hardcoded empty.sdf, plus
+            # main's server-only mode (-s) when gui:=false.
+            "gz_args": f"{'' if gui else '-s '}-r -v 4 {world_path.perform(ctx)}",
             "extra_gz_args": f"--ros-args --params-file {gazebo_params_file}",
             "on_exit_shutdown": "true",
         }.items(),
@@ -175,7 +219,11 @@ def _launch_description(ctx):
     # This appends your description package share directory to the resource path.
     set_resource_path = SetEnvironmentVariable(
         name="GZ_SIM_RESOURCE_PATH",
-        value=PathJoinSubstitution([FindPackageShare(description_pkg)]),
+        value=[
+            PathJoinSubstitution([FindPackageShare(description_pkg)]),
+            os.pathsep,
+            PathJoinSubstitution([FindPackageShare(world_pkg), "gazebo", "models"]),
+        ],
     )
 
     # publish robot_description
@@ -262,6 +310,53 @@ def _launch_description(ctx):
         condition=IfCondition(LaunchConfiguration("navigation")),
     )
 
+    # Nav2 in the sim: global costmap in map (global EKF), the Gazebo depth camera's cloud.
+    nav_mode = LaunchConfiguration("nav_mode").perform(ctx)
+    localization = LaunchConfiguration("navigation").perform(ctx).lower() in ("true", "1")
+    nav2 = []
+    if nav_mode != "off" and not localization:
+        nav2 = [LogInfo(msg=(
+            f"sim_gz.launch.py: nav_mode:={nav_mode} ignored, it needs navigation:=true "
+            "(the EKFs publish the odom and map frames Nav2 uses)."))]
+    elif nav_mode != "off":
+        nav2_include = IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(
+                PathJoinSubstitution([
+                    FindPackageShare("navigation"), "launch", "nav2.launch.py"
+                ])
+            ),
+            launch_arguments={
+                "nav_mode": nav_mode,
+                "use_sim_time": "true",
+                "global_frame": "map",
+                "cloud_topic": "/depth_cam/points",
+            }.items(),
+        )
+        # Start Nav2 once the controller spawner exits, i.e. Gazebo is stepping and the drive
+        # controllers are active. Started together with Gazebo's spawn and camera start-up, a
+        # lifecycle change_state reply was occasionally lost and the lifecycle manager waited
+        # forever (Humble has no timeout there); it also floods "waiting for transform".
+        nav2 = [RegisterEventHandler(OnProcessExit(
+            target_action=diff_drive_controller_spawner,
+            on_exit=[LogInfo(msg="sim_gz.launch.py: controllers active, starting Nav2"),
+                     nav2_include],
+        ))]
+
+    # Drive-command mux: the joystick (priority 100) overrides Nav2 (priority 10).
+    cmd_mux = LaunchConfiguration("cmd_mux").perform(ctx).lower() in ("true", "1")
+    twist_mux = Node(
+        package="twist_mux",
+        executable="twist_mux",
+        name="twist_mux",
+        output="screen",
+        parameters=[
+            PathJoinSubstitution([FindPackageShare("chassis_bringup"), "config", "twist_mux.yaml"]),
+            {"use_sim_time": True},
+        ],
+        remappings=[("cmd_vel_out", "/diff_drive_controller/cmd_vel_unstamped")],
+        condition=IfCondition(LaunchConfiguration("cmd_mux")),
+    )
+
     # A second, namespaced controller manager mirrors the command into the
     # ODESC/vCAN path. Gazebo remains authoritative for robot physics and TF.
     odesc_shadow = IncludeLaunchDescription(
@@ -288,6 +383,10 @@ def _launch_description(ctx):
                 FindPackageShare("teleop"), "launch", "teleop.launch.py"
             ])
         ),
+        launch_arguments={
+            "cmd_vel_topic": "/cmd_vel_joy" if cmd_mux
+            else "/diff_drive_controller/cmd_vel_unstamped",
+        }.items(),
         condition=IfCondition(LaunchConfiguration("joy_control")),
     )
 
@@ -302,6 +401,8 @@ def _launch_description(ctx):
             teleop,
             odesc_shadow,
             navigation,
+            twist_mux,
+            *nav2,
             viz,
         ]
 
