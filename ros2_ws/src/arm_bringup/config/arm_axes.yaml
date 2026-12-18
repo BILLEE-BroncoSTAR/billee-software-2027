@@ -41,6 +41,12 @@
 #
 # driver: pxx
 #   node_id             CANopen node ID 1-127 (stored on the drive in 2001h:01)
+#   zero_position       rad, optional (default 0): where the drive is when the joint is at 0,
+#                       as the drive reports it with no offset (its 6064h / 65536 turns x 2pi /
+#                       gear_ratio). The joint is the drive's position minus this, and the
+#                       URDF's zero pose has to match (arm_description import_urdf.py --zero).
+#                       The P17/P20 positions are absolute across power cycles, so it holds.
+#                       Ignored with can_interface:=mock (mock drives start at the zero pose).
 #   -> launch derives gear_ratio = builtin_reduction * external_reduction * direction
 #      (pxx converts 6064h at 65536 counts per motor-shaft rev)
 #
@@ -80,6 +86,10 @@ axes:
     builtin_reduction: 101.0       # drive 6091h = 101 x 65536
     external_reduction: 1.0
     direction: 1                   # TODO: check on the bench
+    # Zero pose measured 2026-12-17 at -2.848, turned +0.200 rad (to -2.648) so the arm clears
+    # the antenna's collider there (the nearest clear turntable angle); the CAD export's pose
+    # was at -2.955 (the URDF's --zero joint_arm_1:0.307 is the difference).
+    zero_position: -2.648
     limits:
       min_position: -6.28          # TODO: find by jogging (exploration range)
       max_position: 6.28           # TODO
@@ -94,6 +104,7 @@ axes:
     builtin_reduction: 121.0       # drive 6091h = 121 x 65536
     external_reduction: 1.0
     direction: 1                   # TODO
+    zero_position: -4.146          # 2026-12-17; CAD export's pose at -1.226 (--zero -2.92)
     limits:
       min_position: -6.28          # TODO
       max_position: 6.28           # TODO
@@ -108,6 +119,7 @@ axes:
     builtin_reduction: 51.0        # drive 6091h = 51 x 65536
     external_reduction: 1.0
     direction: 1                   # TODO
+    zero_position: -2.543          # 2026-12-17; CAD export's pose at +0.397 (--zero -2.94)
     limits:
       min_position: -6.28          # TODO
       max_position: 6.28           # TODO

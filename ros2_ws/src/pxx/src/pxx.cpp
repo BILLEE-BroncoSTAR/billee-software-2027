@@ -59,6 +59,7 @@ hardware_interface::CallbackReturn PxxSystemHardware::on_init(
   joint_names_.reserve(n);
   node_ids_.reserve(n);
   gear_ratios_.reserve(n);
+  zero_positions_.reserve(n);
   limit_switches_.reserve(n);
 
   for (const auto & joint : info_.joints) {
@@ -116,6 +117,22 @@ hardware_interface::CallbackReturn PxxSystemHardware::on_init(
       return hardware_interface::CallbackReturn::ERROR;
     }
 
+    double zero_position = 0.0;
+    auto zp_it = joint.parameters.find("zero_position");
+    if (zp_it != joint.parameters.end()) {
+      try {
+        zero_position = std::stod(zp_it->second);
+      } catch (const std::exception &) {
+        zero_position = std::numeric_limits<double>::quiet_NaN();
+      }
+      if (!std::isfinite(zero_position)) {
+        RCLCPP_FATAL(
+          rclcpp::get_logger(kLogger), "joint '%s' zero_position must be a finite number (rad)",
+          joint.name.c_str());
+        return hardware_interface::CallbackReturn::ERROR;
+      }
+    }
+
     std::unique_ptr<roboclaw_hardware_interface::LimitSwitch> limit_switch;
     const auto limit_switch_it = joint.parameters.find("limit_switch");
     if (limit_switch_it != joint.parameters.end()) {
@@ -138,15 +155,30 @@ hardware_interface::CallbackReturn PxxSystemHardware::on_init(
     joint_names_.push_back(joint.name);
     node_ids_.push_back(static_cast<uint8_t>(nid));
     gear_ratios_.push_back(gear_ratio);
+    zero_positions_.push_back(zero_position);
     limit_switches_.push_back(std::move(limit_switch));
   }
 
   hw_positions_.assign(n, 0.0);
   hw_velocities_.assign(n, 0.0);
   hw_commands_.assign(n, kNaN);
+  backend_commands_.assign(n, kNaN);
   backend_states_.assign(n, JointState{});
 
   backend_ = CreateMotorBackend({connection, node_ids_, gear_ratios_});
+  if (backend_->info().name == "mock") {
+    // The mock drives start at 0: keep that the joint's zero instead of -zero_position, which
+    // would put a mock arm outside its limits.
+    std::fill(zero_positions_.begin(), zero_positions_.end(), 0.0);
+  } else {
+    for (size_t i = 0; i < zero_positions_.size(); ++i) {
+      if (zero_positions_[i] != 0.0) {
+        RCLCPP_INFO(
+          rclcpp::get_logger(kLogger), "joint '%s': zero at drive position %+.4f rad",
+          joint_names_[i].c_str(), zero_positions_[i]);
+      }
+    }
+  }
   const auto & backend_info = backend_->info();
 
   RCLCPP_INFO(
@@ -240,7 +272,7 @@ hardware_interface::return_type PxxSystemHardware::read(
   }
 
   for (size_t i = 0; i < joint_names_.size(); ++i) {
-    hw_positions_[i] = backend_states_[i].position_rad;
+    hw_positions_[i] = backend_states_[i].position_rad - zero_positions_[i];
     hw_velocities_[i] = backend_states_[i].velocity_rad_s;
   }
   return hardware_interface::return_type::OK;
@@ -250,7 +282,11 @@ hardware_interface::return_type PxxSystemHardware::write(
   const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/)
 {
   std::string backend_error;
-  if (!backend_->write(hw_commands_, &backend_error)) {
+  for (size_t i = 0; i < hw_commands_.size(); ++i) {
+    // NaN (no command yet) stays NaN: nothing is sent for that joint.
+    backend_commands_[i] = hw_commands_[i] + zero_positions_[i];
+  }
+  if (!backend_->write(backend_commands_, &backend_error)) {
     RCLCPP_ERROR(rclcpp::get_logger(kLogger), "backend write failed: %s", backend_error.c_str());
     return hardware_interface::return_type::ERROR;
   }

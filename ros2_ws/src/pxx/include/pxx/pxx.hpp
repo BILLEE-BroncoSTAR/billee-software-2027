@@ -67,6 +67,10 @@ private:
   std::vector<std::string> joint_names_;
   std::vector<uint8_t> node_ids_;
   std::vector<double> gear_ratios_;
+  // Joint position the drive reports (before this offset) at the joint's zero, rad. The joint is
+  // the drive's position minus this; commands get it added back. 0 on the mock backend.
+  std::vector<double> zero_positions_;
+  std::vector<double> backend_commands_;
   // Optional GPIO input for each hardware joint; indexes match joint_names_.
   std::vector<std::unique_ptr<roboclaw_hardware_interface::LimitSwitch>> limit_switches_;
 

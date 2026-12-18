@@ -67,9 +67,17 @@ whatever angle the arm can give there. For a set approach angle (level, or squar
 to a joint goal, or add orientation constraints to the request. KDL is the only IK plugin in this
 RoboStack build (`pick_ik` and TRAC-IK aren't packaged for ROS build 18).
 
-**Named poses** (SRDF): `home` is every joint at 0, the pose the Fusion model was exported in (arm
-straight out forward; singular, a poor place to start planning from). `ready` is upper arm up,
-forearm and grabber angled down and forward, clear of the rover.
+**Named poses** (SRDF): `home` is every joint at 0: the arm's zero pose, folded in above its base
+(measured 2026-12-17, turntable turned 0.2 rad to clear the antenna: `arm_axes.yaml`'s `zero_position`, with the URDF re-zeroed to match,
+[arm-camera.md](arm-camera.md#importing-the-new-arm-kevin) `--zero`). `straight_out` is the pose the
+Fusion model was exported in (arm straight out forward; singular, a poor place to start planning
+from). `ready` is upper arm up, forearm and grabber angled down and forward, clear of the rover.
+
+> **The zero pose clears the antenna.** The pose measured as the arm's zero (2026-12-17) had the
+> elbow and wrist inside the antenna's collision box. The zero is the nearest turntable angle that
+> clears it, +0.200 rad (11.5°) from the measured one (joint 1's `zero_position` −2.648 instead of
+> −2.848). So the collision matrix keeps the antenna checked against the forearm: a matrix made at
+> a `home` in contact would disable those pairs ("Default") for every pose.
 
 **`joint_state_filter.py`** passes `move_group` only the URDF's joints. The driver also publishes
 `end_effector`, and MoveIt 2.5 logs an error for each unknown joint in every message (100 a second).
@@ -103,7 +111,7 @@ and won't plan, instead of planning from a made-up 0 rad.
 | `launch/move_group.launch.py` | `move_group` + `joint_state_filter.py` in `/arm`; `rviz:=true` adds RViz. Args: `mount_xyz`, `mount_rpy`, `camera_xyz`, `camera_rpy`, `tcp_xyz`, `parent`, `with_camera` (empty = the xacro's default), `axes_file`, `use_sim_time` |
 | `launch/demo.launch.py` | mock arm (`arm.launch.py can_interface:=mock roboclaw_port:=mock`) + arm TF + `move_group.launch.py`; `rviz` (default `true`) |
 | `launch/moveit_common.py` | builds the parameters: the model with `rover_body`, controllers and limits from `arm_axes.yaml`. Not a launch file |
-| `config/billee_arm.srdf` | group `arm`, `home` / `ready`, the generated `<disable_collisions>` block |
+| `config/billee_arm.srdf` | group `arm`, `home` / `straight_out` / `ready`, the generated `<disable_collisions>` block |
 | `config/kinematics.yaml` | KDL, `position_only_ik: true` |
 | `config/joint_limits.yaml` | fallback speed / acceleration limits; default scaling 0.1 |
 | `config/trajectory_execution.yaml` | execution monitoring and start tolerance (0.01 rad) |

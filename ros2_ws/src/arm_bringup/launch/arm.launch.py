@@ -33,6 +33,7 @@ Namespace: /arm (/arm/controller_manager, /arm/arm_can_controller/joint_trajecto
 /arm/joint_states), apart from the drivetrain's /controller_manager and /joint_states.
 """
 
+import math
 import os
 import tempfile
 
@@ -184,6 +185,12 @@ def _load_axes(path):
                 raise RuntimeError(f"{where}: node_id must be unique and in 1-127")
             seen_nodes.add(node_id)
             axis["gear_ratio"] = reduction * direction
+            try:
+                axis["zero_position"] = float(axis.get("zero_position") or 0.0)
+            except (TypeError, ValueError) as e:
+                raise RuntimeError(f"{where}: zero_position must be a number (rad)") from e
+            if not math.isfinite(axis["zero_position"]):
+                raise RuntimeError(f"{where}: zero_position must be finite")
         elif driver == "roboclaw":
             address, channel = int(axis["address"]), axis["channel"]
             if address not in ROBOCLAW_ADDRESSES or channel not in ("M1", "M2"):
@@ -240,6 +247,7 @@ def _robot_description(can_axes, can_interface, rc_axes, roboclaw_port, roboclaw
         joints = "\n".join(
             _joint_xml(a["joint"], {
                        "node_id": a["node_id"], "gear_ratio": a["gear_ratio"],
+                       **({"zero_position": a["zero_position"]} if a["zero_position"] else {}),
                        **({"limit_switch": a["limit_switch"]} if "limit_switch" in a else {})},
                        "position", ["position", "velocity"])
             for a in can_axes)

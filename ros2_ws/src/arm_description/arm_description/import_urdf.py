@@ -19,7 +19,12 @@ The rest of the rover only relies on what this writes, so a new arm is a re-run 
     links out of TF), unless --keep-unmapped;
   - mesh paths rewritten to package://arm_description/meshes/<file>; --meshes copies them there;
   - <ros2_control>, <gazebo>, <transmission> and xacro args dropped (arm_bringup generates its
-    own ros2_control from arm_axes.yaml), material names prefixed (the rover's URDF has its own).
+    own ros2_control from arm_axes.yaml), material names prefixed (the rover's URDF has its own);
+  - --zero JOINT:RAD (real joint names) moves a joint's zero: the model drawn at that joint = 0
+    becomes the export's pose at RAD. Its <origin> turns by RAD about its axis and its limits
+    shift by -RAD (widened to keep 0 inside, ZERO_MARGIN, if they no longer do). Use it when the
+    arm's zero pose (arm_axes.yaml zero_position) isn't the pose the CAD was exported in; the
+    header lists the zeros applied, to pass again on a re-import.
 
 Input: a .urdf, or a .xacro (expanded with xacro first; `$(find <pkg>)` resolves to the folder
 above the file's urdf/ directory, which is how exporters lay packages out).
@@ -29,12 +34,76 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import math
 import os
 import re
 import shutil
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+
+ZERO_MARGIN = 0.15  # rad kept between 0 and a limit that --zero had to widen
+
+
+def _rpy_matrix(r, p, y):
+    cr, sr, cp, sp, cy, sy = (math.cos(r), math.sin(r), math.cos(p), math.sin(p),
+                              math.cos(y), math.sin(y))
+    return [[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+            [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+            [-sp, cp * sr, cp * cr]]
+
+
+def _matrix_rpy(m):
+    p = math.atan2(-m[2][0], math.hypot(m[0][0], m[1][0]))
+    if abs(math.cos(p)) < 1e-9:  # gimbal lock: put all of the yaw in roll
+        return math.atan2(-m[1][2], m[1][1]), p, 0.0
+    return math.atan2(m[2][1], m[2][2]), p, math.atan2(m[1][0], m[0][0])
+
+
+def _axis_angle(axis, angle):
+    n = math.sqrt(sum(a * a for a in axis))
+    x, y, z = (a / n for a in axis)
+    c, s, t = math.cos(angle), math.sin(angle), 1 - math.cos(angle)
+    return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y],
+            [t * x * y + s * z, t * y * y + c, t * y * z - s * x],
+            [t * x * z - s * y, t * y * z + s * x, t * z * z + c]]
+
+
+def _mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def rezero_joint(joint: ET.Element, angle: float) -> list[str]:
+    """Move `joint`'s zero to its current `angle`: <origin> rpy turns by `angle` about <axis>,
+    <limit> shifts by -angle (widened to keep 0 inside, with ZERO_MARGIN). -> notes."""
+    name = joint.get("name")
+    if joint.get("type") not in ("revolute", "continuous"):
+        raise ValueError(f"--zero {name}: only revolute / continuous joints")
+    origin = joint.find("origin")
+    if origin is None:
+        origin = ET.SubElement(joint, "origin", {"xyz": "0 0 0", "rpy": "0 0 0"})
+    axis_el = joint.find("axis")
+    axis = [float(v) for v in (axis_el.get("xyz") if axis_el is not None else "1 0 0").split()]
+    rpy = [float(v) for v in origin.get("rpy", "0 0 0").split()]
+    new = _matrix_rpy(_mul(_rpy_matrix(*rpy), _axis_angle(axis, angle)))
+    origin.set("rpy", " ".join(f"{v:.6f}" for v in new))
+    notes = [f"{name}: zero moved {angle:+.4f} rad (the export's pose at {angle:+.4f})"]
+    limit = joint.find("limit")
+    if limit is not None and joint.get("type") == "revolute":
+        lo = float(limit.get("lower", 0)) - angle
+        hi = float(limit.get("upper", 0)) - angle
+        if lo > -ZERO_MARGIN:
+            notes.append(f"{name}: lower limit {lo:+.4f} widened to {-ZERO_MARGIN:+.4f} to "
+                         "include the zero pose")
+            lo = -ZERO_MARGIN
+        if hi < ZERO_MARGIN:
+            notes.append(f"{name}: upper limit {hi:+.4f} widened to {ZERO_MARGIN:+.4f} to "
+                         "include the zero pose")
+            hi = ZERO_MARGIN
+        limit.set("lower", f"{lo:.6f}")
+        limit.set("upper", f"{hi:.6f}")
+    return notes
+
 
 MOVABLE = ("revolute", "continuous", "prismatic", "planar", "floating")
 DROP = ("ros2_control", "gazebo", "transmission")
@@ -61,7 +130,8 @@ def load_urdf(path: str) -> ET.Element:
 
 
 def convert(robot: ET.Element, tip_link: str, joint_map: dict[str, str],
-            keep_unmapped: bool = False, source: str = "") -> tuple[str, list[str], list[str]]:
+            keep_unmapped: bool = False, source: str = "",
+            zeros: dict[str, float] | None = None) -> tuple[str, list[str], list[str]]:
     """-> (xacro text, mesh file names referenced, notes for the user)."""
     links = [e for e in robot if e.tag == "link"]
     joints = [e for e in robot if e.tag == "joint"]
@@ -101,6 +171,11 @@ def convert(robot: ET.Element, tip_link: str, joint_map: dict[str, str],
                     for el in joint.findall(tag):
                         joint.remove(el)
                 notes.append(f"joint {name} is not in the joint map: made fixed")
+    by_name = {j.get("name"): j for j in joints}
+    for name, angle in (zeros or {}).items():
+        if name not in by_name:
+            raise ValueError(f"--zero names a joint that doesn't exist (after --joint-map): {name}")
+        notes += rezero_joint(by_name[name], angle)
     for m in out.iter("material"):
         if m.get("name") in materials:
             m.set("name", "${prefix}" + m.get("name"))
@@ -113,6 +188,7 @@ def convert(robot: ET.Element, tip_link: str, joint_map: dict[str, str],
     body = ET.tostring(out, encoding="unicode")
     stamp = datetime.date.today().isoformat()
     mapping = "".join(f"\n       {k} -> {v}" for k, v in joint_map.items()) or " none"
+    zero_args = " ".join(f"{k}:{v:g}" for k, v in (zeros or {}).items())
     # "--" can't appear inside an XML comment.
     notes_text = "".join(f"     {n.replace('--', '-')}\n" for n in notes)
     header = (
@@ -121,7 +197,9 @@ def convert(robot: ET.Element, tip_link: str, joint_map: dict[str, str],
         "     editing this file (docs/arm-camera.md, \"Arm URDF\").\n"
         f"     Source: {source or 'unknown'} ({stamp})\n"
         f"     Joints renamed:{mapping}\n"
-        f"{notes_text}-->\n"
+        # (No "--zero": "--" can't appear inside an XML comment.)
+        + (f"     Zeros moved (import_urdf.py zero option): {zero_args}\n" if zero_args else "")
+        + f"{notes_text}-->\n"
         f'<robot xmlns:xacro="{XACRO_NS}">\n'
         f'  <xacro:property name="arm_model_root_link" value="{roots[0]}"/>\n'
         f'  <xacro:property name="arm_model_tip_link" value="{tip_link}"/>\n'
@@ -146,6 +224,8 @@ def main(argv=None):
                     help="rename joints to arm_bringup's names (config/arm_axes.yaml)")
     ap.add_argument("--keep-unmapped", action="store_true",
                     help="keep movable joints that aren't in --joint-map movable")
+    ap.add_argument("--zero", nargs="*", default=[], metavar="JOINT:RAD",
+                    help="move a joint's zero to the export's pose at RAD (real joint name)")
     ap.add_argument("--meshes", help="copy these meshes into arm_description/meshes")
     ap.add_argument("--output", default=os.path.join(here, "urdf", "arm_model.urdf.xacro"))
     args = ap.parse_args(argv)
@@ -156,10 +236,19 @@ def main(argv=None):
         if not sep or not old or not new:
             ap.error(f"--joint-map entry {item!r}: expected EXPORTED:REAL")
         joint_map[old] = new
+    zeros = {}
+    for item in args.zero:
+        name, sep, value = item.partition(":")
+        try:
+            zeros[name] = float(value)
+        except ValueError:
+            sep = ""
+        if not sep or not name:
+            ap.error(f"--zero entry {item!r}: expected JOINT:RAD")
     robot = load_urdf(args.urdf)
     strip_dropped(robot)
     text, meshes, notes = convert(robot, args.tip_link, joint_map, args.keep_unmapped,
-                                  source=os.path.basename(args.urdf))
+                                  source=os.path.basename(args.urdf), zeros=zeros)
     with open(args.output, "w") as f:
         f.write(text)
     print(f"wrote {args.output}")

@@ -29,6 +29,13 @@ def test_pxx_counts_one_joint_turn():
     assert T.encoder_counts(axis, 0.5) == round(0.5 * 65536 * 121 / (2 * math.pi))
 
 
+def test_pxx_zero_position_is_added_back():
+    # joint 0 = drive at zero_position: the count is the drive's own, not the joint's
+    axis = {"driver": "pxx", "builtin_reduction": 121.0, "direction": 1, "zero_position": -4.146}
+    assert T.encoder_counts(axis, 0.0) == round(-4.146 * 65536 * 121 / (2 * math.pi))
+    assert T.encoder_counts(axis, 4.146) == 0
+
+
 def test_direction_flips_sign():
     axis = {"driver": "pxx", "builtin_reduction": 51.0, "direction": -1}
     assert T.encoder_counts(axis, 1.0) == -T.encoder_counts(dict(axis, direction=1), 1.0)

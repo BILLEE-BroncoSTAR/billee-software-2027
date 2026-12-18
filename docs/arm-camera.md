@@ -396,8 +396,17 @@ python3 arm_description/import_urdf.py path/to/new_arm/urdf/new_arm.urdf \
 # (or `ros2 run arm_description import_urdf ...` once built). The current model was made with:
 #   import_urdf.py 01_URC_description/urdf/01_URC.xacro --tip-link grabber_roll_link_1 \
 #     --joint-map "Revolute 12:joint_arm_1" "Revolute 11:joint_arm_2" "Revolute 10:joint_arm_3" \
-#                 "Revolute 9:joint_arm_4" "Revolute 7:joint_arm_5" --meshes 01_URC_description/meshes
+#                 "Revolute 9:joint_arm_4" "Revolute 7:joint_arm_5" --meshes 01_URC_description/meshes \
+#     --zero joint_arm_1:0.307 joint_arm_2:-2.92 joint_arm_3:-2.94
 ```
+
+**`--zero JOINT:RAD`** moves a joint's zero when the arm's zero pose isn't the pose the CAD was
+exported in: the model drawn at that joint = 0 becomes the export's pose at RAD (the joint's
+`<origin>` turns by RAD about its axis, its limits shift by −RAD and are widened by 0.15 rad if they
+no longer contain 0). RAD = the drive's reading at the zero pose minus its reading at the export's
+pose; `arm_axes.yaml`'s `zero_position` is the first of those, so model and arm agree at 0. The
+current model's zeros (measured 2026-12-17) are listed in its header: pass them again on a
+re-import, or the model and the drives disagree by those angles.
 
 It takes a `.urdf` or an exporter's `.xacro`, prefixes the links with `arm_` (the rover already has
 a `base_link`), renames the joints to `arm_bringup`'s names, fixes the movable joints you leave

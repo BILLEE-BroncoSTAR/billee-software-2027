@@ -8,6 +8,11 @@
        Revolute 10 -> joint_arm_3
        Revolute 9 -> joint_arm_4
        Revolute 7 -> joint_arm_5
+     Zeros moved (import_urdf.py zero option): joint_arm_1:0.307 joint_arm_2:-2.92 joint_arm_3:-2.94
+     joint_arm_1: zero moved +0.3070 rad (the export's pose at +0.3070)
+     joint_arm_2: zero moved -2.9200 rad (the export's pose at -2.9200)
+     joint_arm_3: zero moved -2.9400 rad (the export's pose at -2.9400)
+     joint_arm_3: lower limit +0.0602 widened to -0.1500 to include the zero pose
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:property name="arm_model_root_link" value="base_link"/>
@@ -171,25 +176,25 @@
       <limit effort="100" lower="-1.570796" upper="1.570796" velocity="100" />
     </joint>
     <joint name="joint_arm_3" type="revolute">
-      <origin rpy="0 0 0" xyz="0.629597 0.004522 7.3e-05" />
+      <origin rpy="-3.141448 0.201593 -3.140158" xyz="0.629597 0.004522 7.3e-05" />
       <parent link="${prefix}elbow_link_1" />
       <child link="${prefix}wrist_link_1" />
       <axis xyz="0.00071 -1.0 0.0" />
-      <limit effort="100" lower="-2.879793" upper="2.879793" velocity="100" />
+      <limit effort="100" lower="-0.150000" upper="5.819793" velocity="100" />
     </joint>
     <joint name="joint_arm_2" type="revolute">
-      <origin rpy="0 0 0" xyz="-4.3e-05 0.060075 0.074825" />
+      <origin rpy="3.141433 -0.221593 -3.140155" xyz="-4.3e-05 0.060075 0.074825" />
       <parent link="${prefix}shoulder_link_1" />
       <child link="${prefix}elbow_link_1" />
       <axis xyz="-0.00071 1.0 0.0" />
-      <limit effort="100" lower="-3.316126" upper="0.174533" velocity="100" />
+      <limit effort="100" lower="-0.396126" upper="3.094533" velocity="100" />
     </joint>
     <joint name="joint_arm_1" type="revolute">
-      <origin rpy="0 0 0" xyz="-0.1363 -0.00015 0.02" />
+      <origin rpy="0.000000 -0.000000 0.307000" xyz="-0.1363 -0.00015 0.02" />
       <parent link="${prefix}base_link" />
       <child link="${prefix}shoulder_link_1" />
       <axis xyz="0.0 0.0 1.0" />
-      <limit effort="100" lower="-3.228859" upper="2.70526" velocity="100" />
+      <limit effort="100" lower="-3.535859" upper="2.398260" velocity="100" />
     </joint>
     <joint name="${prefix}Rigid 13" type="fixed">
       <origin rpy="0 0 0" xyz="-0.1363 -0.00015 0.02" />

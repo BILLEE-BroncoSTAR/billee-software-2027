@@ -88,10 +88,15 @@ def counts_per_joint_rev(axis):
 
 
 def encoder_counts(axis, rad):
-    """The drive's encoder count at joint position `rad` (None if unknown)."""
+    """The drive's encoder count at joint position `rad` (None if unknown). A P17/P20's joint is
+    its drive position minus zero_position (pxx), so that is added back: the count is the
+    drive's own 6064h. (On can_interface:=mock, pxx ignores zero_position: the mock's counts
+    are then off by it.)"""
     per_rev = counts_per_joint_rev(axis)
     if per_rev is None or rad is None:
         return None
+    if axis.get("driver") == "pxx":
+        rad = rad + float(axis.get("zero_position") or 0.0)
     return int(round(rad * per_rev / (2.0 * math.pi)))
 
 

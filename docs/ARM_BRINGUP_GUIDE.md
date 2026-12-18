@@ -503,6 +503,7 @@ reference is in the file header. Per axis, measure and fill in:
 | `external_reduction` | belts / gears / harmonic drive after the actuator | same | Count teeth, or measure (below). |
 | `encoder_cpr` | — | quadrature counts per motor rev (4 × the encoder's PPR/lines) | Datasheet. |
 | `direction` | +1 / −1 | +1 / −1 | Jog +; flip if the joint moves the wrong way. |
+| `zero_position` | rad: where the drive is at the joint's zero | — (zero in Arm · RoboClaw setup) | Put the arm in its zero pose and read the joint's position with no offset set (the dashboard's arm line while jogging, or `/arm/jog_status`). The P17/P20 positions are absolute, so it holds across power cycles. Re-zero the URDF to match (`import_urdf.py --zero`, [arm-camera.md](arm-camera.md#importing-the-new-arm-kevin)). |
 | `limits.*` | rad | rad (relative to the pose at launch) | Move by hand to each end and back off a margin. |
 | `test_velocity` | 0.05 | 0.05 | §4. |
 
