@@ -22,7 +22,7 @@ setup(
     zip_safe=True,
     maintainer='ros_user',
     maintainer_email='adpoitras@gmail.com',
-    description='BILLEE arm URDF (placeholder model until the new arm is imported), mounted on '
+    description='BILLEE arm URDF (imported from the Fusion model), mounted on '
                 'the rover with the RealSense D435i on its end effector.',
     license='Apache-2.0',
     extras_require={

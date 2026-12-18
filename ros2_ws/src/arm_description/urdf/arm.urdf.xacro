@@ -7,13 +7,14 @@
 
        <xacro:include filename="$(find arm_description)/urdf/arm.urdf.xacro"/>
        <xacro:billee_arm parent="base_link" prefix="arm_" camera="true"
-                         camera_xyz="-0.09 0 0.045" camera_rpy="0 0 3.14159">
-         <origin xyz="0.25 0 0.329" rpy="0 0 0"/>
+                         camera_xyz="0.076 0 0.055" camera_rpy="0 0 0" tcp_xyz="0.153 0 0">
+         <origin xyz="0.352 0 0.319" rpy="0 0 0"/>
        </xacro:billee_arm>
 
      Frames it adds (prefix arm_):
        parent -> arm_<root link> ... arm joints (joint_arm_1..5) ... arm_<tip link>
-       arm_<tip link> -> arm_camera_mount -> arm_cam_bottom_screw_frame -> arm_cam_link
+       arm_<tip link> -> arm_tool_link -> arm_tcp_link (the grabber's tip: MoveIt's end effector)
+       arm_tool_link -> arm_camera_mount -> arm_cam_bottom_screw_frame -> arm_cam_link
      realsense2_camera then publishes arm_cam_link -> arm_cam_color_optical_frame (its own
      calibrated extrinsics, use_nominal_extrinsics false), and aruco_node publishes
      arm_cam_color_optical_frame -> aruco_<id>. -->
@@ -23,12 +24,15 @@
 
   <!-- camera_xyz / camera_rpy: arm_camera_mount (the D435i's bottom tripod screw, x out of the
        lens, z up through the camera's top) in the tip link's frame. The defaults put it on top
-       of the current end effector housing, looking along the fingers (-x of link_5_endeff_1).
-       MEASURE these on the real arm: every keyboard position goes through them. -->
+       of the grabber block, mid-length, looking out along the grabber (+x of
+       grabber_roll_link_1, which starts at the roll joint and is 153 mm long, 109 mm square).
+       MEASURE these on the real arm: every keyboard position goes through them.
+       tcp_xyz: arm_tcp_link, the point MoveIt plans for (the grabber's working tip), in
+       arm_tool_link. The default is the far end of the grabber block, on the roll axis. -->
   <xacro:macro name="billee_arm"
                params="parent prefix:=arm_ camera:=true camera_name:=arm_cam
-                       camera_xyz:='-0.09 0 0.045' camera_rpy:='0 0 3.14159265'
-                       use_nominal_extrinsics:=false *origin">
+                       camera_xyz:='0.076 0 0.055' camera_rpy:='0 0 0'
+                       tcp_xyz:='0.153 0 0' use_nominal_extrinsics:=false *origin">
     <xacro:arm_model prefix="${prefix}"/>
 
     <joint name="${prefix}mount_joint" type="fixed">
@@ -38,12 +42,19 @@
     </joint>
 
     <!-- The end effector's frame under a fixed name, whatever the model calls its tip link:
-         planners and the keyboard tools use arm_tool_link, not link_5_endeff_1. -->
+         planners and the keyboard tools use arm_tool_link, not grabber_roll_link_1. -->
     <link name="${prefix}tool_link"/>
     <joint name="${prefix}tool_joint" type="fixed">
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <parent link="${prefix}${arm_model_tip_link}"/>
       <child link="${prefix}tool_link"/>
+    </joint>
+
+    <link name="${prefix}tcp_link"/>
+    <joint name="${prefix}tcp_joint" type="fixed">
+      <origin xyz="${tcp_xyz}" rpy="0 0 0"/>
+      <parent link="${prefix}tool_link"/>
+      <child link="${prefix}tcp_link"/>
     </joint>
 
     <xacro:if value="${camera}">

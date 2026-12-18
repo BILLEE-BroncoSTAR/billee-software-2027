@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<!-- Semantic description of the BILLEE arm for MoveIt (robot_description: arm_description's
+     arm_standalone.urdf.xacro + the rover's collision body, launch/moveit_common.py).
+
+     The <disable_collisions> block is GENERATED: after a new arm URDF (or a new rover URDF),
+     regenerate it with scripts/generate_collision_matrix.py (docs/arm-moveit.md) instead of
+     editing it by hand. Everything else here is hand-written. -->
+<robot name="billee_arm">
+  <!-- The arm, base to the grabber's tip. The tip is arm_tcp_link (arm_description's tcp_xyz),
+       not the last link, so pose goals and RViz's interactive marker act on the grabber's end. -->
+  <group name="arm">
+    <chain base_link="arm_base_link" tip_link="arm_tcp_link"/>
+  </group>
+
+  <!-- home: every joint at 0, the pose the Fusion model was exported in (arm straight out
+       forward, level). Every joint's zero is wherever the hardware's zero is: the P17/P20s
+       report absolute positions, the RoboClaw axes 4-5 read 0 wherever they powered up
+       (arm_axes.yaml), so "home" only matches the CAD once they're homed.
+       ready: upper arm raised, forearm and grabber pointing down and forward, clear of the
+       rover: a better start for planning than the straight-out (singular) home. -->
+  <group_state name="home" group="arm">
+    <joint name="joint_arm_1" value="0"/>
+    <joint name="joint_arm_2" value="0"/>
+    <joint name="joint_arm_3" value="0"/>
+    <joint name="joint_arm_4" value="0"/>
+    <joint name="joint_arm_5" value="0"/>
+  </group_state>
+  <group_state name="ready" group="arm">
+    <joint name="joint_arm_1" value="0"/>
+    <joint name="joint_arm_2" value="-0.6"/>
+    <joint name="joint_arm_3" value="-1.2"/>
+    <joint name="joint_arm_4" value="0.9"/>
+    <joint name="joint_arm_5" value="0"/>
+  </group_state>
+
+  <!-- BEGIN GENERATED disable_collisions (scripts/generate_collision_matrix.py) -->
+  <disable_collisions link1="arm_antenna_link_1" link2="arm_base_link" reason="Adjacent"/>
+  <disable_collisions link1="arm_antenna_link_1" link2="arm_shoulder_link_1" reason="Never"/>
+  <disable_collisions link1="arm_antenna_link_1" link2="rover_body" reason="Default"/>
+  <disable_collisions link1="arm_base_link" link2="arm_elbow_link_1" reason="Never"/>
+  <disable_collisions link1="arm_base_link" link2="arm_shoulder_link_1" reason="Adjacent"/>
+  <disable_collisions link1="arm_base_link" link2="arm_wrist_link_1" reason="Never"/>
+  <disable_collisions link1="arm_base_link" link2="rover_body" reason="Default"/>
+  <disable_collisions link1="arm_cam_link" link2="arm_grabber_pitch_link_1" reason="Never"/>
+  <disable_collisions link1="arm_cam_link" link2="arm_grabber_roll_link_1" reason="Adjacent"/>
+  <disable_collisions link1="arm_cam_link" link2="arm_wrist_link_1" reason="Never"/>
+  <disable_collisions link1="arm_elbow_link_1" link2="arm_shoulder_link_1" reason="Adjacent"/>
+  <disable_collisions link1="arm_elbow_link_1" link2="arm_wrist_link_1" reason="Adjacent"/>
+  <disable_collisions link1="arm_grabber_pitch_link_1" link2="arm_grabber_roll_link_1" reason="Adjacent"/>
+  <disable_collisions link1="arm_grabber_pitch_link_1" link2="arm_wrist_link_1" reason="Adjacent"/>
+  <disable_collisions link1="arm_grabber_roll_link_1" link2="arm_wrist_link_1" reason="Never"/>
+  <disable_collisions link1="arm_shoulder_link_1" link2="arm_wrist_link_1" reason="Never"/>
+  <disable_collisions link1="arm_shoulder_link_1" link2="rover_body" reason="Never"/>
+  <!-- END GENERATED disable_collisions -->
+</robot>

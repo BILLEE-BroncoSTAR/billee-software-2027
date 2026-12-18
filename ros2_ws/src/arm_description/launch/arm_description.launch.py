@@ -23,9 +23,11 @@ use_sim_time:=true (rover.launch.py mode:=sim): the arm's TF is stamped on the s
 the rover's, so viewers can place the arm in odom. With joint_states:=arm, joint_state_restamp
 also restamps the driver's /arm/joint_states (wall clock) on the sim clock.
 
-Mount offsets (placeholders until the new arm is measured; see the xacro files):
+Mount offsets (placeholders until the arm is measured; see the xacro files). The defaults here
+must match arm_standalone.urdf.xacro's, which arm_moveit_config's model uses:
   mount_xyz / mount_rpy    arm base on the rover, in base_link
-  camera_xyz / camera_rpy  D435i bottom screw on the end effector, in arm_tool_link
+  camera_xyz / camera_rpy  D435i bottom screw on the grabber, in arm_tool_link
+  tcp_xyz                  the grabber's tip (MoveIt's end effector, arm_tcp_link), in arm_tool_link
 """
 
 from launch import LaunchDescription
@@ -39,7 +41,8 @@ NAMESPACE = "arm"  # same as arm_bringup: /arm/joint_states, /arm/robot_descript
 # xacro arg -> launch argument. "camera" is "with_camera" here: an including launch's arguments
 # reach this one (rover.launch.py's camera:= is the ZED mode, "cloud" etc.).
 XACRO_ARGS = {"parent": "parent", "mount_xyz": "mount_xyz", "mount_rpy": "mount_rpy",
-              "camera": "with_camera", "camera_xyz": "camera_xyz", "camera_rpy": "camera_rpy"}
+              "camera": "with_camera", "camera_xyz": "camera_xyz", "camera_rpy": "camera_rpy",
+              "tcp_xyz": "tcp_xyz"}
 JOINT_STATES = ("arm", "zero", "gui")
 
 
@@ -102,11 +105,12 @@ def _setup(context):
 def generate_launch_description():
     defaults = {
         "parent": ("base_link", "Rover link the arm's base is fixed to."),
-        "mount_xyz": ("0.25 0 0.329", "Arm base in the parent link (m). PLACEHOLDER."),
+        "mount_xyz": ("0.352 0 0.319", "Arm base in the parent link (m). ESTIMATE from the CAD."),
         "mount_rpy": ("0 0 0", "Arm base orientation in the parent link (rad). PLACEHOLDER."),
         "with_camera": ("true", "Add the D435i (arm_camera_mount -> arm_cam_link)."),
-        "camera_xyz": ("-0.09 0 0.045", "D435i bottom screw in arm_tool_link (m). PLACEHOLDER."),
-        "camera_rpy": ("0 0 3.14159265",
+        "camera_xyz": ("0.076 0 0.055", "D435i bottom screw in arm_tool_link (m). PLACEHOLDER."),
+        "tcp_xyz": ("0.153 0 0", "Grabber tip (arm_tcp_link) in arm_tool_link (m)."),
+        "camera_rpy": ("0 0 0",
                        "D435i orientation in arm_tool_link (rad), x out of the lens. PLACEHOLDER."),
     }
     return LaunchDescription([

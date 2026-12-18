@@ -1,0 +1,40 @@
+# Joint speed / acceleration limits for MoveIt's time parameterization.
+#
+# max_velocity and max_acceleration are REPLACED at launch by arm_bringup's config/arm_axes.yaml
+# (limits.max_velocity, limits.max_acceleration) for every axis that sets them; the values below
+# are the fallback for what arm_axes.yaml leaves out (the P17/P20 axes have no max_acceleration
+# there yet). Units: rad/s, rad/s^2, at the joint.
+#
+# Position limits come from the URDF: the limits set on the Fusion joints, imported by
+# arm_description's import_urdf. Change them there, not here.
+
+# Every plan runs at 10 % of these unless the request (or RViz's sliders) asks for more.
+default_velocity_scaling_factor: 0.1
+default_acceleration_scaling_factor: 0.1
+
+joint_limits:
+  joint_arm_1:
+    has_velocity_limits: true
+    max_velocity: 0.3
+    has_acceleration_limits: true
+    max_acceleration: 0.5     # PLACEHOLDER: not measured
+  joint_arm_2:
+    has_velocity_limits: true
+    max_velocity: 0.3
+    has_acceleration_limits: true
+    max_acceleration: 0.5     # PLACEHOLDER
+  joint_arm_3:
+    has_velocity_limits: true
+    max_velocity: 0.3
+    has_acceleration_limits: true
+    max_acceleration: 0.5     # PLACEHOLDER
+  joint_arm_4:
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0
+  joint_arm_5:
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0

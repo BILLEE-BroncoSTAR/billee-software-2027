@@ -69,6 +69,7 @@ teleop that only picks things up. `arm_keyboard:=false` keeps the markers and dr
 | | `use_sim_time` | `false` | `true` when viewing the sim |
 | | `rviz_config` / `fixed_frame` | `rviz/drivetrain.rviz` / config's own | `fixed_frame` overrides the config (`rviz2 -f`) |
 | `arm_vision/arm_camera.launch.py` | `camera` / `aruco` / `keyboard` / `arm_tf` / `standalone` | `true` / `true` / `true` / `auto` / `true` | RealSense driver / ArUco node / keyboard node / the arm's TF / foxglove_bridge ([arm-camera.md](arm-camera.md#run)) |
+| `arm_moveit_config/move_group.launch.py` | `rviz` / `use_sim_time` / mount args | `false` / `false` / `arm_description`'s | MoveIt's `move_group` in `/arm` ([arm-moveit.md](arm-moveit.md)); `demo.launch.py` = mock arm + arm TF + `move_group` + RViz |
 | `arm_description/arm_description.launch.py` | `joint_states` | `arm` | the arm's robot_state_publisher in `/arm`: `arm` = `/arm/joint_states`, `zero`, `gui` ([arm-camera.md](arm-camera.md#arm-urdf-the-camera-on-the-rover)) |
 | | `marker_size` / `dictionary` | from `config/aruco.yaml` (`0.015` / `DICT_4X4_50`, URC 2027) | printed marker size (m) and ArUco dictionary |
 | | `keyboard_ids` | `""` (the layout's 2,1,3,4) | the keyboard's marker ids on the day (`rover.launch.py keyboard_ids:=`) |

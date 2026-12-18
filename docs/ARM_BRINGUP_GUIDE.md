@@ -468,6 +468,15 @@ pixi run --environment l4t ros2 launch arm_bringup arm_teleop.launch.py speed_sc
   controller: that left the target ~10 % of the way ahead and the motor crawled), at most
   `jog_max_lag` 1.35 rad ahead. Releasing LT holds a RoboClaw joint at its measured
   position; it stops within ~80 counts.
+- **Encoder readout:** the selected joint(s), with the position in rad and degrees and in the
+  drive's own **encoder counts**, on `/arm/jog_status` (`diagnostic_msgs/DiagnosticStatus`, 5 Hz)
+  and as an `arm_jog {json}` stdout line whenever it changes (the dashboard's Teleop · Arm line
+  shows it live). The `selected` / `jogging … from` / `stopped at` log lines carry the counts too.
+  Counts are computed from the joint position as the drivers convert them: a P17/P20 counts
+  65536 per motor-shaft turn × `builtin_reduction` × `external_reduction` × `direction` per joint
+  turn (what 6064h reads), a RoboClaw `qppr` per joint turn (absolute since it powered up or was
+  zeroed). A wrong reduction or direction in `arm_axes.yaml` shows here as counts that don't
+  match the drive's own (Motion Studio, `pxx_probe.py`): an easy check while bringing an axis up.
 - **Stopping:** releasing LT, switching joints, or `/joy` going quiet for more than 0.3 s
   stops the arm. The quiet-`/joy` stop guards against a dropped controller.
 - **No conflict with drive:** the drive teleop uses **RT**, so the arm and the rover never

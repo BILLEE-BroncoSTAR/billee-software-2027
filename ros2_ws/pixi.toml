@@ -102,6 +102,17 @@ librealsense = { version = "2.57.7.*", build = "cpu_py312*" }
 # station as JPEG / PNG instead of raw images. cv_bridge: arm_vision's ArUco node.
 ros-humble-image-transport-plugins = "*"
 ros-humble-cv-bridge = "*"
+# MoveIt 2 for the arm (arm_moveit_config, docs/arm-moveit.md). 2.5.9 is the newest release built
+# for RoboStack build 18 (ros2-distro-mutex 0.9, above). move_group + OMPL + KDL IK, trajectory
+# execution through arm_bringup's JointTrajectoryControllers, the RViz MotionPlanning plugin, and
+# the setup assistant (GUI) to regenerate the SRDF's collision matrix after a new arm URDF.
+ros-humble-moveit-ros-move-group = "2.5.9.*"
+ros-humble-moveit-planners-ompl = "2.5.9.*"
+ros-humble-moveit-kinematics = "2.5.9.*"
+ros-humble-moveit-simple-controller-manager = "2.5.9.*"
+ros-humble-moveit-configs-utils = "2.5.9.*"
+ros-humble-moveit-ros-visualization = "2.5.9.*"
+ros-humble-moveit-setup-assistant = "2.5.9.*"
 
 [activation]
 # Pixi has already activated the selected environment (default or l4t).  Source only this workspace's overlay so we do not re-source the
