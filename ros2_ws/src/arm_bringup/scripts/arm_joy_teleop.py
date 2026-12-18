@@ -43,21 +43,56 @@ Parameters (ros2 run ... --ros-args -p name:=value): axes_file, deadman_axis
 drive_deadman_axis (-1 = no drive lockout), solenoid_button,
 next_button, prev_button, sync_button, sync_joints, pitch_signs, sync_signs, jog_axis, invert_axis, speed_scale (fraction of
 test_velocity at full stick, capped at limits.max_velocity), deadzone,
-joy_timeout, rate, max_lag, arm_namespace (default /arm, arm.launch.py's).
+joy_timeout, rate, max_lag, arm_namespace (default /arm, arm.launch.py's), status_rate.
+
+Selected axis readout, status_rate Hz (default 5):
+  - /arm/jog_status (diagnostic_msgs/DiagnosticStatus): the selected joint(s), each with its
+    position in rad and degrees and in its drive's own encoder counts, and whether it is jogging
+  - stdout, whenever it changes: `arm_jog {json}` with the same values, one line (the dashboard
+    shows it on its Teleop · Arm line; it keeps these lines out of its output pane)
+The "selected / jogging / stopped at" log lines carry the counts too, after the position in rad
+(the dashboard reads those lines: keep their "pos <rad> rad" / "from <rad> rad" /
+"stopped at <rad> rad" shapes). Counts are computed from the joint position the way the driver converts them
+(encoder_counts()): a P17/P20 counts 65536 per motor-shaft turn (6064h), a RoboClaw qppr per
+joint turn (absolute since it powered up, or since its zero was set).
 """
 
+import json
+import math
 import os
 
 import rclpy
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from builtin_interfaces.msg import Duration as DurationMsg
+from diagnostic_msgs.msg import DiagnosticStatus, KeyValue
 from rclpy.node import Node
 from sensor_msgs.msg import JointState, Joy
 from std_msgs.msg import Float64MultiArray
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
 LOOKAHEAD = 0.1  # s: each streamed pxx trajectory point is this far ahead
+PXX_COUNTS_PER_MOTOR_REV = 65536  # 6064h (pxx/can.hpp kPositionCountsPerRev)
+
+
+def counts_per_joint_rev(axis):
+    """Encoder counts per joint turn, signed by direction, as the driver converts them (the
+    same derivation as arm.launch.py's gear_ratio / qppr). None if the axis has no encoder."""
+    reduction = float(axis.get("builtin_reduction", 1.0)) * float(axis.get("external_reduction", 1.0))
+    direction = -1 if int(axis.get("direction", 1)) < 0 else 1
+    if axis.get("driver") == "pxx":
+        return PXX_COUNTS_PER_MOTOR_REV * reduction * direction
+    if axis.get("driver") == "roboclaw" and axis.get("encoder_cpr") is not None:
+        return int(round(float(axis["encoder_cpr"]) * reduction)) * direction
+    return None
+
+
+def encoder_counts(axis, rad):
+    """The drive's encoder count at joint position `rad` (None if unknown)."""
+    per_rev = counts_per_joint_rev(axis)
+    if per_rev is None or rad is None:
+        return None
+    return int(round(rad * per_rev / (2.0 * math.pi)))
 
 
 class ArmJoyTeleop(Node):
@@ -129,7 +164,10 @@ class ArmJoyTeleop(Node):
             Float64MultiArray, f"{ns}/arm_roboclaw_controller/commands", 10)
         self.duty_pub = self.create_publisher(
             Float64MultiArray, f"{ns}/arm_solenoid_controller/commands", 10)
+        self.last_state = None
+        self.status_pub = self.create_publisher(DiagnosticStatus, f"{ns}/jog_status", 10)
         self.create_timer(self.dt, self._tick)
+        self.create_timer(1.0 / max(0.1, float(p("status_rate", 5.0).value)), self._status)
         # deadzone / speed_scale can be changed while running (ros2 param set /arm_joy_teleop ...).
         self.add_on_set_parameters_callback(self._on_params)
 
@@ -234,24 +272,72 @@ class ArmJoyTeleop(Node):
         vals = [self.positions.get(a["joint"]) for a, _ in group]
         return "/".join(f"{v:+.3f}" if v is not None else "?" for v in vals)
 
+    def _counts_text(self, group):
+        vals = [encoder_counts(a, self.positions.get(a["joint"])) for a, _ in group]
+        return "/".join(f"{v:+d}" if v is not None else "?" for v in vals)
+
+    def _readout(self, group):
+        """'joint_arm_2 +0.512 rad (+29.3 deg) +4213760 counts', per joint, '; '-joined."""
+        parts = []
+        for a, _ in group:
+            pos = self.positions.get(a["joint"])
+            if pos is None:
+                parts.append(f"{a['joint']} ? (no joint_states)")
+                continue
+            counts = encoder_counts(a, pos)
+            parts.append(f"{a['joint']} {pos:+.3f} rad ({math.degrees(pos):+.1f} deg)"
+                         + (f" {counts:+d} counts" if counts is not None else ""))
+        return "; ".join(parts)
+
+    def _status(self):
+        """Publish the selected joint(s) with their encoder counts; log it while jogging."""
+        group = self._group()
+        values = [KeyValue(key="jogging", value=str(self.active).lower()),
+                  KeyValue(key="mode", value=self.sync or "single")]
+        for a, _ in group:
+            pos = self.positions.get(a["joint"])
+            counts = encoder_counts(a, pos)
+            j = a["joint"]
+            values += [
+                KeyValue(key=f"{j}.driver", value=a["driver"]),
+                KeyValue(key=f"{j}.rad", value="" if pos is None else f"{pos:.4f}"),
+                KeyValue(key=f"{j}.deg", value="" if pos is None else f"{math.degrees(pos):.2f}"),
+                KeyValue(key=f"{j}.counts", value="" if counts is None else str(counts))]
+        missing = any(self.positions.get(a["joint"]) is None for a, _ in group)
+        self.status_pub.publish(DiagnosticStatus(
+            level=DiagnosticStatus.WARN if missing else DiagnosticStatus.OK,
+            name="+".join(a["joint"] for a, _ in group),
+            message=("jogging " if self.active else "selected ") + self._readout(group),
+            hardware_id="arm", values=values))
+        state = {"jogging": self.active, "mode": self.sync or "single", "joints": [
+            {"joint": a["joint"], "driver": a["driver"],
+             "rad": None if self.positions.get(a["joint"]) is None
+             else round(self.positions[a["joint"]], 4),
+             "deg": None if self.positions.get(a["joint"]) is None
+             else round(math.degrees(self.positions[a["joint"]]), 2),
+             "counts": encoder_counts(a, self.positions.get(a["joint"]))}
+            for a, _ in group]}
+        if state != self.last_state:  # only on change: no line a tick while the arm holds
+            self.last_state = state
+            print("arm_jog " + json.dumps(state, separators=(",", ":")), flush=True)
+
     def _announce(self):
         if self.sync:
             group = self._group()
             self.get_logger().info(
                 f"selected [S/{len(self.axes)}] {'+'.join(a['joint'] for a, _ in group)} ({self.sync}) "
-                f"pos {self._pos_text(group)} rad, synced: "
+                f"pos {self._pos_text(group)} rad ({self._counts_text(group)} counts), synced: "
                 f"{', '.join(a['joint'] + ' x' + format(sg, '+g') for a, sg in group)}")
             return
         a = self.axes[self.selected]
         lim = a["limits"]
-        pos = self.positions.get(a["joint"])
-        pos = f"{pos:+.3f}" if pos is not None else "?"
         limits = (f"limits [{lim['min_position']}, {lim['max_position']}]"
                   if lim.get("min_position") is not None or lim.get("max_position") is not None
                   else "limits: the RoboClaw's MinPos/MaxPos")
         self.get_logger().info(
             f"selected [{self.selected + 1}/{len(self.axes)}] {a['joint']} ({a['driver']}) "
-            f"pos {pos} rad, {limits}")
+            f"pos {self._pos_text([(a, 1.0)])} rad ({self._counts_text([(a, 1.0)])} counts), "
+            f"{limits}")
 
     def _command(self):
         """Stick value in [-1, 1] if jogging is allowed right now, else None."""
@@ -352,7 +438,7 @@ class ArmJoyTeleop(Node):
         self.active = False
         self.refs = {}
         self.get_logger().info(f"{'+'.join(a['joint'] for a, _ in group)} stopped at "
-                               f"{self._pos_text(group)} rad")
+                               f"{self._pos_text(group)} rad ({self._counts_text(group)} counts)")
 
     def _send_duty(self, on):
         if self.duty_axes:
@@ -391,7 +477,8 @@ class ArmJoyTeleop(Node):
                 return
             self.active = True
             self.refs = {a["joint"]: p for (a, _), p in zip(group, poss)}
-            self.get_logger().info(f"jogging {names} from {self._pos_text(group)} rad")
+            self.get_logger().info(f"jogging {names} from {self._pos_text(group)} rad "
+                                   f"({self._counts_text(group)} counts)")
 
         targets = []
         for (a, sign), pos in zip(group, poss):
