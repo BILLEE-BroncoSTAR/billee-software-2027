@@ -13,8 +13,9 @@ joint_states:=
   arm   (default) the real joint angles, from arm_bringup's arm.launch.py (joint_state_broadcaster
         on /arm/joint_states), through joint_state_restamp (/arm/joint_states/full): a joint the
         driver leaves out (RoboClaw wrist unplugged) is held at 0 rad, with a warning, so the
-        camera stays in TF. Until the driver runs, TF stops at the arm's base: the moving links
-        have no transform, and the keyboard can't be placed relative to the rover.
+        camera stays in TF. While the driver publishes nothing (not started, crashed, arm
+        off), joint_state_restamp draws the arm anyway after 1 s: every joint at its last known
+        angle, or the zero pose, with a warning that it isn't live (hold_after).
   zero  a joint_state_publisher holding every joint at 0 rad: TF works without the arm powered
         (bench tests of the camera). Do NOT use it with arm.launch.py running (two publishers).
   gui   joint_state_publisher_gui: sliders, to check the URDF and the camera mount by eye.

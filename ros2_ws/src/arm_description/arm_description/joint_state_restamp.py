@@ -14,8 +14,15 @@ marker and the keyboard it sees are cut off from base_link: nothing appears in F
 view, and keyboard_node can't report the keyboard relative to the rover. Every movable joint of
 the URDF (from robot_description, latched by robot_state_publisher) that a message lacks is
 added at 0 rad, with a warning naming them: the camera is then placed as if those joints were at
-zero, which is wrong by however far they really are from it. Nothing is published until the
-driver publishes, so with the arm off TF still stops at the arm's base.
+zero, which is wrong by however far they really are from it.
+
+No driver (`hold_after`, s, default 1.0; 0 = off). When the driver publishes nothing for
+hold_after seconds (arm off, arm.launch.py not started or crashed), every URDF joint is
+published at 5 Hz anyway, at its last known angle, or 0 (the zero pose) if the driver never
+reported. So the arm is always drawn in RViz / Foxglove, from its URDF, instead of stopping at
+its base. It is NOT live then: a warning says so when it starts, and the driver's own states
+take over as soon as it publishes again. The camera, markers and keyboard are placed with those
+held angles meanwhile.
 
 Restamp (`restamp`, mode:=sim). The rover's TF runs on Gazebo's clock (/clock), and so do the
 viewers, while the arm driver stays on the wall clock (it drives real time-based hardware). A
@@ -26,6 +33,7 @@ measured. Without it the driver's stamps are kept, which keyboard_node's TF look
 camera's stamps rely on.
 """
 
+import time
 import xml.etree.ElementTree as ET
 
 import rclpy
@@ -44,6 +52,11 @@ def movable_joints(urdf: str) -> list[str]:
     root = ET.fromstring(urdf)
     return [j.get("name") for j in root.iter("joint")
             if j.get("type") in MOVABLE and j.find("mimic") is None]
+
+
+def held_state(joints: list[str], last: dict[str, float]) -> JointState:
+    """Every joint of `joints` at its last known angle (`last`), or 0."""
+    return JointState(name=list(joints), position=[float(last.get(j, 0.0)) for j in joints])
 
 
 def fill_missing(msg: JointState, joints: list[str]) -> list[str]:
@@ -77,6 +90,13 @@ class JointStateRestamp(Node):
             QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self._waiting_logged = False
         self._missing: list[str] = []
+        self.hold_after = float(self.declare_parameter("hold_after", 1.0).value)
+        self.last: dict[str, float] = {}      # joint -> last angle published
+        self.last_time = None                 # when the driver last published (monotonic)
+        self.holding = False
+        self._start = time.monotonic()
+        if self.hold_after > 0:
+            self.create_timer(0.2, self.on_hold_timer)
 
     def on_description(self, msg: String):
         try:
@@ -104,6 +124,31 @@ class JointStateRestamp(Node):
                         "camera stays in TF, placed as if they were at 0")
                 else:
                     self.get_logger().info("every joint reported again")
+        self.last.update(zip(msg.name, msg.position))
+        self.last_time = time.monotonic()
+        if self.holding:
+            self.holding = False
+            self.get_logger().info("arm driver publishing again: joint states are live")
+        self.pub.publish(msg)
+
+    def on_hold_timer(self):
+        """No driver for hold_after s: keep the arm drawn at its last known (or zero) pose."""
+        if not self.joints:
+            return
+        since = self.last_time if self.last_time is not None else self._start
+        if time.monotonic() - since < self.hold_after:
+            return
+        now = self.get_clock().now()
+        if now.nanoseconds == 0:  # use_sim_time and no /clock yet
+            return
+        if not self.holding:
+            self.holding = True
+            where = "its last known pose" if self.last else "its zero pose (every joint 0)"
+            self.get_logger().warning(
+                f"no {self.resolve_topic_name('joint_states')} for {self.hold_after:g} s (arm "
+                f"driver not running?): drawing the arm at {where}. NOT live")
+        msg = held_state(self.joints, self.last)
+        msg.header.stamp = now.to_msg()
         self.pub.publish(msg)
 
 
